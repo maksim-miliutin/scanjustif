@@ -9,8 +9,8 @@ export function App()
 				<h1>{brand.name}</h1>
 				<p>{brand.tagline}</p>
 				<p>
-					Version en cours de développement&nbsp;: seul le contrôle d’un ticket de caisse à partir de son texte est
-					disponible.
+					Version en cours de développement&nbsp;: seul le ticket de caisse est pris en charge, et le texte des photos
+					n’est pas encore reconnu.
 				</p>
 			</header>
 			<ReceiptPage />

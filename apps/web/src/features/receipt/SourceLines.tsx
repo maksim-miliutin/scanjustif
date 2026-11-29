@@ -6,18 +6,22 @@ type Props = {
 	lines: readonly RecognizedLine[];
 	/** A new object on every request, so that asking twice moves focus twice. */
 	highlighted: { lineIds: readonly string[] };
+	takesFocus: boolean;
 };
 
-export function SourceLines({ lines, highlighted }: Props)
+export function SourceLines({ lines, highlighted, takesFocus }: Props)
 {
 	const target = useRef<HTMLLIElement>(null);
 	useEffect(() =>
 	{
-		target.current?.focus();
-	}, [highlighted]);
+		if (takesFocus)
+		{
+			target.current?.focus();
+		}
+	}, [highlighted, takesFocus]);
 
 	return (
-		<section className="source" aria-labelledby="source-title">
+		<section aria-labelledby="source-title">
 			<h2 id="source-title">Texte du document</h2>
 			<ol>
 				{lines.map((line) => (

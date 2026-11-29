@@ -1,0 +1,33 @@
+# Confidentialité
+
+Ce document décrit la version actuelle. Il n’existe pas encore de mode serveur.
+
+## Ce qui se passe avec un document
+
+- Le fichier choisi est lu dans la page, sur l’appareil. Il n’est envoyé nulle
+  part.
+- Le texte d’un PDF est lu avec PDF.js. Une image est lue par le décodeur du
+  navigateur.
+- Le texte collé ou saisi reste lui aussi dans la page.
+
+## Requêtes réseau
+
+La page ne télécharge que des fichiers de son propre site : l’application, puis,
+au premier PDF choisi, PDF.js et ses fichiers (polices, tables de caractères,
+modules wasm). Ces requêtes ne contiennent ni le document ni ce qui y est lu.
+
+Comme pour tout site, l’hébergeur voit les requêtes de chargement de la page.
+
+## Conservation
+
+L’application n’écrit rien dans le navigateur : ni stockage local, ni cookie, ni
+base de données. Le navigateur peut garder en cache les fichiers du site.
+
+`Effacer ce document`, `Annuler` et le rechargement de la page retirent le
+document, son image et ses lignes. La mémoire est ensuite libérée par le
+navigateur, à son rythme.
+
+## Hors de portée de l’application
+
+Le fichier d’origine, les captures d’écran et les extensions du navigateur
+restent sous la responsabilité de la personne qui utilise l’appareil.

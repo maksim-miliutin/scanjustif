@@ -38,9 +38,22 @@ label
 
 input,
 textarea,
+select,
 button
 {
 	font: inherit;
+}
+
+select
+{
+	display: block;
+	max-width: 100%;
+	min-height: 2.75rem;
+}
+
+.import
+{
+	margin-block-end: 1rem;
 }
 
 input,
@@ -132,6 +145,50 @@ fieldset
 	font-weight: 600;
 }
 
+.source
+{
+	min-width: 0;
+}
+
+.picture .scroller
+{
+	margin-block-start: 0.5rem;
+	overflow: auto;
+	border: 1px solid;
+}
+
+.picture .sheet
+{
+	position: relative;
+}
+
+.picture .sheet.enlarged
+{
+	width: 250%;
+}
+
+.picture canvas
+{
+	display: block;
+	width: 100%;
+}
+
+.picture svg
+{
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.picture polygon
+{
+	fill: rgb(255 214 0 / 25%);
+	stroke: #b45309;
+	stroke-width: 3;
+	vector-effect: non-scaling-stroke;
+}
+
 .source ol
 {
 	padding-inline-start: 2.5rem;
@@ -173,10 +230,18 @@ fieldset
 		grid-area: result;
 	}
 
+	/* Leaves room for the text under the picture. */
+	.review .picture .scroller
+	{
+		max-height: 60vh;
+	}
+
 	.review > .source
 	{
 		grid-area: source;
 		position: sticky;
 		top: 1rem;
+		max-height: calc(100vh - 2rem);
+		overflow: auto;
 	}
 }
