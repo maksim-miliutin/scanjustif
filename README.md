@@ -9,14 +9,17 @@ Adresse prévue : `https://scanjustif.org`.
 
 ## État actuel
 
-Version en cours de développement. Un seul parcours existe : contrôler un ticket
-de caisse à partir de son texte, collé ou saisi à la main. L’application propose
-les champs, montre leurs lignes sources et compare les montants confirmés.
-Quand le document ne donne pas de devise, le formulaire propose l’euro.
+Version en cours de développement. Un seul type existe : le ticket de caisse.
 
-La photo, l’import de fichiers, la reconnaissance de texte et les autres types de
-documents ne sont pas encore disponibles. Les données restent dans la page : le
-code n’envoie aucune requête et un rechargement efface tout.
+- Un PDF qui contient du texte, ou un texte collé : l’application propose les
+  champs, montre leurs sources et compare les montants confirmés.
+- Une image ou un PDF numérisé : le document s’affiche à côté du formulaire, à
+  remplir à la main.
+- Quand le document ne donne pas de devise, le formulaire propose l’euro.
+
+La prise de photo, la reconnaissance de texte et les autres types de documents ne
+sont pas encore disponibles. Les documents ne quittent pas la page et un
+rechargement efface tout.
 
 ## Prérequis
 
@@ -41,4 +44,6 @@ L’intégration continue est décrite dans `.github/workflows/check.yml`.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Lecture d’un ticket de caisse](docs/RECEIPT-PARSING.md)
+- [Confidentialité](docs/PRIVACY.md)
 - [Tests](docs/TESTING.md)
+- [Exemples inventés](fixtures/README.md)
