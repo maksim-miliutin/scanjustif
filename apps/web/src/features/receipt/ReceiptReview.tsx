@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { RecognizedLine } from "../../domain/documents/types.ts";
 import { confirmReceipt, initialInputs, type Confirmation } from "../../domain/receipts/review.ts";
 import type { ReceiptDraft, ReceiptFieldName } from "../../domain/receipts/types.ts";
+import { PagePicture } from "../review/PagePicture.tsx";
 import { FieldRow } from "./FieldRow.tsx";
 import { ReceiptResult } from "./ReceiptResult.tsx";
 import { SourceLines } from "./SourceLines.tsx";
@@ -11,6 +12,8 @@ type Props = {
 	draft: ReceiptDraft;
 	/** Empty when the user types everything. */
 	lines: readonly RecognizedLine[];
+	/** The imported page the lines were read from. */
+	picture: HTMLCanvasElement | null;
 	fictitious: boolean;
 	onClear: () => void;
 };
@@ -32,12 +35,15 @@ const NOT_FOUND: Partial<Record<ReceiptFieldName, string>> = {
 	currency: "Devise non lue sur le document : l’euro est proposé.",
 };
 
-export function ReceiptReview({ draft, lines, fictitious, onClear }: Props)
+export function ReceiptReview({ draft, lines, picture, fictitious, onClear }: Props)
 {
 	const [inputs, setInputs] = useState(() => initialInputs(draft));
 	const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
 	const [highlighted, setHighlighted] = useState<{ lineIds: readonly string[] }>({ lineIds: [] });
 	const invalid = confirmation?.invalid ?? [];
+	// The picture takes focus when it can outline the line. Otherwise the text list does.
+	const onPicture =
+		picture !== null && lines.some((line) => line.polygon !== null && highlighted.lineIds.includes(line.id));
 
 	// A result describes the values it was computed from, so any edit removes it.
 	function change(name: ReceiptFieldName, input: string)
@@ -96,7 +102,12 @@ export function ReceiptReview({ draft, lines, fictitious, onClear }: Props)
 			{confirmation !== null && invalid.length === 0 && (
 				<ReceiptResult draft={draft} receipt={confirmation.receipt} />
 			)}
-			{lines.length > 0 && <SourceLines lines={lines} highlighted={highlighted} />}
+			{(picture !== null || lines.length > 0) && (
+				<div className="source">
+					{picture !== null && <PagePicture picture={picture} lines={lines} highlighted={highlighted} />}
+					{lines.length > 0 && <SourceLines lines={lines} highlighted={highlighted} takesFocus={!onPicture} />}
+				</div>
+			)}
 		</div>
 	);
 }
