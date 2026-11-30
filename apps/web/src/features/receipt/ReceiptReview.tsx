@@ -14,6 +14,8 @@ type Props = {
 	lines: readonly RecognizedLine[];
 	/** The imported page the lines were read from. */
 	picture: HTMLCanvasElement | null;
+	/** The lines were recognized on a picture, so they may be wrong. */
+	recognized: boolean;
 	fictitious: boolean;
 	onClear: () => void;
 };
@@ -35,8 +37,9 @@ const NOT_FOUND: Partial<Record<ReceiptFieldName, string>> = {
 	currency: "Devise non lue sur le document : l’euro est proposé.",
 };
 
-export function ReceiptReview({ draft, lines, picture, fictitious, onClear }: Props)
+export function ReceiptReview(props: Props)
 {
+	const { draft, lines, picture, recognized, fictitious, onClear } = props;
 	const [inputs, setInputs] = useState(() => initialInputs(draft));
 	const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
 	const [highlighted, setHighlighted] = useState<{ lineIds: readonly string[] }>({ lineIds: [] });
@@ -79,6 +82,9 @@ export function ReceiptReview({ draft, lines, picture, fictitious, onClear }: Pr
 				}}
 			>
 				<h2>Vérifiez les informations</h2>
+				{recognized && (
+					<p>Texte reconnu automatiquement sur l’image&nbsp;: comparez chaque valeur avec le document.</p>
+				)}
 				{fictitious && (
 					<p>
 						<strong className="badge">Fictif</strong> Ticket inventé pour la démonstration.

@@ -150,6 +150,37 @@ fieldset
 	min-width: 0;
 }
 
+input[type="range"]
+{
+	min-height: 2.75rem;
+	padding: 0;
+}
+
+progress
+{
+	flex: 1;
+	min-width: 8rem;
+	align-self: center;
+}
+
+summary
+{
+	min-height: 2.75rem;
+	align-content: center;
+	cursor: pointer;
+}
+
+/* Keeps the picture readable at a glance and the controls under it within reach. */
+.preview .picture
+{
+	max-width: 30rem;
+}
+
+.preview .picture .scroller
+{
+	max-height: 60vh;
+}
+
 video
 {
 	display: block;

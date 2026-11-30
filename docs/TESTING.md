@@ -7,7 +7,7 @@
 | Commande | Ce qui est vérifié |
 | --- | --- |
 | `npm run typecheck` | Types de l’application, de la configuration et des tests |
-| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra |
+| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur |
 | `npm run build` | Build de production |
 
 Les tests utilisent `node --test`, qui exécute directement le TypeScript avec
@@ -33,17 +33,23 @@ essayer à la main sont dans `fixtures`.
 5. À 320 px de large : aucun défilement horizontal, et le champ actif n’est pas
    caché par le bouton principal.
 6. Au clavier seul : tous les champs et boutons sont atteignables.
-7. Importer `fixtures/ticket-fictif.pdf`, puis `Lire ce document` : les champs
-   sont proposés et `Voir sur le document` encadre la bonne ligne.
-8. Importer `fixtures/ticket-fictif.png` : seul `Saisir les informations` est
-   proposé et l’image reste visible à côté du formulaire.
-9. Importer un fichier d’un autre format : un message apparaît, le texte déjà
-   saisi reste en place.
-10. Outils du navigateur, onglet réseau : aucune requête ne part vers un autre
+7. Importer `fixtures/ticket-fictif.pdf`, puis `Lecture sur cet appareil` : les
+   champs sont proposés et `Voir sur le document` encadre la bonne ligne.
+8. Importer `fixtures/ticket-fictif.png`, puis `Lecture sur cet appareil` : la
+   progression s’affiche, les champs sont proposés. Comparer chaque valeur et
+   vérifier que le cadre tombe sur la bonne ligne.
+9. Même image : `Tourner à droite`, rogner le haut, puis lire. Le cadre reste sur
+   la bonne ligne de l’image préparée.
+10. Pendant une lecture, `Annuler` : l’aperçu reste, aucun champ n’apparaît plus
+    tard, une nouvelle lecture fonctionne.
+11. Importer un fichier d’un autre format : un message apparaît, le texte déjà
+    saisi reste en place.
+12. Outils du navigateur, onglet réseau : aucune requête ne part vers un autre
     site et aucune n’envoie de contenu.
 
 Les écrans (caméra, import, aperçu, cadre) n’ont pas de test automatique dans le
-dépôt.
+dépôt. Les tests de lecture utilisent un moteur simulé : le vrai Tesseract.js se
+vérifie par les essais 8 à 10.
 
 ## Caméra sur un ordinateur
 
@@ -57,6 +63,15 @@ Notez le système et le navigateur.
 | Changer de caméra | L’image change, l’ancienne caméra s’éteint |
 | Débrancher la caméra utilisée | Message, `Réessayer` revient à une autre caméra |
 | `Photographier` | L’aperçu montre la photo, aucun voyant ne reste allumé |
+
+## Photos sur un iPhone
+
+| Essai | Attendu |
+| --- | --- |
+| Choisir une photo de la photothèque prise au format HEIC | Elle s’ouvre dans l’aperçu |
+| Choisir une photo de 24 ou 48 mégapixels | Elle s’ouvre, sans fermeture de l’onglet |
+| `Lecture sur cet appareil` sur cette photo | La lecture se termine, les champs sont proposés |
+| Choisir un PDF depuis l’application Fichiers | La première page s’affiche |
 
 ## Caméra sur un téléphone
 

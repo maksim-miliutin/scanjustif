@@ -6,6 +6,12 @@ import { parseReceipt } from "../../domain/receipts/parse.ts";
 import { emptyDraft } from "../../domain/receipts/review.ts";
 import type { ReceiptDraft } from "../../domain/receipts/types.ts";
 import { exampleReceipt } from "../../examples/receipt.ts";
+import {
+	readPicture,
+	type OcrProgress,
+	type OcrResult,
+	type OcrTask,
+} from "../../integrations/ocr/reader.ts";
 import { CameraCapture } from "../capture/CameraCapture.tsx";
 import { DocumentPreview } from "../capture/DocumentPreview.tsx";
 import { FileImport } from "../capture/FileImport.tsx";
@@ -16,21 +22,33 @@ import {
 	type SourceDocument,
 	type SourcePage,
 } from "../capture/openDocument.ts";
-import { PROBLEM_MESSAGES } from "../capture/text.ts";
+import { PROBLEM_MESSAGES, type ReadingProblem } from "../capture/text.ts";
 import { ReceiptReview } from "./ReceiptReview.tsx";
 
 type OpenReceipt = {
 	draft: ReceiptDraft;
 	lines: readonly RecognizedLine[];
 	picture: HTMLCanvasElement | null;
+	/** The lines were recognized on a picture, so they may be wrong. */
+	recognized: boolean;
 	fictitious: boolean;
+};
+
+type Preview = {
+	name: "preview";
+	source: SourceDocument;
+	page: SourcePage;
+	busy: boolean;
+	photo: boolean;
+	reading: OcrProgress | null;
+	problem: ReadingProblem | null;
 };
 
 type View =
 	| { name: "start"; problem?: OpenProblem }
 	| { name: "camera" }
 	| { name: "opening" }
-	| { name: "preview"; source: SourceDocument; page: SourcePage; busy: boolean; photo: boolean }
+	| Preview
 	| { name: "review"; receipt: OpenReceipt };
 
 export function ReceiptPage()
@@ -41,11 +59,19 @@ export function ReceiptPage()
 	const source = useRef<SourceDocument | null>(null);
 	// Raised on every new request and on every reset. An answer to an older one is dropped.
 	const request = useRef(0);
+	const reading = useRef<OcrTask | null>(null);
+
+	function stopReading()
+	{
+		request.current += 1;
+		reading.current?.cancel();
+		reading.current = null;
+	}
 
 	// Drops the open document and whatever is still being prepared. Typed text stays.
 	function leave(next: View = { name: "start" })
 	{
-		request.current += 1;
+		stopReading();
 		source.current?.close();
 		source.current = null;
 		setView(next);
@@ -62,7 +88,7 @@ export function ReceiptPage()
 	{
 		const lines = linesFromText(typed);
 		const draft = parseReceipt({ page: 1, lines });
-		setView({ name: "review", receipt: { draft, lines, picture: null, fictitious } });
+		setView({ name: "review", receipt: { draft, lines, picture: null, recognized: false, fictitious } });
 	}
 
 	async function showPage(opened: SourceDocument, number: number, photo: boolean)
@@ -74,7 +100,7 @@ export function ReceiptPage()
 			const page = await opened.loadPage(number);
 			if (current === request.current)
 			{
-				setView({ name: "preview", source: opened, page, busy: false, photo });
+				setView({ name: "preview", source: opened, page, busy: false, photo, reading: null, problem: null });
 			}
 		}
 		catch
@@ -113,7 +139,63 @@ export function ReceiptPage()
 
 	function typeBy(picture: HTMLCanvasElement | null)
 	{
-		setView({ name: "review", receipt: { draft: emptyDraft(), lines: [], picture, fictitious: false } });
+		stopReading();
+		const receipt = { draft: emptyDraft(), lines: [], picture, recognized: false, fictitious: false };
+		setView({ name: "review", receipt });
+	}
+
+	// Changes the preview only while it is on screen.
+	function updatePreview(change: Partial<Pick<Preview, "reading" | "problem">>)
+	{
+		setView((current) => (current.name === "preview" ? { ...current, ...change } : current));
+	}
+
+	async function recognize(picture: HTMLCanvasElement, number: number)
+	{
+		stopReading();
+		const current = request.current;
+		updatePreview({ reading: { stage: "loading", fraction: 0 }, problem: null });
+		let answer: OcrResult;
+		try
+		{
+			// The engine is large, so it is downloaded only when first asked for.
+			const { createOcrWorker } = await import("../../integrations/ocr/load.ts");
+			if (current !== request.current)
+			{
+				return;
+			}
+
+			const task = readPicture(createOcrWorker, picture, number, (progress) =>
+			{
+				if (current === request.current)
+				{
+					updatePreview({ reading: progress });
+				}
+			});
+			reading.current = task;
+			answer = await task.result;
+		}
+		catch
+		{
+			answer = { ok: false, problem: "failed" };
+		}
+
+		if (current !== request.current)
+		{
+			return;
+		}
+
+		reading.current = null;
+		if (!answer.ok || answer.page.lines.length === 0)
+		{
+			updatePreview({ reading: null, problem: answer.ok ? "empty" : "failed" });
+
+			return;
+		}
+
+		const { lines } = answer.page;
+		const draft = parseReceipt(answer.page);
+		setView({ name: "review", receipt: { draft, lines, picture, recognized: true, fictitious: false } });
 	}
 
 	if (view.name === "review")
@@ -154,21 +236,32 @@ export function ReceiptPage()
 				page={page}
 				pageCount={opened.pageCount}
 				busy={view.busy}
+				reading={view.reading}
+				problem={view.problem}
 				onChoosePage={(number) =>
 				{
-					setView({ ...view, busy: true });
+					setView({ ...view, busy: true, problem: null });
 					void showPage(opened, number, view.photo);
 				}}
-				onRead={() =>
+				onRead={(picture) =>
 				{
-					if (page.text !== null)
+					if (page.text === null)
 					{
-						const { lines } = page.text;
-						const draft = parseReceipt(page.text);
-						setView({ name: "review", receipt: { draft, lines, picture: page.picture, fictitious: false } });
+						void recognize(picture, page.number);
+
+						return;
 					}
+
+					const { lines } = page.text;
+					const draft = parseReceipt(page.text);
+					setView({ name: "review", receipt: { draft, lines, picture, recognized: false, fictitious: false } });
 				}}
-				onType={() => typeBy(page.picture)}
+				onType={typeBy}
+				onCancelReading={() =>
+				{
+					stopReading();
+					updatePreview({ reading: null });
+				}}
 				onRetake={view.photo ? () => leave({ name: "camera" }) : null}
 				onClear={clear}
 			/>

@@ -1,6 +1,7 @@
 node_modules/
 dist/
 apps/web/public/pdfjs/
+apps/web/public/tesseract/
 *.tsbuildinfo
 
 *.log

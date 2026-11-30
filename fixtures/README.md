@@ -19,6 +19,6 @@ n’existent pas. N’ajoutez ici aucun document réel.
 | Monnaie rendue | 5,10 € |
 | Devise | `EUR` |
 
-Le test `apps/web/tests/pdf/fixture.test.ts` vérifie ces valeurs sur le PDF.
-La reconnaissance de texte des images n’est pas encore disponible : l’image
-mène au formulaire vide, avec le ticket affiché à côté.
+Le test `apps/web/tests/pdf/fixture.test.ts` vérifie ces valeurs sur le PDF. Sur
+l’image, elles dépendent de la reconnaissance de texte et sont à comparer avec le
+document.
