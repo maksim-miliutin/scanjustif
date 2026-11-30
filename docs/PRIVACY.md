@@ -10,6 +10,16 @@ Ce document décrit la version actuelle. Il n’existe pas encore de mode serveu
   navigateur.
 - Le texte collé ou saisi reste lui aussi dans la page.
 
+## Caméra
+
+La caméra n’est demandée qu’après `Prendre une photo`. Elle s’éteint à la prise de
+vue, à la fermeture, au changement de caméra et quand la page est masquée. Seule
+l’image fixe est gardée, dans la page. Le son n’est pas demandé. La liste des
+caméras sert au choix à l’écran : ni la liste ni le choix ne sont enregistrés.
+
+L’appareil photo de l’appareil, proposé en repli, est une autre application : elle
+peut enregistrer la photo dans la galerie selon ses réglages.
+
 ## Requêtes réseau
 
 La page ne télécharge que des fichiers de son propre site : l’application, puis,
@@ -23,8 +33,8 @@ Comme pour tout site, l’hébergeur voit les requêtes de chargement de la page
 L’application n’écrit rien dans le navigateur : ni stockage local, ni cookie, ni
 base de données. Le navigateur peut garder en cache les fichiers du site.
 
-`Effacer ce document`, `Annuler` et le rechargement de la page retirent le
-document, son image et ses lignes. La mémoire est ensuite libérée par le
+`Effacer ce document`, `Annuler`, `Reprendre la photo` et le rechargement de la
+page retirent le document, son image et ses lignes. La mémoire est ensuite libérée par le
 navigateur, à son rythme.
 
 ## Hors de portée de l’application
