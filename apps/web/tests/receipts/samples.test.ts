@@ -99,20 +99,23 @@ describe("the invented receipts", () =>
 		assert.deepEqual(fieldsThat("asked"), [
 			"r02 purchaseDate",
 			"r06 merchant",
+			"r08 merchant",
 			"r12 merchant",
 			"r13 merchant",
+			"r14 merchant",
 			"r19 purchaseDate",
 			"r23 totalCents",
 			"r24 totalCents",
 			"r24 tenderedCents",
 			"r24 changeCents",
 			"r25 totalCents",
+			"r28 merchant",
 		]);
 	});
 
 	it("lose only these printed values", () =>
 	{
-		assert.deepEqual(fieldsThat("not-found"), ["r20 tenderedCents"]);
+		assert.deepEqual(fieldsThat("not-found"), ["r17 totalCents", "r20 tenderedCents"]);
 	});
 
 	it("never get a purchase total suggested from a card slip", () =>
