@@ -6,9 +6,16 @@ import { parseReceipt } from "../../domain/receipts/parse.ts";
 import { emptyDraft } from "../../domain/receipts/review.ts";
 import type { ReceiptDraft } from "../../domain/receipts/types.ts";
 import { exampleReceipt } from "../../examples/receipt.ts";
+import { CameraCapture } from "../capture/CameraCapture.tsx";
 import { DocumentPreview } from "../capture/DocumentPreview.tsx";
 import { FileImport } from "../capture/FileImport.tsx";
-import { openDocument, type OpenProblem, type SourceDocument, type SourcePage } from "../capture/openDocument.ts";
+import {
+	openDocument,
+	pictureDocument,
+	type OpenProblem,
+	type SourceDocument,
+	type SourcePage,
+} from "../capture/openDocument.ts";
 import { PROBLEM_MESSAGES } from "../capture/text.ts";
 import { ReceiptReview } from "./ReceiptReview.tsx";
 
@@ -21,30 +28,33 @@ type OpenReceipt = {
 
 type View =
 	| { name: "start"; problem?: OpenProblem }
+	| { name: "camera" }
 	| { name: "opening" }
-	| { name: "preview"; source: SourceDocument; page: SourcePage; busy: boolean }
+	| { name: "preview"; source: SourceDocument; page: SourcePage; busy: boolean; photo: boolean }
 	| { name: "review"; receipt: OpenReceipt };
 
 export function ReceiptPage()
 {
 	const [text, setText] = useState("");
+	const [pasting, setPasting] = useState(false);
 	const [view, setView] = useState<View>({ name: "start" });
 	const source = useRef<SourceDocument | null>(null);
 	// Raised on every new request and on every reset. An answer to an older one is dropped.
 	const request = useRef(0);
 
-	// Drops the open file and whatever is still being prepared. Typed text stays.
-	function leave(problem?: OpenProblem)
+	// Drops the open document and whatever is still being prepared. Typed text stays.
+	function leave(next: View = { name: "start" })
 	{
 		request.current += 1;
 		source.current?.close();
 		source.current = null;
-		setView(problem === undefined ? { name: "start" } : { name: "start", problem });
+		setView(next);
 	}
 
 	function clear()
 	{
 		setText("");
+		setPasting(false);
 		leave();
 	}
 
@@ -55,26 +65,28 @@ export function ReceiptPage()
 		setView({ name: "review", receipt: { draft, lines, picture: null, fictitious } });
 	}
 
-	async function showPage(opened: SourceDocument, number: number, current: number)
+	async function showPage(opened: SourceDocument, number: number, photo: boolean)
 	{
+		source.current = opened;
+		const current = ++request.current;
 		try
 		{
 			const page = await opened.loadPage(number);
 			if (current === request.current)
 			{
-				setView({ name: "preview", source: opened, page, busy: false });
+				setView({ name: "preview", source: opened, page, busy: false, photo });
 			}
 		}
 		catch
 		{
 			if (current === request.current)
 			{
-				leave("unreadable");
+				leave({ name: "start", problem: "unreadable" });
 			}
 		}
 	}
 
-	async function open(file: File)
+	async function open(file: File, photo: boolean)
 	{
 		const current = ++request.current;
 		setView({ name: "opening" });
@@ -91,13 +103,12 @@ export function ReceiptPage()
 
 		if (!opening.ok)
 		{
-			leave(opening.problem);
+			leave({ name: "start", problem: opening.problem });
 
 			return;
 		}
 
-		source.current = opening.document;
-		await showPage(opening.document, 1, current);
+		await showPage(opening.document, 1, photo);
 	}
 
 	function typeBy(picture: HTMLCanvasElement | null)
@@ -108,6 +119,17 @@ export function ReceiptPage()
 	if (view.name === "review")
 	{
 		return <ReceiptReview {...view.receipt} onClear={clear} />;
+	}
+
+	if (view.name === "camera")
+	{
+		return (
+			<CameraCapture
+				onPhoto={(picture) => void showPage(pictureDocument(picture), 1, true)}
+				onFile={(file) => void open(file, true)}
+				onClose={() => leave()}
+			/>
+		);
 	}
 
 	if (view.name === "opening")
@@ -135,7 +157,7 @@ export function ReceiptPage()
 				onChoosePage={(number) =>
 				{
 					setView({ ...view, busy: true });
-					void showPage(opened, number, ++request.current);
+					void showPage(opened, number, view.photo);
 				}}
 				onRead={() =>
 				{
@@ -147,6 +169,7 @@ export function ReceiptPage()
 					}
 				}}
 				onType={() => typeBy(page.picture)}
+				onRetake={view.photo ? () => leave({ name: "camera" }) : null}
 				onClear={clear}
 			/>
 		);
@@ -162,20 +185,31 @@ export function ReceiptPage()
 		>
 			<h2>Ticket de caisse</h2>
 			{view.problem !== undefined && <p role="alert">{PROBLEM_MESSAGES[view.problem]}</p>}
-			<FileImport onFile={(file) => void open(file)} />
-			<label htmlFor="receipt-text">Texte du ticket, ligne par ligne</label>
-			<textarea id="receipt-text" rows={5} value={text} onChange={(event) => setText(event.target.value)} />
 			<div className="actions">
-				<button type="submit" disabled={text.trim() === ""}>
-					Lire le texte
+				<button type="button" onClick={() => setView({ name: "camera" })}>
+					Prendre une photo
+				</button>
+			</div>
+			<FileImport onFile={(file) => void open(file, false)} />
+			<div className="actions">
+				<button type="button" onClick={() => typeBy(null)}>
+					Saisir les informations
 				</button>
 				<button type="button" onClick={() => read(exampleReceipt, true)}>
 					Essayer avec un exemple
 				</button>
-				<button type="button" onClick={() => typeBy(null)}>
-					Saisir les informations
-				</button>
 			</div>
+			{/* Less common, so it is folded to keep the other ways in sight on a small phone. */}
+			<details open={pasting} onToggle={(event) => setPasting(event.currentTarget.open)}>
+				<summary>Coller le texte du ticket</summary>
+				<label htmlFor="receipt-text">Texte du ticket, ligne par ligne</label>
+				<textarea id="receipt-text" rows={5} value={text} onChange={(event) => setText(event.target.value)} />
+				<div className="actions">
+					<button type="submit" disabled={text.trim() === ""}>
+						Lire le texte
+					</button>
+				</div>
+			</details>
 		</form>
 	);
 }

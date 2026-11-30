@@ -13,13 +13,26 @@ Version en cours de développement. Un seul type existe : le ticket de caisse.
 
 - Un PDF qui contient du texte, ou un texte collé : l’application propose les
   champs, montre leurs sources et compare les montants confirmés.
-- Une image ou un PDF numérisé : le document s’affiche à côté du formulaire, à
-  remplir à la main.
+- Une photo, une image ou un PDF numérisé : le document s’affiche à côté du
+  formulaire, à remplir à la main.
 - Quand le document ne donne pas de devise, le formulaire propose l’euro.
 
-La prise de photo, la reconnaissance de texte et les autres types de documents ne
-sont pas encore disponibles. Les documents ne quittent pas la page et un
-rechargement efface tout.
+La reconnaissance de texte et les autres types de documents ne sont pas encore
+disponibles. Les documents ne quittent pas la page et un rechargement efface tout.
+
+## Caméra et photos
+
+Sur ordinateur, la page utilise la webcam ou une caméra branchée en USB. Sur un
+téléphone, elle commence par la caméra arrière. Quand l’appareil en a plusieurs,
+la liste `Caméra` permet d’en changer.
+
+La caméra de la page demande une adresse sécurisée : `localhost` sur l’ordinateur,
+ou HTTPS. Depuis un téléphone, une adresse en `http://` sur le réseau local ne
+suffit pas. La page propose alors de choisir ou de prendre une photo avec
+l’appareil.
+
+Une photo déjà prise s’importe avec le choix de fichier : JPG, PNG ou WebP
+jusqu’à 20 Mio et 64 mégapixels. Les PDF vont jusqu’à 10 pages et 20 Mio.
 
 ## Prérequis
 

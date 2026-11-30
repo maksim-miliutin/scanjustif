@@ -12,10 +12,10 @@ dans la console. Un rechargement de la page efface le document.
 | --- | --- |
 | `src/domain/documents` | Format d’un document lu, montants, dates, état d’un champ |
 | `src/domain/receipts` | Ticket de caisse : lecture, confirmation, contrôles |
-| `src/features/capture` | Import d’un fichier et aperçu avant lecture |
+| `src/features/capture` | Caméra, import d’un fichier et aperçu avant lecture |
 | `src/features/review` | Image de la page et cadre autour d’une ligne |
 | `src/features/receipt` | Écran du ticket de caisse et ses textes |
-| `src/integrations` | PDF.js et décodeur d’images du navigateur |
+| `src/integrations` | PDF.js, décodeur d’images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` |
 | `src/examples` | Documents inventés pour la démonstration |
 | `tests` | Tests des règles et des textes affichés |
@@ -47,6 +47,23 @@ page. Aucun n’est encore branché.
 
 Chaque nouvelle demande et chaque effacement augmentent un compteur. Une réponse
 à une demande plus ancienne est ignorée et son fichier est refermé.
+
+## Caméra
+
+`startCamera` demande sans son, après un clic, la caméra choisie ou à défaut la
+caméra arrière, et rend une fonction qui l’éteint. Après cet appel, plus rien
+n’est signalé et un flux accordé trop tard est arrêté aussitôt. L’écran l’appelle
+quand on le quitte, quand la photo est prise, quand une piste s’arrête, quand la
+page est masquée et avant de passer à une autre caméra.
+
+La liste des caméras n’est montrée que s’il y en a plusieurs. Elle est relue une
+fois l’accès autorisé, car le navigateur ne donne les noms qu’ensuite, et quand
+une webcam est branchée ou retirée. Si la caméra choisie a disparu, `Réessayer`
+revient au choix par défaut.
+
+La photo est un canvas aux dimensions réelles de la vidéo, ramené sous la limite
+de pixels. Elle suit ensuite le même chemin qu’une image importée. Aucun fichier
+n’est créé.
 
 ## PDF.js
 
