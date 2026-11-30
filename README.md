@@ -13,12 +13,15 @@ Version en cours de développement. Un seul type existe : le ticket de caisse.
 
 - Un PDF qui contient du texte, ou un texte collé : l’application propose les
   champs, montre leurs sources et compare les montants confirmés.
-- Une photo, une image ou un PDF numérisé : le document s’affiche à côté du
-  formulaire, à remplir à la main.
+- Une photo, une image ou un PDF numérisé : après `Lecture sur cet appareil`, le
+  texte est reconnu avec Tesseract.js, dans le navigateur. On peut d’abord tourner
+  et rogner l’image. La saisie à la main reste toujours possible.
 - Quand le document ne donne pas de devise, le formulaire propose l’euro.
 
-La reconnaissance de texte et les autres types de documents ne sont pas encore
-disponibles. Les documents ne quittent pas la page et un rechargement efface tout.
+La qualité de la reconnaissance n’a pas encore été mesurée sur de vrais tickets :
+chaque valeur est à comparer avec le document. Les autres types de documents ne
+sont pas encore disponibles. Les documents ne quittent pas la page et un
+rechargement efface tout.
 
 ## Caméra et photos
 

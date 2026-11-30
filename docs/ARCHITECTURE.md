@@ -15,7 +15,7 @@ dans la console. Un rechargement de la page efface le document.
 | `src/features/capture` | Caméra, import d’un fichier et aperçu avant lecture |
 | `src/features/review` | Image de la page et cadre autour d’une ligne |
 | `src/features/receipt` | Écran du ticket de caisse et ses textes |
-| `src/integrations` | PDF.js, décodeur d’images et caméra du navigateur |
+| `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` |
 | `src/examples` | Documents inventés pour la démonstration |
 | `tests` | Tests des règles et des textes affichés |
@@ -30,8 +30,8 @@ Le dossier `domain` ne dépend ni de React ni du navigateur.
 3. La personne corrige le formulaire, puis `confirmReceipt` confirme les champs.
 4. `checkReceipt` compare uniquement les champs confirmés.
 
-Les lecteurs prévus (Tesseract.js, PaddleOCR) devront produire le même format de
-page. Aucun n’est encore branché.
+Le texte reconnu sur une image par Tesseract.js suit le même format de page. Le
+lecteur prévu côté serveur (PaddleOCR) devra le produire aussi.
 
 ## Fichiers importés
 
@@ -71,6 +71,25 @@ La version `legacy` est utilisée, pour des navigateurs moins récents. Elle n�
 téléchargée qu’au premier PDF choisi. `scripts/copy-assets.mjs` copie ses polices,
 tables de caractères et modules wasm dans `public/pdfjs` avant `dev` et `build`.
 L’hébergement doit servir les fichiers `.mjs` avec un type JavaScript.
+
+## Reconnaissance sur l’appareil
+
+1. Une page sans texte enregistré peut être tournée par quarts et rognée. Les
+   parts coupées sont comptées sur l’image affichée, et au moins un dixième reste.
+2. L’image préparée est à la fois celle qu’on montre et celle qu’on lit. Les
+   cadres des lignes se rapportent donc à ce que la personne voit. Une page de PDF
+   numérisée est dessinée sur 2000 pixels de large.
+3. `readPicture` crée un moteur pour cette lecture et l’arrête dès la réponse,
+   l’échec ou l’annulation. Une réponse arrivée trop tard est ignorée.
+4. Le modèle français est utilisé avec le seul réseau LSTM. Le score de chaque
+   ligne est gardé entre 0 et 1, mais il n’est pas calibré : aucune valeur n’est
+   acceptée sur sa seule base.
+
+Tesseract.js n’est téléchargé qu’à la première lecture. Son script de travail,
+toutes les versions de ses fichiers de calcul et le modèle français sont copiés
+dans `public/tesseract` par `scripts/copy-assets.mjs`. Le navigateur ne télécharge
+que la version qui convient à son processeur. Rien n’est pris sur un autre site, et le modèle n’est
+pas écrit dans la base de données du navigateur.
 
 ## États d’un champ
 

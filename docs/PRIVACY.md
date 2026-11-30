@@ -6,8 +6,10 @@ Ce document décrit la version actuelle. Il n’existe pas encore de mode serveu
 
 - Le fichier choisi est lu dans la page, sur l’appareil. Il n’est envoyé nulle
   part.
-- Le texte d’un PDF est lu avec PDF.js. Une image est lue par le décodeur du
+- Le texte d’un PDF est lu avec PDF.js. Une image est ouverte par le décodeur du
   navigateur.
+- La reconnaissance de texte est faite par Tesseract.js, dans le navigateur. Le
+  moteur est arrêté après chaque lecture.
 - Le texte collé ou saisi reste lui aussi dans la page.
 
 ## Caméra
@@ -24,7 +26,9 @@ peut enregistrer la photo dans la galerie selon ses réglages.
 
 La page ne télécharge que des fichiers de son propre site : l’application, puis,
 au premier PDF choisi, PDF.js et ses fichiers (polices, tables de caractères,
-modules wasm). Ces requêtes ne contiennent ni le document ni ce qui y est lu.
+modules wasm), et à la première lecture d’une image, Tesseract.js, ses fichiers de
+calcul et le modèle français. Ces requêtes ne contiennent ni le document ni ce qui
+y est lu.
 
 Comme pour tout site, l’hébergeur voit les requêtes de chargement de la page.
 
