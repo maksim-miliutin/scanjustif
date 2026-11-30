@@ -57,20 +57,19 @@ async function openPdfDocument(file: File): Promise<Opening>
 	};
 }
 
+/** A document made of one picture: an image file or a photo. */
+export function pictureDocument(picture: HTMLCanvasElement): SourceDocument
+{
+	const page = { number: 1, text: null, picture };
+
+	return { pageCount: 1, loadPage: () => Promise.resolve(page), close: () => undefined };
+}
+
 async function openImageDocument(file: File): Promise<Opening>
 {
 	const decoding = await decodeImage(file);
-	if (!decoding.ok)
-	{
-		return decoding;
-	}
 
-	const page = { number: 1, text: null, picture: decoding.picture };
-
-	return {
-		ok: true,
-		document: { pageCount: 1, loadPage: () => Promise.resolve(page), close: () => undefined },
-	};
+	return decoding.ok ? { ok: true, document: pictureDocument(decoding.picture) } : decoding;
 }
 
 /** Everything happens on this device. The file is never uploaded. */

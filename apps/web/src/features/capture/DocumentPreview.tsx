@@ -11,11 +11,14 @@ type Props = {
 	onChoosePage: (number: number) => void;
 	onRead: () => void;
 	onType: () => void;
+	/** Offered when the document is a photo taken here. */
+	onRetake: (() => void) | null;
 	onClear: () => void;
 };
 
-export function DocumentPreview({ page, pageCount, busy, onChoosePage, onRead, onType, onClear }: Props)
+export function DocumentPreview(props: Props)
 {
+	const { page, pageCount, busy, onChoosePage, onRead, onType, onRetake, onClear } = props;
 	const title = useRef<HTMLHeadingElement>(null);
 	useEffect(() => title.current?.focus(), []);
 
@@ -58,6 +61,11 @@ export function DocumentPreview({ page, pageCount, busy, onChoosePage, onRead, o
 				</button>
 			</div>
 			<div className="actions">
+				{onRetake !== null && (
+					<button type="button" onClick={onRetake}>
+						Reprendre la photo
+					</button>
+				)}
 				<button type="button" onClick={onClear}>
 					Effacer ce document
 				</button>
