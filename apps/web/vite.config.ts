@@ -17,5 +17,7 @@ function brandHtml(): Plugin
 }
 
 export default defineConfig({
+	// A host may serve the site from a folder, as GitHub Pages does. Ends with a slash.
+	base: process.env["SITE_BASE"] || "/",
 	plugins: [react(), brandHtml()],
 });

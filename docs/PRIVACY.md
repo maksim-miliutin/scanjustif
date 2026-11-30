@@ -31,6 +31,8 @@ calcul et le modèle français. Ces requêtes ne contiennent ni le document ni c
 y est lu.
 
 Comme pour tout site, l’hébergeur voit les requêtes de chargement de la page.
+Avec GitHub Pages, GitHub enregistre l’adresse IP des visiteurs pour des raisons
+de sécurité.
 
 ## Conservation
 

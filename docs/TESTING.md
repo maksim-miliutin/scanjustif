@@ -9,9 +9,42 @@
 | `npm run typecheck` | Types de l’application, de la configuration et des tests |
 | `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur |
 | `npm run build` | Build de production |
+| `npm run test:e2e` | Le site construit, dans de vrais navigateurs |
 
 Les tests utilisent `node --test`, qui exécute directement le TypeScript avec
 Node.js 24.
+
+## Tests dans un navigateur
+
+Ils sont dans `e2e` et utilisent Playwright. Une fois, installer les navigateurs,
+puis construire le site avant chaque essai.
+
+```bash
+npx playwright install chromium webkit
+npm run build
+npm run test:e2e
+```
+
+Trois cibles : un ordinateur avec Chromium, un iPhone simulé avec WebKit et un
+téléphone Android simulé avec Chromium.
+
+| Vérification | Cibles |
+| --- | --- |
+| À 320 px, tous les moyens de commencer sont visibles sans défiler | Toutes |
+| Un PDF avec texte remplit le formulaire et le contrôle est cohérent | Toutes |
+| Une image est lue par le vrai Tesseract.js servi par le site | Toutes |
+| Une photo de 24 mégapixels s’ouvre, réduite à 16 | Toutes |
+| Changer de caméra, photographier, la caméra s’éteint | Chromium, caméras de test |
+
+Après chaque essai : aucune erreur dans la page, aucun fichier manquant, aucune
+requête vers un autre site ni envoi de données, rien d’écrit dans le navigateur.
+
+`E2E_ENGINES=chromium` limite les cibles. `E2E_URL` vise un site déjà en ligne.
+
+Le workflow `check` lance tout cela à chaque pull request.
+
+WebKit de Playwright n’est pas Safari sur un iPhone : la caméra, la photothèque et
+la mémoire d’un vrai appareil se vérifient à la main.
 
 ## Données
 
@@ -47,9 +80,9 @@ essayer à la main sont dans `fixtures`.
 12. Outils du navigateur, onglet réseau : aucune requête ne part vers un autre
     site et aucune n’envoie de contenu.
 
-Les écrans (caméra, import, aperçu, cadre) n’ont pas de test automatique dans le
-dépôt. Les tests de lecture utilisent un moteur simulé : le vrai Tesseract.js se
-vérifie par les essais 8 à 10.
+Les tests de `npm test` utilisent un moteur de lecture simulé. Les tests dans un
+navigateur ne lisent qu’un ticket inventé et très net : la qualité sur de vrais
+documents se juge avec les essais 8 à 10.
 
 ## Caméra sur un ordinateur
 

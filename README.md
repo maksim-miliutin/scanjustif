@@ -53,8 +53,10 @@ Node.js 24 (voir `.nvmrc`) et npm.
 | `npm test` | Tests |
 | `npm run build` | Build de production dans `apps/web/dist` |
 | `npm run preview` | Servir le build, `http://localhost:4173` |
+| `npm run test:e2e` | Essayer le build dans un navigateur, voir [Tests](docs/TESTING.md) |
 
-L’intégration continue est décrite dans `.github/workflows/check.yml`.
+L’intégration continue est décrite dans `.github/workflows/check.yml`. La
+publication, lancée à la main, est décrite dans [Publication](docs/DEPLOYMENT.md).
 
 ## Documentation
 
@@ -62,4 +64,5 @@ L’intégration continue est décrite dans `.github/workflows/check.yml`.
 - [Lecture d’un ticket de caisse](docs/RECEIPT-PARSING.md)
 - [Confidentialité](docs/PRIVACY.md)
 - [Tests](docs/TESTING.md)
+- [Publication](docs/DEPLOYMENT.md)
 - [Exemples inventés](fixtures/README.md)
