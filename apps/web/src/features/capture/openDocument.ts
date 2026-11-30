@@ -23,8 +23,9 @@ export type OpenProblem = FileProblem | PdfProblem | "too-many-pixels";
 
 export type Opening = { ok: true; document: SourceDocument } | { ok: false; problem: OpenProblem };
 
-// Enough to read on screen. Recognition will ask for its own size.
-const PREVIEW_WIDTH = 1200;
+// Widths in pixels at which a PDF page is drawn. A scanned page is also what gets read.
+const SCREEN_WIDTH = 1200;
+const READING_WIDTH = 2000;
 
 async function openPdfDocument(file: File): Promise<Opening>
 {
@@ -44,10 +45,11 @@ async function openPdfDocument(file: File): Promise<Opening>
 			pageCount: opened.pageCount,
 			async loadPage(number)
 			{
-				const text = await opened.readPage(number);
-				const picture = await renderPage(opened.pdf, number, PREVIEW_WIDTH);
+				const stored = await opened.readPage(number);
+				const text = hasUsableText(stored.lines) ? stored : null;
+				const picture = await renderPage(opened.pdf, number, text === null ? READING_WIDTH : SCREEN_WIDTH);
 
-				return { number, text: hasUsableText(text.lines) ? text : null, picture };
+				return { number, text, picture };
 			},
 			close()
 			{

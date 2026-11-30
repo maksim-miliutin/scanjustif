@@ -8,10 +8,7 @@ export function App()
 			<header>
 				<h1>{brand.name}</h1>
 				<p>{brand.tagline}</p>
-				<p>
-					Version en cours de développement&nbsp;: seul le ticket de caisse est pris en charge, et le texte des photos
-					n’est pas encore reconnu.
-				</p>
+				<p>Version en cours de développement&nbsp;: seul le ticket de caisse est pris en charge.</p>
 			</header>
 			<ReceiptPage />
 		</main>

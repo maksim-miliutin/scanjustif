@@ -21,3 +21,10 @@ export const CAMERA_MESSAGES: Record<CameraProblem, string> = {
 	ended: "La caméra s’est arrêtée.",
 	failed: "La caméra n’a pas pu démarrer.",
 };
+
+export type ReadingProblem = "failed" | "empty";
+
+export const READING_MESSAGES: Record<ReadingProblem, string> = {
+	failed: "La lecture a échoué. Vous pouvez réessayer ou saisir les informations.",
+	empty: "Aucun texte reconnu. Tournez ou rognez l’image, reprenez la photo, ou saisissez les informations.",
+};
