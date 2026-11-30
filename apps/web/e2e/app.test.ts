@@ -1,0 +1,208 @@
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { after, before, describe, it } from "node:test";
+
+import { chromium, devices, webkit, type Browser, type BrowserContextOptions, type Page } from "playwright";
+
+import { greyPng, startSite, type Site } from "./support.ts";
+
+const ENGINES = { chromium, webkit };
+
+const TARGETS: readonly { name: string; engine: keyof typeof ENGINES; options: BrowserContextOptions }[] = [
+	{ name: "computer, Chromium", engine: "chromium", options: { viewport: { width: 1280, height: 800 } } },
+	{ name: "iPhone, WebKit", engine: "webkit", options: devices["iPhone 13"] },
+	{ name: "Android phone, Chromium", engine: "chromium", options: devices["Pixel 7"] },
+];
+
+// E2E_ENGINES=chromium limits the run on a computer without WebKit.
+const wanted = (process.env["E2E_ENGINES"] ?? "chromium,webkit").split(",");
+
+// Without a real camera, Chromium shows two moving test pictures.
+const FAKE_CAMERAS = ["--use-fake-device-for-media-stream=device-count=2", "--use-fake-ui-for-media-stream"];
+
+const fixture = (name: string) => fileURLToPath(new URL(`../../../fixtures/${name}`, import.meta.url));
+
+let site: Site;
+
+before(async () =>
+{
+	site = await startSite();
+});
+
+after(() => site.close());
+
+/** Whether a request reads a file of this site, or data the page already holds. */
+function isLocal(method: string, url: string): boolean
+{
+	const { protocol, origin } = new URL(url);
+
+	return method === "GET" && (protocol === "blob:" || protocol === "data:" || origin === new URL(site.url).origin);
+}
+
+function storedItems(page: Page)
+{
+	return page.evaluate(async () => [
+		localStorage.length,
+		sessionStorage.length,
+		document.cookie,
+		(await indexedDB.databases()).length,
+		(await caches.keys()).length,
+	]);
+}
+
+const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
+
+async function readOnDevice(page: Page, file: string)
+{
+	await page.getByLabel("Importer un fichier").setInputFiles(fixture(file));
+	await button(page, "Lecture sur cet appareil").click();
+
+	const total = page.getByLabel("Total TTC");
+	// A failed reading shows a message instead of the form.
+	const failure = page.getByRole("alert");
+	await total.or(failure).first().waitFor({ timeout: 120_000 });
+	assert.deepEqual(await failure.allTextContents(), []);
+
+	return total;
+}
+
+for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.engine)))
+{
+	describe(target.name, () =>
+	{
+		let browser: Browser;
+
+		before(async () =>
+		{
+			browser = await ENGINES[target.engine].launch({ args: target.engine === "chromium" ? FAKE_CAMERAS : [] });
+		});
+
+		after(() => browser.close());
+
+		/** Runs in a clean profile, then checks what left the page and what it kept. */
+		async function visit(run: (page: Page) => Promise<void>, options: BrowserContextOptions = {})
+		{
+			const context = await browser.newContext({ ...target.options, locale: "fr-FR", ...options });
+			try
+			{
+				const outside: string[] = [];
+				const failed: string[] = [];
+				const errors: string[] = [];
+				context.on("request", (request) =>
+				{
+					if (!isLocal(request.method(), request.url()))
+					{
+						outside.push(`${request.method()} ${request.url()}`);
+					}
+				});
+				context.on("response", (response) =>
+				{
+					if (response.status() >= 400)
+					{
+						failed.push(`${response.status()} ${response.url()}`);
+					}
+				});
+				const page = await context.newPage();
+				page.on("pageerror", (error) => errors.push(error.message));
+				await page.goto(site.url);
+
+				await run(page);
+
+				assert.deepEqual(errors, [], "the page raised an error");
+				assert.deepEqual(failed, [], "a file is missing from the site");
+				assert.deepEqual(outside, [], "a request left the site or sent data");
+				assert.deepEqual(await storedItems(page), [0, 0, "", 0, 0], "the page kept something in the browser");
+			}
+			finally
+			{
+				await context.close();
+			}
+		}
+
+		it("shows every way to start on a small phone", () => visit(async (page) =>
+		{
+			const ways = [
+				button(page, "Prendre une photo"),
+				page.getByLabel("Importer un fichier"),
+				button(page, "Saisir les informations"),
+				button(page, "Essayer avec un exemple"),
+			];
+			for (const way of ways)
+			{
+				const box = await way.boundingBox();
+				assert.ok(box !== null && box.y + box.height <= 640, `${way} is below the first screen`);
+			}
+
+			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the page scrolls sideways");
+		}, { viewport: { width: 320, height: 640 } }));
+
+		it("reads a PDF that holds text and checks the amounts", () => visit(async (page) =>
+		{
+			const total = await readOnDevice(page, "ticket-fictif.pdf");
+			assert.equal(await total.inputValue(), "24,90");
+			assert.equal(await page.getByLabel("Date d’achat").inputValue(), "2026-11-28");
+			assert.equal(await page.getByLabel("Devise").inputValue(), "EUR");
+
+			await button(page, "Vérifier le document").click();
+			await page.locator(".result li.consistent").waitFor();
+		}));
+
+		it("reads a photo with the engine served by the site", { timeout: 180_000 }, () => visit(async (page) =>
+		{
+			const total = await readOnDevice(page, "ticket-fictif.png");
+			assert.equal(await total.inputValue(), "24,90");
+
+			await page.locator("#totalCents-hint").getByRole("button", { name: "Voir sur le document" }).click();
+			await page.locator(".picture polygon").waitFor({ state: "attached" });
+		}));
+
+		it("opens a photo of 24 megapixels", () => visit(async (page) =>
+		{
+			await page.getByLabel("Importer un fichier").setInputFiles({
+				name: "photo.png",
+				mimeType: "image/png",
+				buffer: greyPng(5712, 4284),
+			});
+			await page.getByRole("heading", { name: "Aperçu du document" }).waitFor();
+			await page.waitForFunction(() => (document.querySelector<HTMLCanvasElement>(".picture canvas")?.width ?? 0) > 1000);
+
+			const pixels = await page.evaluate(() =>
+			{
+				const canvas = document.querySelector<HTMLCanvasElement>(".picture canvas");
+
+				return canvas === null ? 0 : canvas.width * canvas.height;
+			});
+			assert.ok(pixels > 15_000_000 && pixels <= 16_000_000, `${pixels} pixels kept`);
+		}));
+
+		// WebKit offers no test camera. On an iPhone this stays a check by hand.
+		if (target.engine === "chromium")
+		{
+			it("takes a photo with the chosen camera, then turns it off", () => visit(async (page) =>
+			{
+				await button(page, "Prendre une photo").click();
+				const choice = page.getByLabel("Caméra", { exact: true });
+				await choice.locator("option").nth(1).waitFor({ state: "attached" });
+				const first = await choice.inputValue();
+				const ids = await choice.locator("option").evaluateAll((options) =>
+					options.map((option) => (option as HTMLOptionElement).value));
+				const other = ids.find((id) => id !== first);
+				assert.ok(other !== undefined);
+
+				await choice.selectOption(other);
+				await page.waitForFunction((id) =>
+				{
+					const stream = document.querySelector("video")?.srcObject;
+
+					return stream instanceof MediaStream && stream.getVideoTracks()[0]?.getSettings().deviceId === id;
+				}, other);
+				const track = await page.evaluateHandle(() =>
+					(document.querySelector("video")?.srcObject as MediaStream).getVideoTracks()[0] as MediaStreamTrack);
+
+				await button(page, "Photographier").click();
+				await page.getByRole("heading", { name: "Aperçu du document" }).waitFor();
+				assert.equal(await track.evaluate((used) => used.readyState), "ended");
+			}, { permissions: ["camera"] }));
+		}
+	});
+}
