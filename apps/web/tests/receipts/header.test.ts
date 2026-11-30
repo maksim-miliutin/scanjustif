@@ -43,6 +43,21 @@ describe("merchant", () =>
 		assert.deepEqual(merchant, { status: "missing" });
 	});
 
+	it("passes over the headings printed above the articles", () =>
+	{
+		for (const heading of ["LIBELLÉ    TTC", "ARTICLE    PRIX TTC", "DÉSIGNATION    QTÉ    MONTANT", "VENTE AU COMPTOIR"])
+		{
+			const merchant = readMerchant(page("MARCHÉ DU PORT", heading, "PAIN 3,20"));
+
+			assert.equal(merchant.status, "suggested", heading);
+		}
+	});
+
+	it("keeps a shop name that starts like a heading", () =>
+	{
+		assert.equal(readMerchant(page("ARTICLES DE MARINE", "PAIN 3,20")).status, "suggested");
+	});
+
 	it("keeps a station name that contains TOTAL", () =>
 	{
 		assert.equal(readMerchant(page("TOTAL ACCESS", "GAZOLE 40,00")).status, "suggested");

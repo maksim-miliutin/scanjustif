@@ -41,6 +41,26 @@ describe("receipt total", () =>
 		assert.deepEqual(draft.discountCents, { status: "suggested", value: 500, source: onLines("line-2") });
 	});
 
+	it("takes À RÉGLER as the amount to pay", () =>
+	{
+		const draft = read("À RÉGLER 18,75 €", "ESPÈCES 20,00 €", "MONNAIE 1,25 €");
+
+		assert.deepEqual(draft.totalCents, { status: "suggested", value: 1875, source: onLines("line-1") });
+	});
+
+	it("reads the other labels that say what is to be paid", () =>
+	{
+		for (const label of ["TOTAL À RÉGLER", "NET À RÉGLER", "MONTANT À RÉGLER"])
+		{
+			assert.equal(read(`${label} 18,75 €`).totalCents.status, "suggested", label);
+		}
+	});
+
+	it("does not take what is left to pay for the total", () =>
+	{
+		assert.deepEqual(read("RESTE À RÉGLER 5,00 €").totalCents, { status: "missing" });
+	});
+
 	it("only proposes a card amount for review", () =>
 	{
 		const draft = read("CARTE BANCAIRE", "TOTAL CB 24,90 €");

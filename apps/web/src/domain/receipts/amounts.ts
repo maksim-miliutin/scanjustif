@@ -30,7 +30,7 @@ const ROLES: readonly (readonly [Role, RegExp])[] = [
 	["subtotal", /\bSOUS[ -]?TOTAL\b|\bTOTAL AVANT (REMISE|REDUCTION)\b/],
 	["discount", /^(?!.*\bAPRES\b).*\b(REMISE|REDUCTION|RABAIS)\b/],
 	["tendered", /\b(ESPECES|CHEQUES?|TITRES?[ -]RESTAURANT|TICKETS?[ -]RESTAURANT)\b/],
-	["total", /\b(TOTAL T\.?T\.?C|TOTAL A PAYER|NET A PAYER|MONTANT TTC|MONTANT A PAYER|TOTAL APRES (REMISE|REDUCTION))\b|^A PAYER\b/],
+	["total", /\b(TOTAL T\.?T\.?C|(TOTAL|NET|MONTANT) A (PAYER|REGLER)|MONTANT TTC|TOTAL APRES (REMISE|REDUCTION))\b|^A (PAYER|REGLER)\b/],
 	["card", /\b(CB|CARTE|VISA|MASTERCARD|SANS CONTACT)\b/],
 	["tax", /\b(TVA|T\.V\.A|HT|H\.T|TAXES?)\b/],
 	["bare-total", /\bTOTAL\b/],
