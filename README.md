@@ -9,7 +9,10 @@ Adresse prévue : `https://scanjustif.org`.
 
 ## État actuel
 
-Version en cours de développement. Un seul type existe : le ticket de caisse.
+Version en cours de développement. Deux types existent : le ticket de caisse et
+le devis dentaire.
+
+Ticket de caisse :
 
 - Un PDF qui contient du texte, ou un texte collé : l’application propose les
   champs, montre leurs sources et compare les montants confirmés.
@@ -19,9 +22,18 @@ Version en cours de développement. Un seul type existe : le ticket de caisse.
 - Quand le document ne donne pas de devise, le formulaire propose l’euro.
 
 La qualité de la reconnaissance n’a pas encore été mesurée sur de vrais tickets :
-chaque valeur est à comparer avec le document. Les autres types de documents ne
-sont pas encore disponibles. Les documents ne quittent pas la page et un
-rechargement efface tout.
+chaque valeur est à comparer avec le document.
+
+Devis dentaire :
+
+- Les valeurs du devis sont recopiées à la main. Un devis en PDF ou en photo n’est
+  pas encore lu.
+- L’application les compare entre elles et avec la liste officielle des
+  honoraires limites, puis propose des questions à poser au dentiste. Voir
+  [Vérification d’un devis dentaire](docs/DENTAL-QUOTE.md).
+
+Les autres types de documents ne sont pas encore disponibles. Les documents et les
+valeurs saisies ne quittent pas la page et un rechargement efface tout.
 
 ## Caméra et photos
 
@@ -62,6 +74,7 @@ publication, lancée à la main, est décrite dans [Publication](docs/DEPLOYMENT
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Lecture d’un ticket de caisse](docs/RECEIPT-PARSING.md)
+- [Vérification d’un devis dentaire](docs/DENTAL-QUOTE.md)
 - [Confidentialité](docs/PRIVACY.md)
 - [Tests](docs/TESTING.md)
 - [Publication](docs/DEPLOYMENT.md)

@@ -1,0 +1,80 @@
+import type { Entry } from "../../domain/dental/review.ts";
+
+type Props = {
+	id: string;
+	label: string;
+	entry: Entry;
+	invalid: boolean;
+	/** Shown under the field when its value cannot be read. */
+	error?: string | undefined;
+	type?: "text" | "date";
+	decimal?: boolean;
+	/** Choices of a list, as value and text. Replaces the text field. */
+	options?: readonly (readonly [string, string])[];
+	/** Offers to mark the value as absent from the quote. A list offers it as a choice. */
+	canBeAbsent?: boolean;
+	onChange: (entry: Entry) => void;
+};
+
+/** The value a list holds for "absent from the quote". */
+const ABSENT = "absent";
+
+export function EntryField(props: Props)
+{
+	const { id, label, entry, invalid, error, type = "text", decimal, options, canBeAbsent, onChange } = props;
+	const described = invalid ? `${id}-error` : undefined;
+
+	return (
+		<div className="field">
+			<label htmlFor={id}>{label}</label>
+			{options === undefined ? (
+				<input
+					id={id}
+					type={type}
+					inputMode={decimal ? "decimal" : undefined}
+					autoComplete="off"
+					value={entry.absent ? "" : entry.text}
+					disabled={entry.absent}
+					aria-invalid={invalid}
+					aria-describedby={described}
+					onChange={(event) => onChange({ text: event.target.value, absent: false })}
+				/>
+			) : (
+				<select
+					id={id}
+					value={entry.absent ? ABSENT : entry.text}
+					aria-invalid={invalid}
+					aria-describedby={described}
+					onChange={(event) =>
+					{
+						const absent = event.target.value === ABSENT;
+						onChange({ text: absent ? "" : event.target.value, absent });
+					}}
+				>
+					{options.map(([value, text]) => (
+						<option key={value} value={value}>
+							{text}
+						</option>
+					))}
+				</select>
+			)}
+			{invalid && (
+				<p id={`${id}-error`} className="error">
+					{error}
+				</p>
+			)}
+			{canBeAbsent && (
+				<label className="absent">
+					<input
+						type="checkbox"
+						aria-label={`${label} : absent du devis`}
+						checked={entry.absent}
+						// What was typed is kept, so that unticking brings it back.
+						onChange={(event) => onChange({ text: entry.text, absent: event.target.checked })}
+					/>
+					Absent du devis
+				</label>
+			)}
+		</div>
+	);
+}

@@ -98,6 +98,15 @@ export function isIsoDate(text: string): boolean
 	return toIso(Number(match[1]), Number(match[2]), Number(match[3])) !== null;
 }
 
+/** The calendar day shown where the device is, which is what "today" means to a person. */
+export function localDay(moment: Date): string
+{
+	const month = String(moment.getMonth() + 1).padStart(2, "0");
+	const day = String(moment.getDate()).padStart(2, "0");
+
+	return `${moment.getFullYear()}-${month}-${day}`;
+}
+
 export function formatIsoDate(iso: string): string
 {
 	return iso.split("-").reverse().join("/");

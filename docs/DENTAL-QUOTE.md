@@ -1,0 +1,117 @@
+# Vérification d’un devis dentaire
+
+## Ce que fait l’écran
+
+La personne recopie à la main les valeurs d’un devis de soins et prothèses
+dentaires. L’application compare ces valeurs entre elles et avec la liste
+officielle des honoraires limites, puis propose des questions à poser au
+dentiste.
+
+Les rubriques suivent le devis conventionnel : l’en-tête utile, les lignes
+d’actes et la ligne des totaux. Aucun nom, date de naissance, numéro de sécurité
+sociale, numéro de contrat ni identifiant du praticien n’est demandé.
+
+L’application ne lit pas encore un devis en PDF ou en photo. Elle ne juge ni les
+soins, ni leur nécessité, ni le dentiste. Elle ne calcule pas le remboursement et
+ne connaît ni la mutuelle ni les droits de la personne. L’orthodontie et les
+autres formulaires ne sont pas pris en charge.
+
+## Résultats
+
+| Résultat | Sens |
+| --- | --- |
+| `À demander` | Un point est à éclaircir avec le dentiste, une question est proposée |
+| `Non vérifié` | Une valeur manque, ou rien ne permet de comparer |
+| `Cohérent` | Les valeurs saisies ne montrent pas d’écart pour ce contrôle |
+
+Une case vide veut dire « pas encore saisi ». La case `Absent du devis` veut dire
+que le devis ne donne pas la valeur. Seules les valeurs saisies et ces cases
+entrent dans les contrôles. Un résultat disparaît dès qu’une valeur change.
+
+## Contrôles
+
+| Règle | Point signalé |
+| --- | --- |
+| D1 | La date de validité est dépassée ou absente |
+| D2 | Une ligne ne donne pas le panier, les honoraires limites, les honoraires, la base ou un montant |
+| D3a | En panier 1, 2 ou 4, les honoraires dépassent la limite écrite sur le devis, ou le devis écrit « Aucun » |
+| D3b | Pour ce code, le panier ou la limite diffèrent de la liste officielle, ou le devis n’écrit pas cette limite et les honoraires la dépassent |
+| D4 | Le montant remboursé dépasse la base, un acte `NR` est remboursé, le dispositif coûte plus que les honoraires, ou le montant non remboursé ne concorde pas |
+| D4, totaux | Un total diffère de la somme des lignes, un acte `NR` comptant pour zéro dans les bases et les montants remboursés |
+| D5 | Des actes sont en panier 2 ou 3 et le devis ne propose pas d’alternative |
+| D6 | Le lieu de fabrication ou la sous-traitance ne sont pas indiqués, ou la sous-traitance est sans lieu |
+| D7 | Le matériau d’un dispositif n’est pas indiqué |
+| D8, remboursement | Un devis de 2026 encore valable en 2027 contient des actes en panier 2 ou 3 |
+| D8, limite | Un devis de 2026 encore valable en 2027 a des honoraires supérieurs à la limite de 2027, plus basse que celle de 2026 |
+
+D2 : les honoraires limites ne sont pas attendus en panier 3, ni le montant
+remboursé d’un acte `NR`. Une limite imprimée « Aucun » se saisit telle quelle.
+
+D3b : la limite retenue est celle de l’année du devis. En panier 3, un code
+absent de la liste est `Cohérent` : ses honoraires sont libres. Dans les autres
+paniers, un code absent de la liste donne `Non vérifié`, comme un devis antérieur
+à 2026. La limite de la Complémentaire santé solidaire n’est comparée que si le
+devis indique le panier 4 ; le droit à cette aide n’est pas vérifié.
+
+D4 : le montant non remboursé est égal aux honoraires moins le montant
+remboursé. Le guide du devis publié en 2019 par Les Chirurgiens-Dentistes de
+France le définit ainsi, et ses exemples chiffrés le suivent. Les textes
+officiels consultés ne l’écrivent pas. Un acte `NR` compte pour zéro remboursé,
+que le devis écrive `0,00 €` ou rien. Les montants sont comparés au centime.
+
+D5 : la question reste ouverte. Une alternative n’est due que si une solution
+adaptée existe, ce que l’application ne peut pas savoir.
+
+D8 : au 1er janvier 2027, la part que l’Assurance Maladie ne rembourse pas
+augmente pour des soins dentaires, avec des exceptions. L’application ne donne
+ni taux ni montant. La baisse de limite concerne les codes `HBLD090` et
+`HBLD745`.
+
+## Sources
+
+Liste des honoraires limites vérifiée le 30 novembre 2026.
+
+- [Annexes de la convention dentaire, avec l’avenant 2](https://www.ameli.fr/sites/default/files/Documents/annexes-convention-dentaires-avenant2.pdf) :
+  paniers 1 et 2, et deux codes de la Complémentaire santé solidaire
+- [Arrêté du 23 février 2024](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000049190970) :
+  limites de la Complémentaire santé solidaire
+- [Convention dentaire consolidée](https://www.ameli.fr/sites/default/files/Documents/CONVENTION-NATIONALE-DENTAIRE-CONSOLIDEE-AVENANT2.pdf) :
+  information due au patient
+- [Modèle de devis](https://www.ameli.fr/sites/default/files/Documents/633031/document/devis_bucco-dentaire-entente-directe.pdf) :
+  rubriques du formulaire
+- [Décret n° 2026-809](https://www.legifrance.gouv.fr/eli/decret/2026/8/21/SFHS2619775D/jo/texte) :
+  changement de 2027
+- [Guide du devis, Les Chirurgiens-Dentistes de France, 2019](https://cdf54.fr/wp-content/uploads/2019/12/191219_Convention2020-02.pdf) :
+  définition du montant non remboursé (page 85) et exemples chiffrés (pages 101 à
+  117). Document syndical, pas un texte officiel.
+
+## Mettre à jour la liste
+
+1. Comparer les sources avec `apps/web/src/domain/dental/limits.ts`.
+2. Corriger les lignes. Les montants sont en centimes : code, panier, 2026, 2027,
+   à partir de 2028. La seconde liste n’a pas de panier.
+3. Changer `LIMITS_CHECKED_ON`, qui est affichée sous les résultats, et la date
+   écrite ci-dessus.
+4. Adapter les valeurs de contrôle de `tests/dental/limits.test.ts`, puis lancer
+   `npm test`.
+
+## À vérifier à la main
+
+1. `Devis dentaire`, `Remplir avec un exemple`, `Vérifier le devis` : des points
+   `À demander` apparaissent, et la ligne 3, en panier 3 avec « Aucun », est
+   `Cohérent` pour la liste officielle.
+2. Changer une valeur : l’ancien résultat disparaît.
+3. Sous `Valable jusqu’au`, cocher `Absent du devis`, puis vérifier : la validité
+   est `À demander`.
+4. Écrire des lettres dans un montant : un message apparaît et le curseur va sur
+   ce champ.
+5. Passer à `Ticket de caisse` puis revenir : les valeurs sont encore là.
+6. `Copier la question`, puis coller dans une autre application. Si le navigateur
+   refuse, un message invite à sélectionner le texte.
+7. `Effacer ce devis` : le formulaire est vide.
+8. Au clavier seul : tous les champs et boutons sont atteignables.
+9. Sur un téléphone et à 320 px de large : aucun défilement horizontal, et le
+   champ actif n’est pas caché par le bouton principal.
+10. Avec un devis personnel, sans l’ajouter au dépôt : chaque rubrique utile a une
+   place dans le formulaire, et le montant non remboursé suit bien la formule de
+   D4.

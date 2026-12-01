@@ -175,6 +175,46 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(pixels > 15_000_000 && pixels <= 16_000_000, `${pixels} pixels kept`);
 		}));
 
+		it("checks a dental quote typed by hand", () => visit(async (page) =>
+		{
+			await button(page, "Devis dentaire").click();
+			await button(page, "Remplir avec un exemple").click();
+			await button(page, "Vérifier le devis").click();
+			const above = page.getByText("Honoraires de 620,00 €, au-dessus de la limite indiquée de 566,50 €.");
+			await above.waitFor();
+
+			// The result spoke of the earlier value, so typing removes it.
+			const fee = page.locator("#dental-1-feeCents");
+			await fee.fill("abc");
+			await page.locator(".checks").waitFor({ state: "detached" });
+			await button(page, "Vérifier le devis").click();
+			await page.getByRole("alert").waitFor();
+			assert.equal(await page.evaluate(() => document.activeElement?.id), "dental-1-feeCents");
+
+			await fee.fill("550,00");
+			await button(page, "Ticket de caisse").click();
+			await button(page, "Saisir les informations").waitFor();
+			await button(page, "Devis dentaire").click();
+			assert.equal(await fee.inputValue(), "550,00");
+
+			await button(page, "Vérifier le devis").click();
+			await page.locator(".checks li.needs-review").first().waitFor();
+			assert.equal(await above.count(), 0);
+		}));
+
+		it("keeps the dental form inside a small phone", () => visit(async (page) =>
+		{
+			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320);
+
+			await button(page, "Devis dentaire").click();
+			await button(page, "Remplir avec un exemple").click();
+			assert.ok(await fits(), "the form scrolls sideways");
+
+			await button(page, "Vérifier le devis").click();
+			await page.locator(".checks li").first().waitFor();
+			assert.ok(await fits(), "the result scrolls sideways");
+		}, { viewport: { width: 320, height: 640 } }));
+
 		// WebKit offers no test camera. On an iPhone this stays a check by hand.
 		if (target.engine === "chromium")
 		{

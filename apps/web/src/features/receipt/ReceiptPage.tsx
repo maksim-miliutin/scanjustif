@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { linesFromText } from "../../domain/documents/lines.ts";
 import type { RecognizedLine } from "../../domain/documents/types.ts";
@@ -51,7 +51,12 @@ type View =
 	| Preview
 	| { name: "review"; receipt: OpenReceipt };
 
-export function ReceiptPage()
+type Props = {
+	/** Told whether something other than the starting screen is shown. */
+	onBusyChange: (busy: boolean) => void;
+};
+
+export function ReceiptPage({ onBusyChange }: Props)
 {
 	const [text, setText] = useState("");
 	const [pasting, setPasting] = useState(false);
@@ -60,6 +65,11 @@ export function ReceiptPage()
 	// Raised on every new request and on every reset. An answer to an older one is dropped.
 	const request = useRef(0);
 	const reading = useRef<OcrTask | null>(null);
+	const busy = view.name !== "start";
+	useEffect(() =>
+	{
+		onBusyChange(busy);
+	}, [busy, onBusyChange]);
 
 	function stopReading()
 	{

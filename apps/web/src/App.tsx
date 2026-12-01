@@ -1,16 +1,57 @@
+import { useState } from "react";
+
 import { brand } from "./config/brand.ts";
+import { DentalPage } from "./features/dental/DentalPage.tsx";
 import { ReceiptPage } from "./features/receipt/ReceiptPage.tsx";
+
+type Kind = "receipt" | "dental";
+
+const KINDS: readonly (readonly [Kind, string])[] = [
+	["receipt", "Ticket de caisse"],
+	["dental", "Devis dentaire"],
+];
 
 export function App()
 {
+	const [kind, setKind] = useState<Kind>("receipt");
+	const [receiptBusy, setReceiptBusy] = useState(false);
+	// Mounted when first chosen, then only hidden, so that what was typed stays.
+	const [dentalOpened, setDentalOpened] = useState(false);
+
 	return (
 		<main>
 			<header>
 				<h1>{brand.name}</h1>
 				<p>{brand.tagline}</p>
-				<p>Version en cours de développement&nbsp;: seul le ticket de caisse est pris en charge.</p>
+				<p>Version en cours de développement.</p>
 			</header>
-			<ReceiptPage />
+			{/* Not offered while a receipt is open, so that no camera or reading is left running out of sight. */}
+			{!(kind === "receipt" && receiptBusy) && (
+				<div className="kinds" role="group" aria-label="Type de document">
+					{KINDS.map(([value, label]) => (
+						<button
+							key={value}
+							type="button"
+							aria-pressed={kind === value}
+							onClick={() =>
+							{
+								setKind(value);
+								setDentalOpened((opened) => opened || value === "dental");
+							}}
+						>
+							{label}
+						</button>
+					))}
+				</div>
+			)}
+			<div hidden={kind !== "receipt"}>
+				<ReceiptPage onBusyChange={setReceiptBusy} />
+			</div>
+			{dentalOpened && (
+				<div hidden={kind !== "dental"}>
+					<DentalPage />
+				</div>
+			)}
 		</main>
 	);
 }
