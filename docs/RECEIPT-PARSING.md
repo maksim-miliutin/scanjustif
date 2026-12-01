@@ -45,7 +45,8 @@ figurent sur une seule ligne.
 
 Cherché dans les six premières lignes, au-dessus du premier prix. Sont écartés :
 formules de politesse, numéros de caisse ou de ticket, SIRET et TVA, téléphone et
-site, adresse, paiement par carte. Proposé seulement s’il reste une seule ligne.
+site, adresse, paiement par carte, titres de colonnes au-dessus des articles et
+mention `VENTE AU COMPTOIR`. Proposé seulement s’il reste une seule ligne.
 `TOTAL` seul n’écarte pas une ligne : c’est aussi une enseigne de stations-service.
 
 ## Date
