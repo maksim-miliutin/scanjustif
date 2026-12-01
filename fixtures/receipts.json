@@ -1,0 +1,1030 @@
+[
+	{
+		"id": "r01",
+		"kind": "receipt",
+		"traits": [
+			"cash",
+			"change",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"ÉPICERIE FICTIVE DES SEPT LUCIOLES",
+			"28/11/2026 12:04",
+			"Pain aux noix                 4,90 €",
+			"Confiture  2 x 10,00         20,00 €",
+			"TOTAL TTC                    24,90 €",
+			"ESPÈCES                      30,00 €",
+			"RENDU                         5,10 €",
+			"Merci de votre visite."
+		],
+		"expected": {
+			"merchant": "ÉPICERIE FICTIVE DES SEPT LUCIOLES",
+			"purchaseDate": "2026-11-28",
+			"totalCents": 2490,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": 3000,
+			"cardCents": null,
+			"changeCents": 510
+		}
+	},
+	{
+		"id": "r02",
+		"kind": "receipt",
+		"traits": [
+			"card",
+			"date-year-2",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"KIOSQUE FICTIF DES PLUIES MAUVES",
+			"27/11/26  08:46",
+			"Café crème                    3,20 €",
+			"TOTAL                         3,20 €",
+			"PAYÉ PAR CARTE                3,20 €",
+			"Bonne journée !"
+		],
+		"expected": {
+			"merchant": "KIOSQUE FICTIF DES PLUIES MAUVES",
+			"purchaseDate": "2026-11-27",
+			"totalCents": 320,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": 320,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r03",
+		"kind": "receipt",
+		"traits": [
+			"cash",
+			"change",
+			"card",
+			"mixed"
+		],
+		"lines": [
+			"Fictif",
+			"BOULANGERIE FICTIVE DU FOUR BLEU",
+			"TICKET DE CAISSE",
+			"26/11/2026  17:21",
+			"Pain de seigle               4,20 €",
+			"Éclairs  2 x 2,75            5,50 €",
+			"Sablés en sachet             3,00 €",
+			"NET À PAYER                 12,70 €",
+			"Paiements",
+			"CB                           7,70 €",
+			"Espèces remises             10,00 €",
+			"Monnaie rendue               5,00 €",
+			"À bientôt !"
+		],
+		"expected": {
+			"merchant": "BOULANGERIE FICTIVE DU FOUR BLEU",
+			"purchaseDate": "2026-11-26",
+			"totalCents": 1270,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": 1000,
+			"cardCents": 770,
+			"changeCents": 500
+		}
+	},
+	{
+		"id": "r04",
+		"kind": "receipt",
+		"traits": [
+			"meal-voucher",
+			"mixed",
+			"card"
+		],
+		"lines": [
+			"Fictif",
+			"CANTINE FICTIVE DES NUAGES BAS",
+			"TICKET CLIENT",
+			"24/11/2026  12:38",
+			"Assiette de légumes         11,50 €",
+			"Compote maison               2,30 €",
+			"TOTAL TTC                   13,80 €",
+			"TITRE-RESTAURANT             8,50 €",
+			"CARTE BANCAIRE               5,30 €",
+			"RENDU                        0,00 €",
+			"Merci et bon après-midi."
+		],
+		"expected": {
+			"merchant": "CANTINE FICTIVE DES NUAGES BAS",
+			"purchaseDate": "2026-11-24",
+			"totalCents": 1380,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": 850,
+			"cardCents": 530,
+			"changeCents": 0
+		}
+	},
+	{
+		"id": "r05",
+		"kind": "receipt",
+		"traits": [
+			"subtotal-discount",
+			"date-month-word",
+			"card",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"FRIPERIE FICTIVE DES RUBANS GRIS",
+			"Vente du 25 novembre 2026 à 16 h 42",
+			"Écharpe à chevrons          16,50 €",
+			"Gants en maille              9,50 €",
+			"SOUS-TOTAL                  26,00 €",
+			"Remise d'automne             -3,50 €",
+			"TOTAL TTC                   22,50 €",
+			"Montant réglé par carte     22,50 €",
+			"Conservez ce ticket."
+		],
+		"expected": {
+			"merchant": "FRIPERIE FICTIVE DES RUBANS GRIS",
+			"purchaseDate": "2026-11-25",
+			"totalCents": 2250,
+			"currency": "EUR",
+			"subtotalCents": 2600,
+			"discountCents": 350,
+			"tenderedCents": null,
+			"cardCents": 2250,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r06",
+		"kind": "receipt",
+		"traits": [
+			"subtotal-discount",
+			"cheque"
+		],
+		"lines": [
+			"Fictif",
+			"PAPETERIE FICTIVE DU CINQUIÈME TRAIT",
+			"TICKET DE VENTE",
+			"04/10/2026  11:09",
+			"Cahier à carreaux",
+			"  4 x 6,35                  25,40 €",
+			"Porte-documents kraft       17,00 €",
+			"Sous-total avant remise     42,40 €",
+			"Réduction sur le panier      -2,40 €",
+			"À PAYER                     40,00 €",
+			"CHÈQUE REÇU                 40,00 €",
+			"Merci pour votre achat."
+		],
+		"expected": {
+			"merchant": "PAPETERIE FICTIVE DU CINQUIÈME TRAIT",
+			"purchaseDate": "2026-10-04",
+			"totalCents": 4000,
+			"currency": "EUR",
+			"subtotalCents": 4240,
+			"discountCents": 240,
+			"tenderedCents": 4000,
+			"cardCents": null,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r07",
+		"kind": "receipt",
+		"traits": [
+			"vat-table",
+			"cash",
+			"change",
+			"long"
+		],
+		"lines": [
+			"Fictif",
+			"MARCHÉ FICTIF DU PANIER D'OSIER",
+			"TICKET DE CAISSE",
+			"21/11/2026  10:56",
+			"ARTICLE                     TTC    TVA",
+			"Farine de blé              3,25     A",
+			"Pommes rouges              5,40     A",
+			"Riz brun                   4,60     A",
+			"Pain aux graines           4,10     A",
+			"Haricots secs              3,75     A",
+			"Jus de pomme  2 x 3,20     6,40     A",
+			"Poires                     5,20     A",
+			"Miel de fleurs             5,70     A",
+			"Carottes                   3,80     A",
+			"Bougie de table            6,00     B",
+			"Liquide vaisselle          4,80     B",
+			"Torchon rayé               7,20     B",
+			"12 lignes d'articles",
+			"────────────────────────────────────",
+			"TOTAL À PAYER             60,20 €",
+			"Espèces reçues            70,00 €",
+			"Monnaie rendue             9,80 €",
+			"DÉTAIL DE LA TVA (EUR)",
+			"Code  Taux      Base HT      TVA     TTC",
+			"A     5,50 %      40,00     2,20   42,20",
+			"B    20,00 %      15,00     3,00   18,00",
+			"      Total       55,00     5,20   60,20",
+			"Merci de votre visite."
+		],
+		"expected": {
+			"merchant": "MARCHÉ FICTIF DU PANIER D'OSIER",
+			"purchaseDate": "2026-11-21",
+			"totalCents": 6020,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": 7000,
+			"cardCents": null,
+			"changeCents": 980
+		}
+	},
+	{
+		"id": "r08",
+		"kind": "receipt",
+		"traits": [
+			"thousands",
+			"vat-table",
+			"card",
+			"long"
+		],
+		"lines": [
+			"Fictif",
+			"ATELIER FICTIF DE L'ARGILE ORANGE",
+			"VENTE AU COMPTOIR",
+			"20/11/2026 à 15:38",
+			"LIBELLÉ                             TTC",
+			"Tour de potier compact           829,00",
+			"Plateaux de tournage",
+			"  2 x 18,25                       36,50",
+			"Bac de récupération               54,60",
+			"Tamis rond                        22,40",
+			"Pied de tour renforcé             128,00",
+			"Argile blanche  2 x 12,70          25,40",
+			"Fil de coupe                       9,50",
+			"Ébauchoir en bois                   8,40",
+			"Aiguille à potier                   6,60",
+			"Trousse à outils                  28,20",
+			"Tablier d'atelier                  36,00",
+			"Pinceau d'engobe                   11,96",
+			"Chiffons  2 x 19,00                38,00",
+			"───────────────────────────────────────",
+			"TOTAL TTC                   1 234,56 EUR",
+			"Règlement carte             1 234,56 EUR",
+			"VENTILATION TVA (EUR)",
+			"Taux          HT        TVA          TTC",
+			"20 %    1 028,80     205,76     1 234,56",
+			"Merci et bon travail à l'atelier.",
+			"Ticket à conserver."
+		],
+		"expected": {
+			"merchant": "ATELIER FICTIF DE L'ARGILE ORANGE",
+			"purchaseDate": "2026-11-20",
+			"totalCents": 123456,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": 123456,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r09",
+		"kind": "receipt",
+		"traits": [
+			"thousands",
+			"cash",
+			"card",
+			"mixed"
+		],
+		"lines": [
+			"Fictif",
+			"MOBILIER FICTIF DES TROIS GALETS",
+			"TICKET DE VENTE",
+			"18/11/2026  14:23",
+			"Table extensible en frêne     2\u202f075,00 €",
+			"Banc assorti                    335,75 €",
+			"Montant TTC                   2\u202f410,75 €",
+			"Règlement mixte",
+			"Espèces reçues                  500,00 €",
+			"Carte bancaire                1\u202f910,75 €",
+			"Rendu                             0,00 €",
+			"Merci pour votre achat."
+		],
+		"expected": {
+			"merchant": "MOBILIER FICTIF DES TROIS GALETS",
+			"purchaseDate": "2026-11-18",
+			"totalCents": 241075,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": 50000,
+			"cardCents": 191075,
+			"changeCents": 0
+		}
+	},
+	{
+		"id": "r10",
+		"kind": "receipt",
+		"traits": [
+			"zero-total",
+			"subtotal-discount",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"TISANERIE FICTIVE DU JARDIN DE GIVRE",
+			"16/11/2026  16:20",
+			"Sachet découverte            5,90 €",
+			"SOUS-TOTAL                   5,90 €",
+			"Remise de bienvenue         -5,90 €",
+			"À PAYER                      0,00 €",
+			"Offre appliquée.",
+			"À une prochaine visite !"
+		],
+		"expected": {
+			"merchant": "TISANERIE FICTIVE DU JARDIN DE GIVRE",
+			"purchaseDate": "2026-11-16",
+			"totalCents": 0,
+			"currency": "EUR",
+			"subtotalCents": 590,
+			"discountCents": 590,
+			"tenderedCents": null,
+			"cardCents": null,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r11",
+		"kind": "receipt",
+		"traits": [
+			"zero-total",
+			"cash",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"CONFISERIE FICTIVE DE LA LUNE CARRÉE",
+			"ANNULATION EN CAISSE",
+			"15/11/2026  13:49",
+			"Pâtes de fruits              7,40 €",
+			"Annulation de la ligne      -7,40 €",
+			"TOTAL TTC                    0,00 €",
+			"Espèces reçues               0,00 €",
+			"Monnaie rendue               0,00 €",
+			"Fin du ticket d'annulation."
+		],
+		"expected": {
+			"merchant": "CONFISERIE FICTIVE DE LA LUNE CARRÉE",
+			"purchaseDate": "2026-11-15",
+			"totalCents": 0,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": 0,
+			"cardCents": null,
+			"changeCents": 0
+		}
+	},
+	{
+		"id": "r12",
+		"kind": "receipt",
+		"traits": [
+			"ambiguous-total"
+		],
+		"lines": [
+			"Fictif",
+			"CIERGERIE FICTIVE DU VERRE MAT",
+			"TICKET CLIENT",
+			"14/11/2026  15:52",
+			"Coffret de bougies",
+			"Étui kraft",
+			"Ficelle de coton",
+			"TOTAL TTC                   24,90 €",
+			"TOTAL TTC                   21,90 €",
+			"Règlement enregistré",
+			"Merci de votre visite."
+		],
+		"expected": {
+			"merchant": "CIERGERIE FICTIVE DU VERRE MAT",
+			"purchaseDate": "2026-11-14",
+			"totalCents": {
+				"candidates": [
+					2490,
+					2190
+				]
+			},
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": null,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r13",
+		"kind": "receipt",
+		"traits": [
+			"ambiguous-total"
+		],
+		"lines": [
+			"Fictif",
+			"DROGUERIE FICTIVE DE L'ÉTOILE PLIÉE",
+			"12/11/2026  18:08",
+			"Savon ménager en vrac",
+			"Lessive en poudre en vrac",
+			"Sac en toile",
+			"TOTAL EUR                    36,40",
+			"------------------------------",
+			"TOTAL EUR                    38,40",
+			"Fin de vente",
+			"À bientôt !"
+		],
+		"expected": {
+			"merchant": "DROGUERIE FICTIVE DE L'ÉTOILE PLIÉE",
+			"purchaseDate": "2026-11-12",
+			"totalCents": {
+				"candidates": [
+					3640,
+					3840
+				]
+			},
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": null,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r14",
+		"kind": "receipt",
+		"traits": [
+			"truncated-no-total",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"CHOCOLATERIE FICTIVE DU MULOT BLANC",
+			"11/11/2026  17:05",
+			"ARTICLE                      PRIX TTC",
+			"Guimauves                     2,80 €",
+			"Tablette au lait              4,20 €",
+			"Caramels mous                 3,10 €",
+			"Truffes au cacao  2 x"
+		],
+		"expected": {
+			"merchant": "CHOCOLATERIE FICTIVE DU MULOT BLANC",
+			"purchaseDate": "2026-11-11",
+			"totalCents": null,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": null,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r15",
+		"kind": "receipt",
+		"traits": [
+			"truncated-no-total",
+			"subtotal-discount",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"TRAITEUR FICTIF DE LA PETITE TUILE",
+			"10/11/2026  19:12",
+			"Rôti végétal                15,60 EUR",
+			"Galettes  2 x 4,90           9,80 EUR",
+			"Sous-total                  25,40 EUR",
+			"Remise                       -2,50 EUR",
+			"NET À"
+		],
+		"expected": {
+			"merchant": "TRAITEUR FICTIF DE LA PETITE TUILE",
+			"purchaseDate": "2026-11-10",
+			"totalCents": null,
+			"currency": "EUR",
+			"subtotalCents": 2540,
+			"discountCents": 250,
+			"tenderedCents": null,
+			"cardCents": null,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r16",
+		"kind": "receipt",
+		"traits": [
+			"logo-only",
+			"card",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"TICKET DE VENTE",
+			"09/11/2026  17:30",
+			"Veste de pluie               44,00 €",
+			"Lacets cirés                  7,60 €",
+			"2 articles",
+			"TOTAL TTC                    51,60 €",
+			"CARTE                        51,60 €",
+			"À conserver pour un échange.",
+			"Merci de votre visite."
+		],
+		"expected": {
+			"merchant": null,
+			"purchaseDate": "2026-11-09",
+			"totalCents": 5160,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": 5160,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r17",
+		"kind": "receipt",
+		"traits": [
+			"logo-only",
+			"date-month-word",
+			"cash",
+			"change",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"28 nov. 2026  09:18",
+			"Savon d'argile                6,25 €",
+			"Coupelle en grès             12,50 €",
+			"À RÉGLER                     18,75 €",
+			"Espèces données              20,00 €",
+			"Monnaie                       1,25 €",
+			"Merci pour votre achat."
+		],
+		"expected": {
+			"merchant": null,
+			"purchaseDate": "2026-11-28",
+			"totalCents": 1875,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": 2000,
+			"cardCents": null,
+			"changeCents": 125
+		}
+	},
+	{
+		"id": "r18",
+		"kind": "receipt",
+		"traits": [
+			"multiple-dates",
+			"subtotal-discount",
+			"cash",
+			"change"
+		],
+		"lines": [
+			"Fictif",
+			"LUMINAIRES FICTIFS DE L'AUBE VERTE",
+			"Vente du 22/11/2026  16:05",
+			"Offre du 20/11/2026 au 27/11/2026",
+			"Abat-jour en carton          12,00 EUR",
+			"Cordon textile                5,00 EUR",
+			"Sous-total                   17,00 EUR",
+			"Remise offre                 -2,00 EUR",
+			"NET À PAYER                  15,00 EUR",
+			"ESPÈCES REÇUES               20,00 EUR",
+			"RENDU                         5,00 EUR",
+			"Échange possible jusqu'au 06/12/2026.",
+			"Merci et à bientôt."
+		],
+		"expected": {
+			"merchant": "LUMINAIRES FICTIFS DE L'AUBE VERTE",
+			"purchaseDate": "2026-11-22",
+			"totalCents": 1500,
+			"currency": "EUR",
+			"subtotalCents": 1700,
+			"discountCents": 200,
+			"tenderedCents": 2000,
+			"cardCents": null,
+			"changeCents": 500
+		}
+	},
+	{
+		"id": "r19",
+		"kind": "receipt",
+		"traits": [
+			"date-year-2",
+			"multiple-dates",
+			"cheque",
+			"card",
+			"mixed"
+		],
+		"lines": [
+			"Fictif",
+			"BEAUX-ARTS FICTIFS DU PAPIER OCRE",
+			"DUPLICATA DU TICKET",
+			"Réimprimé le 28/11/2026 à 11:02",
+			"Vente d'origine : 07/11/26  14:28",
+			"Pochette à dessin            24,50 €",
+			"Carnets  2 x 10,25           20,50 €",
+			"TOTAL TTC                    45,00 €",
+			"CHÈQUE                       30,00 €",
+			"CB                           15,00 €",
+			"Conserver avec la preuve d'achat."
+		],
+		"expected": {
+			"merchant": "BEAUX-ARTS FICTIFS DU PAPIER OCRE",
+			"purchaseDate": "2026-11-07",
+			"totalCents": 4500,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": 3000,
+			"cardCents": 1500,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r20",
+		"kind": "receipt",
+		"traits": [
+			"date-month-word",
+			"mixed",
+			"meal-voucher",
+			"cash",
+			"change"
+		],
+		"lines": [
+			"Fictif",
+			"BISTROT FICTIF DE LA NAPPE À POIS",
+			"vendredi 13 novembre 2026 à 18 h 17",
+			"Sandwich aux légumes confits  8,80 €",
+			"Soupe de courge               5,00 €",
+			"MONTANT TTC                  13,80 €",
+			"Titres-restaurant            10,00 €",
+			"Espèces remises               5,00 €",
+			"Total remis                  15,00 €",
+			"Monnaie sur espèces           1,20 €",
+			"Merci et bonne soirée."
+		],
+		"expected": {
+			"merchant": "BISTROT FICTIF DE LA NAPPE À POIS",
+			"purchaseDate": "2026-11-13",
+			"totalCents": 1380,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": 1500,
+			"cardCents": null,
+			"changeCents": 120
+		}
+	},
+	{
+		"id": "r21",
+		"kind": "receipt",
+		"traits": [
+			"no-currency",
+			"card",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"GRAINETERIE FICTIVE DES FEUILLES RONDES",
+			"TICKET DE CAISSE",
+			"28/11/2026  10:12",
+			"Mélange pour balcon          6,40",
+			"Graines de basilic           2,20",
+			"Étiquettes  2 x 1,90         3,80",
+			"TOTAL TTC                   12,40",
+			"PAYÉ CB                     12,40",
+			"Merci et bon semis."
+		],
+		"expected": {
+			"merchant": "GRAINETERIE FICTIVE DES FEUILLES RONDES",
+			"purchaseDate": "2026-11-28",
+			"totalCents": 1240,
+			"currency": null,
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": 1240,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r22",
+		"kind": "receipt",
+		"traits": [
+			"no-currency",
+			"subtotal-discount",
+			"cash"
+		],
+		"lines": [
+			"Fictif",
+			"MERCERIE FICTIVE DU FIL DE BRONZE",
+			"23/11/2026  16:44",
+			"Sangle en coton             14,50",
+			"Anneau en laiton             8,60",
+			"SOUS TOTAL                  23,10",
+			"Réduction                   -0,00",
+			"TOTAL                       23,10",
+			"ESPÈCES                     23,10",
+			"RENDU                        0,00",
+			"Merci pour votre visite."
+		],
+		"expected": {
+			"merchant": "MERCERIE FICTIVE DU FIL DE BRONZE",
+			"purchaseDate": "2026-11-23",
+			"totalCents": 2310,
+			"currency": null,
+			"subtotalCents": 2310,
+			"discountCents": 0,
+			"tenderedCents": 2310,
+			"cardCents": null,
+			"changeCents": 0
+		}
+	},
+	{
+		"id": "r23",
+		"kind": "receipt",
+		"traits": [
+			"ocr-o-0",
+			"card",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"VERRERIE FICTIVE DU PRISME PÂLE",
+			"17/11/2026  14:21",
+			"Carafe claire                13,60 €",
+			"Verre bas                     6,40 €",
+			"TOTAL TTC                     2O,0O €",
+			"CARTE BANCAIRE               20,00 €",
+			"Merci de votre visite."
+		],
+		"expected": {
+			"merchant": "VERRERIE FICTIVE DU PRISME PÂLE",
+			"purchaseDate": "2026-11-17",
+			"totalCents": 2000,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": 2000,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r24",
+		"kind": "receipt",
+		"traits": [
+			"ocr-o-0",
+			"ocr-b-8",
+			"cash",
+			"change",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"ÉTAL FICTIF DU MIEL D'HIVER",
+			"08/11/2026  11:54",
+			"Marmelade d'orange             6,40 EUR",
+			"Miel de printemps             12,40 EUR",
+			"TOTAL TTC                     1B,8O EUR",
+			"ESPÈCES                        2O,OO EUR",
+			"RENDU                          1,2O EUR",
+			"Passez une bonne journée."
+		],
+		"expected": {
+			"merchant": "ÉTAL FICTIF DU MIEL D'HIVER",
+			"purchaseDate": "2026-11-08",
+			"totalCents": 1880,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": 2000,
+			"cardCents": null,
+			"changeCents": 120
+		}
+	},
+	{
+		"id": "r25",
+		"kind": "receipt",
+		"traits": [
+			"ocr-o-0",
+			"ocr-b-8",
+			"card",
+			"short"
+		],
+		"lines": [
+			"Fictif",
+			"SELLERIE FICTIVE DE L'ANNEAU GRIS",
+			"TICKET DE VENTE",
+			"06/11/2026  18:33",
+			"Étui rigide                   60,00 €",
+			"Bandoulière en toile          28,40 €",
+			"NET TTC                        8B,4O €",
+			"CB                            88,40 €",
+			"Merci et bonne soirée."
+		],
+		"expected": {
+			"merchant": "SELLERIE FICTIVE DE L'ANNEAU GRIS",
+			"purchaseDate": "2026-11-06",
+			"totalCents": 8840,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": 8840,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r26",
+		"kind": "card-slip",
+		"traits": [
+			"card",
+			"date-year-2",
+			"card-slip"
+		],
+		"lines": [
+			"Fictif",
+			"INFUSIONS FICTIVES DE LA COMÈTE BLEUE",
+			"CARTE BANCAIRE",
+			"28/11/26  12:32",
+			"PAIEMENT SANS CONTACT",
+			"DÉBIT",
+			"MONTANT                      7,80 EUR",
+			"TRANSACTION ACCEPTÉE",
+			"EXEMPLAIRE CLIENT",
+			"À CONSERVER"
+		],
+		"expected": {
+			"merchant": "INFUSIONS FICTIVES DE LA COMÈTE BLEUE",
+			"purchaseDate": "2026-11-28",
+			"totalCents": 780,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": 780,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r27",
+		"kind": "card-slip",
+		"traits": [
+			"card",
+			"card-slip"
+		],
+		"lines": [
+			"Fictif",
+			"ATELIER FICTIF DU CUIVRE SOUPLE",
+			"TICKET CARTE - EXEMPLAIRE CLIENT",
+			"05/11/2026  16:18:47",
+			"PAIEMENT PAR CARTE",
+			"MONTANT EUR                 123,40",
+			"DÉBIT ACCEPTÉ",
+			"Ticket à conserver."
+		],
+		"expected": {
+			"merchant": "ATELIER FICTIF DU CUIVRE SOUPLE",
+			"purchaseDate": "2026-11-05",
+			"totalCents": 12340,
+			"currency": "EUR",
+			"subtotalCents": null,
+			"discountCents": null,
+			"tenderedCents": null,
+			"cardCents": 12340,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r28",
+		"kind": "receipt",
+		"traits": [
+			"subtotal-discount",
+			"card",
+			"mismatch"
+		],
+		"lines": [
+			"Fictif",
+			"GRAVURE FICTIVE DU CROISSANT D'ENCRE",
+			"VENTE AU COMPTOIR",
+			"04/11/2026  14:20",
+			"Boîte de gravure            21,20 €",
+			"Rouleau encreur             12,80 €",
+			"Plaques souples             11,00 €",
+			"Sous-total                  45,00 €",
+			"Remise                      -7,50 €",
+			"TOTAL TTC                   38,50 €",
+			"Carte bancaire              38,50 €",
+			"Merci de votre achat."
+		],
+		"expected": {
+			"merchant": "GRAVURE FICTIVE DU CROISSANT D'ENCRE",
+			"purchaseDate": "2026-11-04",
+			"totalCents": 3850,
+			"currency": "EUR",
+			"subtotalCents": 4500,
+			"discountCents": 750,
+			"tenderedCents": null,
+			"cardCents": 3850,
+			"changeCents": null
+		}
+	},
+	{
+		"id": "r29",
+		"kind": "receipt",
+		"traits": [
+			"subtotal-discount",
+			"cash",
+			"card",
+			"mixed",
+			"change",
+			"mismatch"
+		],
+		"lines": [
+			"Fictif",
+			"TISSUS FICTIFS DES LIGNES DE PLUIE",
+			"03/11/2026 à 13:57",
+			"Tissu à motif               19,60 €",
+			"Fermeture à glissière        4,00 €",
+			"Biais en coton              13,50 €",
+			"Sous-total                  37,10 €",
+			"Remise                      -5,00 €",
+			"NET À PAYER                 32,10 €",
+			"ESPÈCES REÇUES              25,00 €",
+			"CB                          10,00 €",
+			"RENDU                        2,50 €",
+			"Ticket remis au client."
+		],
+		"expected": {
+			"merchant": "TISSUS FICTIFS DES LIGNES DE PLUIE",
+			"purchaseDate": "2026-11-03",
+			"totalCents": 3210,
+			"currency": "EUR",
+			"subtotalCents": 3710,
+			"discountCents": 500,
+			"tenderedCents": 2500,
+			"cardCents": 1000,
+			"changeCents": 250
+		}
+	},
+	{
+		"id": "r30",
+		"kind": "receipt",
+		"traits": [
+			"subtotal-discount",
+			"cash",
+			"card",
+			"mixed",
+			"change",
+			"mismatch"
+		],
+		"lines": [
+			"Fictif",
+			"QUINCAILLERIE FICTIVE DE LA VIS EN BOIS",
+			"TICKET CLIENT",
+			"02/11/2026  17:08",
+			"Cisaille                    37,00 €",
+			"Pointe à tracer              9,00 €",
+			"Réglet en acier              7,50 €",
+			"Pinces de serrage           12,50 €",
+			"Total avant réduction       66,00 €",
+			"Réduction                    -5,50 €",
+			"TOTAL TTC                   61,40 €",
+			"Règlement en espèces        50,00 €",
+			"Carte bancaire              14,00 €",
+			"Monnaie rendue               3,00 €",
+			"Merci pour votre visite."
+		],
+		"expected": {
+			"merchant": "QUINCAILLERIE FICTIVE DE LA VIS EN BOIS",
+			"purchaseDate": "2026-11-02",
+			"totalCents": 6140,
+			"currency": "EUR",
+			"subtotalCents": 6600,
+			"discountCents": 550,
+			"tenderedCents": 5000,
+			"cardCents": 1400,
+			"changeCents": 300
+		}
+	}
+]

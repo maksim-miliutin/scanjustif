@@ -25,7 +25,7 @@ Une ligne prend le premier rôle qui correspond, dans cet ordre.
 | 4 | Sous-total | SOUS-TOTAL, TOTAL AVANT REMISE |
 | 5 | Remise | REMISE, REDUCTION, RABAIS, sauf avec APRES |
 | 6 | Montant remis | ESPECES, CHEQUE, TITRE RESTAURANT, TICKET RESTAURANT |
-| 7 | Total | TOTAL TTC, TOTAL A PAYER, NET A PAYER, MONTANT TTC, MONTANT A PAYER, TOTAL APRES REMISE, A PAYER en début de ligne |
+| 7 | Total | TOTAL TTC, MONTANT TTC, TOTAL APRES REMISE ; TOTAL, NET ou MONTANT suivi de A PAYER ou A REGLER ; A PAYER ou A REGLER en début de ligne |
 | 8 | Carte | CB, CARTE, VISA, MASTERCARD, SANS CONTACT |
 | 9 | Taxes, ignorées | TVA, HT, TAXE |
 | 10 | Total simple | TOTAL |
@@ -45,7 +45,8 @@ figurent sur une seule ligne.
 
 Cherché dans les six premières lignes, au-dessus du premier prix. Sont écartés :
 formules de politesse, numéros de caisse ou de ticket, SIRET et TVA, téléphone et
-site, adresse, paiement par carte. Proposé seulement s’il reste une seule ligne.
+site, adresse, paiement par carte, titres de colonnes au-dessus des articles et
+mention `VENTE AU COMPTOIR`. Proposé seulement s’il reste une seule ligne.
 `TOTAL` seul n’écarte pas une ligne : c’est aussi une enseigne de stations-service.
 
 ## Date
@@ -75,7 +76,10 @@ rien ne peut être comparé au total, aucune cohérence n’est annoncée.
 
 ## Limites
 
-- Les règles n’ont été essayées que sur des textes inventés.
+- Les règles n’ont été essayées que sur des textes inventés, dont les tickets de
+  `fixtures/receipts.json`. Ceux-ci n’ont ni adresse, ni SIRET, ni téléphone.
+- Un nom d’article imprimé sans prix, en haut du ticket, est proposé avec le nom
+  du magasin : la personne choisit.
 - La somme des articles et la TVA ne sont pas vérifiées.
 - Plusieurs remises ou plusieurs lignes de paiement ne sont pas additionnées.
 - Une quantité placée juste avant un prix à trois chiffres (`2 100,00`) est lue

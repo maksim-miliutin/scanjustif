@@ -51,6 +51,8 @@ la mémoire d’un vrai appareil se vérifient à la main.
 Les tickets des tests et des exemples sont inventés. N’ajoutez au dépôt aucun
 document réel, aucune photo de ticket et aucun texte reconnu sur un vrai document.
 
+`fixtures/receipts.json` réunit des tickets inventés avec les valeurs attendues.
+
 Les PDF des tests sont construits par `tests/support/pdf.ts`. Les fichiers à
 essayer à la main sont dans `fixtures`.
 
