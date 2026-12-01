@@ -115,7 +115,7 @@ describe("the invented receipts", () =>
 
 	it("lose only these printed values", () =>
 	{
-		assert.deepEqual(fieldsThat("not-found"), ["r17 totalCents", "r20 tenderedCents"]);
+		assert.deepEqual(fieldsThat("not-found"), ["r20 tenderedCents"]);
 	});
 
 	it("never get a purchase total suggested from a card slip", () =>

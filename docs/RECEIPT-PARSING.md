@@ -25,7 +25,7 @@ Une ligne prend le premier rôle qui correspond, dans cet ordre.
 | 4 | Sous-total | SOUS-TOTAL, TOTAL AVANT REMISE |
 | 5 | Remise | REMISE, REDUCTION, RABAIS, sauf avec APRES |
 | 6 | Montant remis | ESPECES, CHEQUE, TITRE RESTAURANT, TICKET RESTAURANT |
-| 7 | Total | TOTAL TTC, TOTAL A PAYER, NET A PAYER, MONTANT TTC, MONTANT A PAYER, TOTAL APRES REMISE, A PAYER en début de ligne |
+| 7 | Total | TOTAL TTC, MONTANT TTC, TOTAL APRES REMISE ; TOTAL, NET ou MONTANT suivi de A PAYER ou A REGLER ; A PAYER ou A REGLER en début de ligne |
 | 8 | Carte | CB, CARTE, VISA, MASTERCARD, SANS CONTACT |
 | 9 | Taxes, ignorées | TVA, HT, TAXE |
 | 10 | Total simple | TOTAL |
