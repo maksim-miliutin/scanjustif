@@ -19,3 +19,14 @@ export function pictureSize(width: number, height: number): { width: number; hei
 
 	return { width: Math.floor(width * scale), height: Math.floor(height * scale) };
 }
+
+/**
+ * The size at which a picture is read: the wanted width, larger or smaller, within the
+ * pixel limit. The engine misses small figures in a picture that is too small.
+ */
+export function readingSize(width: number, height: number, wanted: number): { width: number; height: number }
+{
+	const scale = scaleWithinLimit(width, height, wanted / width);
+
+	return { width: Math.floor(width * scale), height: Math.floor(height * scale) };
+}

@@ -67,6 +67,8 @@ place.
 6. Sur une photo, Tesseract lit souvent un tableau colonne par colonne.
    `linesFromWords` reprend alors ses mots, corrige la pente de la photo, et
    recompose les lignes imprimées avec la place de chaque mot, comme pour un PDF.
+   `readPicture` reçoit la façon de lire : `TEXT_LAYOUT` pour un ticket,
+   `TABLE_LAYOUT` pour un devis, lu en un seul bloc puis recomposé ainsi.
 
 Chaque nouvelle demande et chaque effacement augmentent un compteur. Une réponse
 à une demande plus ancienne est ignorée et son fichier est refermé.

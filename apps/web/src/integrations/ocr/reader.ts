@@ -1,7 +1,10 @@
-import type { DocumentPage } from "../../domain/documents/types.ts";
-import { linesFromOcr, type OcrBlock } from "./lines.ts";
+import type { DocumentPage, RecognizedLine } from "../../domain/documents/types.ts";
+import { linesFromOcr, linesFromWords, type OcrBlock } from "./lines.ts";
 
 export type OcrProgress = { stage: "loading" | "reading"; fraction: number };
+
+/** The progress of one picture among the pages of a document. */
+export type PagesProgress = OcrProgress & { page: number; pageCount: number };
 
 export type OcrHooks = {
 	onProgress: (message: { status: string; progress: number }) => void;
@@ -15,8 +18,27 @@ export type OcrWorker<Picture> = {
 		options: Record<string, never>,
 		output: { blocks: true },
 	): Promise<{ data: { blocks: readonly OcrBlock[] | null; version?: string | null } }>;
+	setParameters(parameters: OcrParameters): Promise<unknown>;
 	terminate(): Promise<unknown>;
 };
+
+/** The settings of the engine that a layout changes. "6" reads the page as one block. */
+export type OcrParameters = { tessedit_pageseg_mode?: string };
+
+/** How the engine looks at a picture, and how its answer becomes lines. */
+export type OcrLayout = {
+	parameters: OcrParameters;
+	toLines: (blocks: readonly OcrBlock[] | null, width: number, height: number) => RecognizedLine[];
+};
+
+/** A receipt: the engine finds the parts of the page by itself. */
+export const TEXT_LAYOUT: OcrLayout = { parameters: {}, toLines: linesFromOcr };
+
+/**
+ * A table: read as one block, which keeps small figures alone in their cell, then its rows
+ * are joined again from the words.
+ */
+export const TABLE_LAYOUT: OcrLayout = { parameters: { tessedit_pageseg_mode: "6" }, toLines: linesFromWords };
 
 export type CreateOcrWorker<Picture> = (hooks: OcrHooks) => Promise<OcrWorker<Picture>>;
 
@@ -30,6 +52,7 @@ export function readPicture<Picture extends { width: number; height: number }>(
 	picture: Picture,
 	page: number,
 	report: (progress: OcrProgress) => void,
+	layout: OcrLayout = TEXT_LAYOUT,
 ): OcrTask
 {
 	let worker: OcrWorker<Picture> | null = null;
@@ -84,6 +107,11 @@ export function readPicture<Picture extends { width: number; height: number }>(
 		}
 
 		worker = created;
+		if (Object.keys(layout.parameters).length > 0)
+		{
+			await created.setParameters(layout.parameters);
+		}
+
 		const { data } = await created.recognize(picture, {}, { blocks: true });
 		end({
 			ok: true,
@@ -94,7 +122,7 @@ export function readPicture<Picture extends { width: number; height: number }>(
 				height: picture.height,
 				source: "tesseract",
 				engineVersion: data.version ? `Tesseract.js, Tesseract ${data.version}` : "Tesseract.js",
-				lines: linesFromOcr(data.blocks, picture.width, picture.height),
+				lines: layout.toLines(data.blocks, picture.width, picture.height),
 			},
 		});
 	}
