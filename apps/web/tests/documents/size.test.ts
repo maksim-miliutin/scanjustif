@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { LIMITS } from "../../src/domain/documents/files.ts";
-import { pictureSize, scaleWithinLimit } from "../../src/domain/documents/size.ts";
+import { pictureSize, readingSize, scaleWithinLimit } from "../../src/domain/documents/size.ts";
 
 describe("scaleWithinLimit", () =>
 {
@@ -48,5 +48,26 @@ describe("pictureSize", () =>
 	it("refuses a picture without a size", () =>
 	{
 		assert.equal(pictureSize(0, 3024), null);
+	});
+});
+
+describe("readingSize", () =>
+{
+	it("enlarges a small picture to the wanted width, keeping its shape", () =>
+	{
+		assert.deepEqual(readingSize(1600, 1131, 3000), { width: 3000, height: 2120 });
+	});
+
+	it("shrinks a larger photo to the wanted width", () =>
+	{
+		assert.deepEqual(readingSize(4032, 3024, 3000), { width: 3000, height: 2250 });
+	});
+
+	it("stays within the pixel limit for a long page", () =>
+	{
+		const size = readingSize(1000, 10_000, 3000);
+
+		assert.ok(size.width * size.height <= LIMITS.pixels);
+		assert.ok(size.width > 1200);
 	});
 });

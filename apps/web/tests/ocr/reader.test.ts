@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { readPicture, type OcrHooks, type OcrProgress, type OcrWorker } from "../../src/integrations/ocr/reader.ts";
+import type { OcrBlock } from "../../src/integrations/ocr/lines.ts";
+import { readPicture, TABLE_LAYOUT, type OcrHooks, type OcrLayout, type OcrProgress, type OcrWorker } from "../../src/integrations/ocr/reader.ts";
 
 type Picture = { width: number; height: number };
 
@@ -21,11 +22,12 @@ function deferred<T>()
 /** Lets pending promise callbacks run. */
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-function engine()
+function engine(layout?: OcrLayout)
 {
 	const created = deferred<OcrWorker<Picture>>();
 	const recognized = deferred<Awaited<ReturnType<OcrWorker<Picture>["recognize"]>>>();
 	const calls: unknown[][] = [];
+	const settings: unknown[] = [];
 	let terminated = 0;
 	let hooks: OcrHooks | null = null;
 	const worker: OcrWorker<Picture> = {
@@ -34,6 +36,12 @@ function engine()
 			calls.push(parameters);
 
 			return recognized.promise;
+		},
+		setParameters(parameters)
+		{
+			settings.push(parameters);
+
+			return Promise.resolve();
 		},
 		terminate()
 		{
@@ -54,12 +62,14 @@ function engine()
 		picture,
 		3,
 		(step) => progress.push(step),
+		layout,
 	);
 
 	return {
 		task,
 		picture,
 		calls,
+		settings,
 		progress,
 		recognized,
 		created,
@@ -73,9 +83,11 @@ function engine()
 		async answer(text: string)
 		{
 			const bbox = { x0: 50, y0: 100, x1: 250, y1: 120 };
-			recognized.resolve({
-				data: { blocks: [{ paragraphs: [{ lines: [{ text, confidence: 90, bbox }] }] }], version: "5.9" },
-			});
+			await this.answerBlocks([{ paragraphs: [{ lines: [{ text, confidence: 90, bbox }] }] }]);
+		},
+		async answerBlocks(blocks: OcrBlock[])
+		{
+			recognized.resolve({ data: { blocks, version: "5.9" } });
 			await settle();
 		},
 	};
@@ -102,7 +114,23 @@ describe("readPicture", () =>
 		});
 		assert.deepEqual(lines.map((line) => line.text), ["TOTAL TTC 24,90"]);
 		assert.deepEqual(run.calls, [[run.picture, {}, { blocks: true }]]);
+		assert.deepEqual(run.settings, []);
 		assert.equal(run.terminated(), 1);
+	});
+
+	it("reads a table as one block, and joins its rows again from the words", async () =>
+	{
+		const run = engine(TABLE_LAYOUT);
+		await run.start();
+		const word = (text: string, x0: number) => ({ text, confidence: 90, bbox: { x0, y0: 100, x1: x0 + 60, y1: 120 } });
+		const column = (text: string, x0: number) =>
+			({ paragraphs: [{ lines: [{ text, confidence: 90, bbox: word(text, x0).bbox, words: [word(text, x0)] }] }] });
+		await run.answerBlocks([column("HBLD491", 50), column("620,00", 400)]);
+		const result = await run.task.result;
+
+		assert.ok(result.ok);
+		assert.deepEqual(result.page.lines.map((line) => line.text), ["HBLD491 620,00"]);
+		assert.deepEqual(run.settings, [{ tessedit_pageseg_mode: "6" }]);
 	});
 
 	it("tells loading from reading", async () =>

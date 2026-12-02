@@ -16,15 +16,24 @@ soins, ni leur nécessité, ni le dentiste. Elle ne calcule pas le remboursement
 ne connaît ni la mutuelle ni les droits de la personne. L’orthodontie et les
 autres formulaires ne sont pas pris en charge.
 
-## Lecture d’un PDF
+## Lecture d’un PDF ou d’une photo
 
-`readQuote` (`domain/dental/read.ts`) remplit le formulaire à partir du texte
-d’un PDF. Rien n’est confirmé : chaque valeur reste à comparer avec le devis.
+`readQuoteFile` (`features/dental/readQuoteFile.ts`) lit le fichier sur
+l’appareil. Un PDF avec du texte donne ce texte. Un PDF sans texte, comme un devis
+scanné, et une photo sont lus par Tesseract.js : chaque image est d’abord mise à
+3000 px de large, puis lue en un seul bloc. Les lignes sont refaites à partir des
+mots et redressées (`linesFromWords`, voir [Architecture](ARCHITECTURE.md)).
 
-1. Sur chaque page, les lignes faites seulement de mots d’en-tête (`Cotation`,
-   `Panier`, `Base de remboursement`…) forment l’en-tête du tableau. Les mots
-   empilés dans une même case se recouvrent de gauche à droite : chaque groupe
-   devient une colonne, nommée par ses mots.
+`readQuote` (`domain/dental/read.ts`) remplit ensuite le formulaire. Rien n’est
+confirmé : chaque valeur reste à comparer avec le devis.
+
+1. Sur chaque page, les lignes faites pour moitié au moins de mots d’en-tête
+   (`Cotation`, `Panier`, `Base de remboursement`…) forment l’en-tête du tableau.
+   Trois lignes illisibles au plus peuvent s’y glisser, comme sur une photo.
+   L’en-tête s’arrête au premier montant : une note plus bas, écrite avec les
+   mêmes mots, n’en fait pas partie. Les mots empilés dans une même case se
+   recouvrent de gauche à droite : chaque groupe devient une colonne, nommée par
+   ses mots.
 2. Sans colonne `Panier`, `Cotation`, `Nature`, honoraires, base, remboursé ou
    non remboursé, la page n’a pas de tableau lu. Un en-tête avec `Réalisé par
    votre praticien` est celui d’une alternative : il est ignoré.
@@ -32,8 +41,8 @@ d’un PDF. Rien n’est confirmé : chaque valeur reste à comparer avec le dev
    en-têtes. La colonne `Nature de l’acte` prend tout l’espace à ses côtés, car
    son texte part de la gauche de sa case.
 4. Une ligne qui porte un code, un panier ou un montant est un acte. Une ligne
-   sans eux, comme la suite d’un nom d’acte, rejoint l’acte le plus proche en
-   hauteur, s’il est à moins de deux lignes et demie.
+   sans eux, comme la suite d’un nom d’acte ou un `€` passé à la ligne, rejoint
+   l’acte le plus proche en hauteur, s’il est à moins de deux lignes et demie.
 5. La lecture s’arrête à `TOTAL`, dont les quatre montants deviennent les totaux,
    ou au début des alternatives ou des signatures. Le total retenu est celui de
    la dernière page qui en imprime un.
@@ -48,10 +57,43 @@ de fabrication, la sous-traitance et les alternatives ne sont pas lus.
 Une page de tableau sans en-tête n’est pas lue. Il manque alors des lignes, et le
 contrôle des totaux le montre.
 
+### Mesure sur des images inventées
+
+`fixtures/devis-fictif.png`, dégradée de dix façons, a été lue par Tesseract 5.3
+avec les données françaises « fast », comme le site lit une image. Chaque image
+compte 24 valeurs : 7 par ligne d’acte et 3 totaux.
+
+| Image | Lecture automatique de Tesseract | En un seul bloc |
+| --- | --- | --- |
+| Droite | 24/24 | 24/24 |
+| Tournée de 1°, de −1°, de −3° | 24, 23, 24 | 24/24 chacune |
+| Tournée de 2°, de 5° | aucun tableau, 9/24 avec une ligne de trop | 24/24 chacune |
+| Floue, ou 1200 px de large agrandie | aucun tableau | 24/24 chacune |
+| JPEG de qualité 30 | 24/24 | 24/24 |
+| Tournée de 2°, JPEG 50, floue | aucun tableau | 24/24 |
+| Ombre d’un côté | aucun tableau | aucun tableau |
+
+En lecture automatique, Tesseract laisse souvent de côté les petits chiffres
+seuls dans leur case, comme le panier ; sans panier, la page n’a pas de tableau.
+Sans agrandissement, en un seul bloc, l’image n’a pas de tableau à 1200 ou
+1600 px de large, perd une limite de facturation à 2000 px (23/24) et donne tout
+à 2400 px. D’où les 3000 px.
+
+Ce ne sont pas des photos de téléphone : une page photographiée de biais, une
+ombre ou une page tournée d’un quart de tour ne sont pas lues. Le message demande
+alors une photo de la page entière, à plat, droite, nette et sans ombre. Le site
+utilise les données « best_int », qui peuvent lire certains mots autrement.
+
 Les tests (`tests/dental/read.test.ts`) construisent des pages inventées avec
 l’en-tête du modèle d’ameli à sa place exacte, puis avec celui du guide de 2019.
 Aucun devis réel n’a servi : la mise en page d’un logiciel de cabinet peut
 différer.
+
+`tests/dental/read-photo.test.ts` lit des réponses de Tesseract enregistrées
+(`tests/support/ocr/`) : `fixtures/devis-fictif.png` agrandie à 3000 px de large,
+droite puis tournée de 2°, lue en bloc unique. Elles viennent de Tesseract 5.3
+avec les données françaises « fast » ; le site utilise les données « best_int »,
+qui peuvent lire certains mots autrement.
 
 ## Résultats
 
@@ -149,8 +191,13 @@ Liste des honoraires limites vérifiée le 30 novembre 2026.
 8. Au clavier seul : tous les champs et boutons sont atteignables.
 9. Sur un téléphone et à 320 px de large : aucun défilement horizontal, et le
    champ actif n’est pas caché par le bouton principal.
-10. `Lire un devis en PDF` avec `fixtures/devis-fictif.pdf` : trois lignes et les
-   totaux sont remplis, le message cite la page 2. Une image donne un message.
+10. `Lire un devis (PDF ou photo)` avec `fixtures/devis-fictif.pdf` : trois lignes
+   et les totaux sont remplis, le message cite la page 2. Avec
+   `fixtures/devis-fictif.png` : la barre de progression avance, puis les mêmes
+   valeurs sont remplies et le message prévient des erreurs de lecture.
+   `Annuler` pendant la lecture laisse le formulaire vide.
 11. Avec un devis personnel, sans l’ajouter au dépôt : chaque rubrique utile a une
    place dans le formulaire, le montant non remboursé suit bien la formule de D4,
    et le PDF d’un logiciel de cabinet est lu valeur par valeur sans écart.
+12. Photographier ce devis imprimé avec un téléphone, à plat et bien éclairé :
+   noter les valeurs mal lues et le temps de lecture.

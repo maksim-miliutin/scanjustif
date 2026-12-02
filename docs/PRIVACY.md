@@ -17,10 +17,12 @@ Ce document décrit la version actuelle. Il n’existe pas encore de mode serveu
 Les valeurs recopiées restent dans la page. Aucun nom, date de naissance, numéro
 de sécurité sociale, numéro de contrat ni identifiant du praticien n’est demandé.
 
-Un devis en PDF est lu par PDF.js dans la page, comme un ticket. Seuls le tableau
-des actes, ses totaux et deux dates passent dans le formulaire. Le texte du
-fichier, dont l’identité du patient, n’est ni affiché ni gardé : il disparaît avec
-la lecture.
+Un devis en PDF est lu par PDF.js dans la page, comme un ticket. Une photo ou un
+PDF scanné est lu par Tesseract.js, servi par le site, comme la photo d’un ticket.
+Seuls le tableau des actes, ses totaux et deux dates passent dans le formulaire. Le
+texte et l’image du fichier, dont l’identité du patient, ne sont ni affichés ni
+gardés : ils disparaissent avec la lecture. Pendant la lecture, l’autre type de
+document n’est pas proposé ; `Annuler` arrête le moteur.
 Les contrôles utilisent une liste incluse dans l’application, sans requête.
 
 `Copier la question` place dans le presse-papiers une question toute faite, sans

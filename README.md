@@ -26,9 +26,8 @@ chaque valeur est à comparer avec le document.
 
 Devis dentaire :
 
-- Un devis en PDF avec du texte remplit le formulaire, sur l’appareil. Chaque
-  valeur est à comparer avec le document. Un devis scanné ou photographié est
-  recopié à la main.
+- Un devis en PDF, scanné ou photographié remplit le formulaire, sur l’appareil.
+  Chaque valeur est à comparer avec le document, surtout sur une image.
 - L’application les compare entre elles et avec la liste officielle des
   honoraires limites, puis propose des questions à poser au dentiste. Voir
   [Vérification d’un devis dentaire](docs/DENTAL-QUOTE.md).

@@ -47,7 +47,8 @@ La liste des honoraires limites fait partie du code de l’application. La
 consulter ne demande aucune requête.
 
 `App` propose le choix du type de document. Ce choix est masqué tant qu’un ticket
-est ouvert, pour ne laisser ni caméra ni lecture en marche hors de la vue. L’écran
+est ouvert ou qu’un devis est lu, pour ne laisser ni caméra ni lecture en marche
+hors de la vue. L’écran
 du devis est créé au premier choix, puis seulement masqué : la saisie reste en
 place.
 
@@ -64,6 +65,11 @@ place.
    affichée, rotation de la page comprise. Le cadre est dessiné par-dessus.
 5. Pour une ligne horizontale d’un PDF, chaque morceau de texte garde aussi sa
    place de gauche à droite, de 0 à 1 (`parts`). Un tableau se lit avec elle.
+6. Sur une photo, Tesseract lit souvent un tableau colonne par colonne.
+   `linesFromWords` reprend alors ses mots, corrige la pente de la photo, et
+   recompose les lignes imprimées avec la place de chaque mot, comme pour un PDF.
+   `readPicture` reçoit la façon de lire : `TEXT_LAYOUT` pour un ticket,
+   `TABLE_LAYOUT` pour un devis, lu en un seul bloc puis recomposé ainsi.
 
 Chaque nouvelle demande et chaque effacement augmentent un compteur. Une réponse
 à une demande plus ancienne est ignorée et son fichier est refermé.

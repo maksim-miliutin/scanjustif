@@ -8,6 +8,7 @@ n’existent pas. N’ajoutez ici aucun document réel.
 | `ticket-fictif.pdf` | Ticket d’une page avec texte |
 | `ticket-fictif.png` | Le même ticket en image |
 | `devis-fictif.pdf` | Devis dentaire de deux pages avec texte |
+| `devis-fictif.png` | La page 2 du même devis en image, 1600 px de large, 16 niveaux de gris |
 
 ## Valeurs attendues
 

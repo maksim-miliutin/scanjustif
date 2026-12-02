@@ -15,6 +15,7 @@ export function App()
 {
 	const [kind, setKind] = useState<Kind>("receipt");
 	const [receiptBusy, setReceiptBusy] = useState(false);
+	const [dentalBusy, setDentalBusy] = useState(false);
 	// Mounted when first chosen, then only hidden, so that what was typed stays.
 	const [dentalOpened, setDentalOpened] = useState(false);
 
@@ -25,8 +26,8 @@ export function App()
 				{/* One paragraph: every way to start a receipt has to fit the first screen of a small phone. */}
 				<p>{brand.tagline} Version en cours de développement.</p>
 			</header>
-			{/* Not offered while a receipt is open, so that no camera or reading is left running out of sight. */}
-			{!(kind === "receipt" && receiptBusy) && (
+			{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}
+			{!(kind === "receipt" ? receiptBusy : dentalBusy) && (
 				<div className="kinds" role="group" aria-label="Type de document">
 					{KINDS.map(([value, label]) => (
 						<button
@@ -49,7 +50,7 @@ export function App()
 			</div>
 			{dentalOpened && (
 				<div hidden={kind !== "dental"}>
-					<DentalPage />
+					<DentalPage onBusyChange={setDentalBusy} />
 				</div>
 			)}
 		</main>
