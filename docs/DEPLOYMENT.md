@@ -1,8 +1,7 @@
 # Publication
 
 Le site est statique. Le workflow `deploy` le publie sur GitHub Pages, à l’adresse
-prévue `https://scanjustif.org`. Il ne démarre qu’à la main : publier reste une
-décision.
+`https://scanjustif.org`. Il ne démarre qu’à la main : publier reste une décision.
 
 ## Une seule fois
 
@@ -23,6 +22,9 @@ disponible que pour un dépôt public.
 Tant que le domaine n’est pas relié, le site est servi à l’adresse
 `https://maksim-miliutin.github.io/scanjustif/`. Après l’achat du domaine, suivre
 ces étapes dans l’ordre.
+
+État au 2 décembre 2026 : le domaine est vérifié sur le compte GitHub (étape 1).
+Restent les étapes 2 à 7.
 
 1. Vérifier le domaine, pour qu’un autre compte GitHub ne puisse pas le prendre :
    réglages du compte GitHub (pas du dépôt), `Pages`, `Add a domain`. GitHub donne

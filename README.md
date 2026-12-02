@@ -5,7 +5,7 @@ Scannez vos documents. Vérifiez les montants et les dates.
 Application web en français destinée à lire et vérifier des tickets de caisse,
 des factures et devis, des documents de santé et des arrêts de travail.
 
-Adresse prévue : `https://scanjustif.org`.
+Adresse : `https://scanjustif.org`, publiée par le workflow `deploy`.
 
 ## État actuel
 
