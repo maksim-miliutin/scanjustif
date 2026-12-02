@@ -53,7 +53,45 @@ select
 
 .import
 {
+	position: relative;
 	margin-block-end: 1rem;
+}
+
+/* Hidden from sight only: the keyboard still reaches it, and Space opens it. */
+.import .file
+{
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+	opacity: 0;
+}
+
+.import .choose
+{
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 2.75rem;
+	margin-block: 0.25rem;
+	padding: 0.5rem 1rem;
+	border: 1px solid;
+	border-radius: 0.25rem;
+	font-weight: normal;
+	cursor: pointer;
+}
+
+.import .file:focus-visible + .choose
+{
+	outline: 3px solid Highlight;
+	outline-offset: 2px;
+}
+
+.import .file:disabled + .choose
+{
+	opacity: 0.5;
+	cursor: not-allowed;
 }
 
 input,

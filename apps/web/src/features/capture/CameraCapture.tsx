@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { scaleWithinLimit } from "../../domain/documents/size.ts";
 import { cameraToRetry, listCameras, startCamera, type Camera, type CameraState } from "../../integrations/camera/session.ts";
+import { FileImport } from "./FileImport.tsx";
 import { CAMERA_MESSAGES } from "./text.ts";
 
 type Props = {
@@ -155,23 +156,14 @@ export function CameraCapture({ onPhoto, onFile, onClose }: Props)
 			{camera.status === "failed" ? (
 				<>
 					<p role="alert">{CAMERA_MESSAGES[camera.problem]}</p>
-					<div className="import">
-						<label htmlFor="camera-file">Choisir ou prendre une photo avec l’appareil</label>
-						<input
-							id="camera-file"
-							type="file"
-							accept="image/*"
-							capture="environment"
-							onChange={(event) =>
-							{
-								const file = event.target.files?.[0];
-								if (file !== undefined)
-								{
-									onFile(file);
-								}
-							}}
-						/>
-					</div>
+					<FileImport
+						id="camera-file"
+						label="Choisir ou prendre une photo avec l’appareil"
+						accept="image/*"
+						capture="environment"
+						hint={null}
+						onFile={onFile}
+					/>
 				</>
 			) : (
 				<>

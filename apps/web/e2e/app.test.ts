@@ -139,7 +139,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		{
 			const ways = [
 				button(page, "Prendre une photo"),
-				page.getByLabel("Importer un fichier"),
+				page.getByText("Choisir un fichier", { exact: true }),
 				button(page, "Saisir les informations"),
 				button(page, "Essayer avec un exemple"),
 			];
@@ -151,6 +151,21 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the page scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
+
+		it("chooses a file with a button in French, by touch or from the keyboard", () => visit(async (page) =>
+		{
+			await button(page, "Devis dentaire").click();
+			await page.getByLabel("Lire un devis (PDF ou photo)").focus();
+			let chooser = page.waitForEvent("filechooser");
+			await page.keyboard.press("Space");
+			await chooser;
+
+			chooser = page.waitForEvent("filechooser");
+			// The screen of the receipt holds one too, hidden.
+			await page.getByText("Choisir un fichier", { exact: true }).filter({ visible: true }).click();
+			await (await chooser).setFiles(fixture("devis-fictif.pdf"));
+			await page.getByText("3 lignes d’actes lues dans le PDF", { exact: false }).waitFor();
+		}));
 
 		it("reads a PDF that holds text and checks the amounts", () => visit(async (page) =>
 		{
@@ -248,6 +263,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await input.setInputFiles(fixture("devis-fictif.png"));
 			await button(page, "Annuler").waitFor();
 			assert.equal(await button(page, "Ticket de caisse").count(), 0);
+			assert.equal(await input.isDisabled(), true);
 			await button(page, "Annuler").click();
 			await button(page, "Ticket de caisse").waitFor();
 			await page.getByRole("status").getByText("Lecture", { exact: false }).waitFor({ state: "detached" });
