@@ -119,6 +119,21 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			}
 		}
 
+		it("serves its icons and the preview named for shared links", () => visit(async (page) =>
+		{
+			const links = page.locator('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]');
+			assert.equal(await links.count(), 4);
+			for (const href of await links.evaluateAll((nodes) => nodes.map((node) => (node as HTMLLinkElement).href)))
+			{
+				assert.equal((await page.request.get(href)).status(), 200, href);
+			}
+
+			// The address is the published one: here only its file is tried.
+			const preview = await page.locator('meta[property="og:image"]').getAttribute("content");
+			assert.match(preview ?? "", /^https:\/\/[^/]+\/(.+\/)?og-image\.jpg$/);
+			assert.equal((await page.request.get(new URL("og-image.jpg", page.url()).href)).status(), 200);
+		}));
+
 		it("shows every way to start on a small phone", () => visit(async (page) =>
 		{
 			const ways = [

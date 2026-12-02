@@ -56,6 +56,23 @@ Restent les étapes 2 à 7.
 7. Relancer `deploy`. Le site est construit pour son adresse du moment : une
    version publiée avant le domaine chercherait ses fichiers au mauvais endroit.
 
+## Icônes et aperçu des liens
+
+Les fichiers sont dans `apps/web/public` : `favicon.svg` et ses versions PNG,
+`apple-touch-icon.png` pour l’écran d’accueil d’un iPhone, `site.webmanifest`
+pour Android, et `og-image.jpg`, l’image affichée sous un lien partagé. Couleurs :
+fond `#002654`, document blanc, coche `#1E8E4E`.
+
+Une messagerie lit l’image à une adresse complète. `vite.config.ts` la construit
+avec `SITE_ORIGIN`, que `deploy` reçoit de Pages, et `https://scanjustif.org` par
+défaut. Le texte sous le lien et celui de l’image sont dans `src/config/brand.ts`.
+
+Les images ont été dessinées par un outil d’IA à partir d’un cahier des charges,
+puis la coche a été recolorée. Elles ne montrent aucune donnée réelle.
+
+Après une publication, coller l’adresse du site dans une messagerie : l’aperçu
+doit montrer l’image. Une messagerie peut garder un ancien aperçu plusieurs jours.
+
 ## Après la publication
 
 Les mêmes tests peuvent viser le site publié. Depuis `apps/web`, dans PowerShell,

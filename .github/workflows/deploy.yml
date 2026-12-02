@@ -46,6 +46,8 @@ jobs:
       - name: build and try the site
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+          # A shared link shows its preview from a full address, on the domain of the moment.
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
         run: |
           npm run build
           npm run test:e2e

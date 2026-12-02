@@ -37,6 +37,7 @@ téléphone Android simulé avec Chromium.
 | Changer de caméra, photographier, la caméra s’éteint | Chromium, caméras de test |
 | Devis : la saisie retire le résultat, un montant illisible reçoit le curseur, les valeurs restent après un passage par le ticket | Toutes |
 | À 320 px, le formulaire et le résultat du devis ne débordent pas | Toutes |
+| Les icônes et l’image d’aperçu des liens sont servies | Toutes |
 | Devis : le PDF inventé remplit le formulaire, une image est refusée avec un message | Toutes |
 
 Après chaque essai : aucune erreur dans la page, aucun fichier manquant, aucune
