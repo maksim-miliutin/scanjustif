@@ -47,7 +47,8 @@ La liste des honoraires limites fait partie du code de l’application. La
 consulter ne demande aucune requête.
 
 `App` propose le choix du type de document. Ce choix est masqué tant qu’un ticket
-est ouvert, pour ne laisser ni caméra ni lecture en marche hors de la vue. L’écran
+est ouvert ou qu’un devis est lu, pour ne laisser ni caméra ni lecture en marche
+hors de la vue. L’écran
 du devis est créé au premier choix, puis seulement masqué : la saisie reste en
 place.
 

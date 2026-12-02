@@ -2,6 +2,7 @@ import { formatIsoDate } from "../../domain/documents/dates.ts";
 import { formatCents } from "../../domain/documents/money.ts";
 import type { Finding, QuoteCheck, RuleId, TotalName } from "../../domain/dental/check.ts";
 import type { DentalQuote, DocumentFieldName, LineFieldName } from "../../domain/dental/types.ts";
+import type { PagesProgress } from "../../integrations/ocr/reader.ts";
 
 export const FIELD_LABELS: Record<LineFieldName | DocumentFieldName, string> = {
 	quoteDate: "Date du devis",
@@ -200,15 +201,43 @@ export function groupTitle(line: number | null, quote: DentalQuote): string
 }
 
 /** Said once a PDF has filled the form. */
-export function readNotice(lineCount: number, pages: readonly number[]): string
+/** Null while a PDF is opened and its text read. */
+export function openingStatus(progress: PagesProgress | null): string
 {
-	const where = `${pages.length === 1 ? "page" : "pages"} ${pages.join(", ")}`;
+	if (progress === null)
+	{
+		return "Lecture du devis sur cet appareil…";
+	}
+
+	if (progress.stage === "loading")
+	{
+		return "Chargement du moteur de lecture…";
+	}
+
+	const page = progress.pageCount > 1 ? `, page ${progress.page} sur ${progress.pageCount}` : "";
+
+	return `Lecture de l’image sur cet appareil${page}…`;
+}
+
+/** Where the values were read: the text of a PDF, a photo, or the picture of a scanned PDF. */
+export type ReadSource = "text" | "picture" | "scan";
+
+export function readNotice(lineCount: number, pages: readonly number[], source: ReadSource): string
+{
+	const where = source === "picture" ? "" : ` (${pages.length === 1 ? "page" : "pages"} ${pages.join(", ")})`;
 	if (lineCount === 0)
 	{
-		return `Aucune ligne d’acte lue dans le tableau (${where}). Saisissez-les.`;
+		return `Aucune ligne d’acte lue dans le tableau${where}. Saisissez-les.`;
 	}
 
 	const acts = lineCount === 1 ? "1 ligne d’acte lue" : `${lineCount} lignes d’actes lues`;
+	const then = "puis indiquez le lieu de fabrication, la sous-traitance et les alternatives.";
+	if (source === "text")
+	{
+		return `${acts} dans le PDF${where}. Comparez chaque valeur avec le devis, ${then}`;
+	}
 
-	return `${acts} dans le PDF (${where}). Comparez chaque valeur avec le devis, puis indiquez le lieu de fabrication, la sous-traitance et les alternatives.`;
+	const read = source === "picture" ? "sur la photo" : `sur l’image du PDF${where}`;
+
+	return `${acts} ${read}. Sur une image, des chiffres peuvent être mal lus : comparez chaque valeur avec le devis, ${then}`;
 }

@@ -237,13 +237,37 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
-		it("fills the dental form from a PDF, and refuses a photo for now", () => visit(async (page) =>
+		it("fills the dental form from a photo with the engine served by the site", { timeout: 300_000 }, () => visit(async (page) =>
 		{
 			await button(page, "Devis dentaire").click();
-			const input = page.getByLabel("Lire un devis en PDF");
-			await input.setInputFiles({ name: "devis.png", mimeType: "image/png", buffer: greyPng(40, 40) });
-			await page.getByRole("alert").getByText("La photo d’un devis ne se lit pas encore", { exact: false }).waitFor();
+			const input = page.getByLabel("Lire un devis (PDF ou photo)");
+			const done = { timeout: 150_000 };
 
+			// No other screen is offered while the engine reads, and a cancelled reading leaves the form as it was.
+			await input.setInputFiles(fixture("devis-fictif.png"));
+			await button(page, "Annuler").waitFor();
+			assert.equal(await button(page, "Ticket de caisse").count(), 0);
+			await button(page, "Annuler").click();
+			await button(page, "Ticket de caisse").waitFor();
+			await page.getByRole("status").getByText("Lecture", { exact: false }).waitFor({ state: "detached" });
+			assert.equal(await input.isEnabled(), true);
+			assert.equal(await page.locator("#dental-1-code").inputValue(), "");
+
+			await input.setInputFiles({ name: "devis.png", mimeType: "image/png", buffer: greyPng(40, 40) });
+			await page.getByRole("alert").getByText("n’a pas été reconnu sur l’image", { exact: false }).waitFor(done);
+
+			await input.setInputFiles(fixture("devis-fictif.png"));
+			await page.getByText("3 lignes d’actes lues sur la photo", { exact: false }).waitFor(done);
+			assert.equal(await page.locator("#dental-1-code").inputValue(), "HBLD491");
+			assert.equal(await page.locator("#dental-2-feeCents").inputValue(), "150,00");
+			assert.equal(await page.locator("#dental-3-base").inputValue(), "NR");
+			assert.equal(await page.locator("#dental-totalRestCents").inputValue(), "724,00");
+		}));
+
+		it("fills the dental form from a PDF", () => visit(async (page) =>
+		{
+			await button(page, "Devis dentaire").click();
+			const input = page.getByLabel("Lire un devis (PDF ou photo)");
 			await input.setInputFiles(fixture("devis-fictif.pdf"));
 			await page.getByText("3 lignes d’actes lues dans le PDF (page 2)", { exact: false }).waitFor();
 			assert.equal(await page.locator("#dental-quoteDate").inputValue(), "2026-11-20");

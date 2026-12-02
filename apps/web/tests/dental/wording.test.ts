@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { checkQuote, type QuoteCheck, type RuleId } from "../../src/domain/dental/check.ts";
-import { describeCheck, groupTitle, questionFor, readNotice, STATUS_LABELS } from "../../src/features/dental/text.ts";
+import { describeCheck, groupTitle, openingStatus, questionFor, readNotice, STATUS_LABELS } from "../../src/features/dental/text.ts";
 import { ABSENT, GOOD_LINE, quoteFrom, type DocumentValues, type LineValues } from "../support/quote.ts";
 
 const TODAY = "2026-11-30";
@@ -176,11 +176,32 @@ describe("result wording", () =>
 	it("says how many acts a PDF gave, and on which pages", () =>
 	{
 		assert.equal(
-			readNotice(3, [2]),
+			readNotice(3, [2], "text"),
 			"3 lignes d’actes lues dans le PDF (page 2). Comparez chaque valeur avec le devis, puis indiquez le lieu de fabrication, la sous-traitance et les alternatives.",
 		);
-		assert.match(readNotice(1, [2, 3]), /^1 ligne d’acte lue dans le PDF \(pages 2, 3\)\./);
-		assert.equal(readNotice(0, [2]), "Aucune ligne d’acte lue dans le tableau (page 2). Saisissez-les.");
+		assert.match(readNotice(1, [2, 3], "text"), /^1 ligne d’acte lue dans le PDF \(pages 2, 3\)\./);
+		assert.equal(readNotice(0, [2], "text"), "Aucune ligne d’acte lue dans le tableau (page 2). Saisissez-les.");
+	});
+
+	it("warns that a picture is read with mistakes", () =>
+	{
+		assert.equal(
+			readNotice(3, [1], "picture"),
+			"3 lignes d’actes lues sur la photo. Sur une image, des chiffres peuvent être mal lus : comparez chaque valeur avec le devis, puis indiquez le lieu de fabrication, la sous-traitance et les alternatives.",
+		);
+		assert.match(readNotice(1, [2], "scan"), /^1 ligne d’acte lue sur l’image du PDF \(page 2\)\. Sur une image,/);
+		assert.equal(readNotice(0, [1], "picture"), "Aucune ligne d’acte lue dans le tableau. Saisissez-les.");
+	});
+
+	it("says what is being read, and which page of a scan", () =>
+	{
+		assert.equal(openingStatus(null), "Lecture du devis sur cet appareil…");
+		assert.equal(openingStatus({ stage: "loading", fraction: 0.5, page: 1, pageCount: 1 }), "Chargement du moteur de lecture…");
+		assert.equal(openingStatus({ stage: "reading", fraction: 0.5, page: 1, pageCount: 1 }), "Lecture de l’image sur cet appareil…");
+		assert.equal(
+			openingStatus({ stage: "reading", fraction: 0.5, page: 2, pageCount: 3 }),
+			"Lecture de l’image sur cet appareil, page 2 sur 3…",
+		);
 	});
 
 	it("names a group by its line, tooth and basket", () =>
