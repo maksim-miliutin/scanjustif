@@ -145,6 +145,22 @@ describe("readQuote", () =>
 		assert.equal(lines.at(-1)?.["nature"], "Acte hors nomenclature");
 	});
 
+	it("reads one act followed by a note in the words of the headings", () =>
+	{
+		const note = { text: "(***) Montant remboursé par l'Assurance Maladie obligatoire", x: 300, y: 275 };
+		const page = pageOf(2, [...tableItems(OFFICIAL, QUOTE_ROWS.slice(0, 1), QUOTE_TOTALS), note]);
+
+		assert.deepEqual(found(readQuote([page])).lines.map((line) => line["code"]), ["HBLD491"]);
+	});
+
+	it("adds a euro sign printed alone under an amount to its act", () =>
+	{
+		const sign = { text: "€", x: OFFICIAL.right.fee - 4, y: OFFICIAL.firstRow + 8 };
+		const page = pageOf(2, [...tableItems(OFFICIAL, QUOTE_ROWS, QUOTE_TOTALS), sign]);
+
+		assert.equal(found(readQuote([page])).lineCount, 3);
+	});
+
 	it("takes the total of the last page that prints one", () =>
 	{
 		const first = pageOf(2, tableItems(OFFICIAL, QUOTE_ROWS.slice(0, 2), { fee: "770,00 €", base: "210,00 €", amo: "126,00 €", rest: "644,00 €" }));

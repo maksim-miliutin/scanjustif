@@ -82,11 +82,40 @@ function runsOf(parts: readonly LinePart[]): Run[]
 	return runs;
 }
 
+/** At least half the words are words of the headings: a photo is read with mistakes. */
 function isHeading(line: RecognizedLine): boolean
 {
 	const words = plainForm(line.text).split(/[^A-Z0-9]+/).filter((word) => word !== "");
+	const known = words.filter((word) => HEADING_WORDS.has(word)).length;
 
-	return line.parts !== undefined && words.length > 0 && words.every((word) => HEADING_WORDS.has(word));
+	return line.parts !== undefined && words.length > 0 && known * 2 >= words.length;
+}
+
+// A photo may give up to this many unreadable lines among the headings.
+const NOISE = 3;
+
+/**
+ * Where the headings that start at a line end: after their last heading line. The first
+ * amount belongs to the acts, so a note below them in the words of the headings stays out.
+ */
+function headingsEnd(lines: readonly RecognizedLine[], start: number): number
+{
+	let end = start + 1;
+	for (let at = start + 1; at < lines.length && at - end < NOISE; at++)
+	{
+		const line = lines[at]!;
+		if (findAmounts(line.text).length > 0)
+		{
+			break;
+		}
+
+		if (isHeading(line))
+		{
+			end = at + 1;
+		}
+	}
+
+	return end;
 }
 
 /** Headings stacked in one cell overlap across the page. Each group becomes a column. */
@@ -218,7 +247,12 @@ type PageTable = { rows: Map<Role, string>[]; totals: Map<Role, string> | null }
 /** Lines that hold no act are added to the nearest act above or below, when close enough. */
 function rowsOf(body: readonly RecognizedLine[], columns: readonly Column[]): Map<Role, string>[]
 {
-	const keys = body.filter((line) => KEY.some((role) => cellsOf([line], columns).has(role)));
+	const keys = body.filter((line) =>
+	{
+		const cells = cellsOf([line], columns);
+
+		return KEY.some((role) => entryText(role, cells.get(role) ?? "") !== "");
+	});
 	const heights = body.map(height).sort((first, second) => first - second);
 	const reach = 2.5 * (heights[Math.floor(heights.length / 2)] ?? 0);
 	const members = new Map(keys.map((key) => [key, [key]]));
@@ -244,12 +278,7 @@ function tableOf(lines: readonly RecognizedLine[]): PageTable | null
 			continue;
 		}
 
-		let end = start;
-		while (end < lines.length && isHeading(lines[end]!))
-		{
-			end++;
-		}
-
+		const end = headingsEnd(lines, start);
 		const columns = columnsOf(lines.slice(start, end));
 		if (columns === null)
 		{

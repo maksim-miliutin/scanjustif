@@ -21,10 +21,13 @@ autres formulaires ne sont pas pris en charge.
 `readQuote` (`domain/dental/read.ts`) remplit le formulaire à partir du texte
 d’un PDF. Rien n’est confirmé : chaque valeur reste à comparer avec le devis.
 
-1. Sur chaque page, les lignes faites seulement de mots d’en-tête (`Cotation`,
-   `Panier`, `Base de remboursement`…) forment l’en-tête du tableau. Les mots
-   empilés dans une même case se recouvrent de gauche à droite : chaque groupe
-   devient une colonne, nommée par ses mots.
+1. Sur chaque page, les lignes faites pour moitié au moins de mots d’en-tête
+   (`Cotation`, `Panier`, `Base de remboursement`…) forment l’en-tête du tableau.
+   Trois lignes illisibles au plus peuvent s’y glisser, comme sur une photo.
+   L’en-tête s’arrête au premier montant : une note plus bas, écrite avec les
+   mêmes mots, n’en fait pas partie. Les mots empilés dans une même case se
+   recouvrent de gauche à droite : chaque groupe devient une colonne, nommée par
+   ses mots.
 2. Sans colonne `Panier`, `Cotation`, `Nature`, honoraires, base, remboursé ou
    non remboursé, la page n’a pas de tableau lu. Un en-tête avec `Réalisé par
    votre praticien` est celui d’une alternative : il est ignoré.
@@ -32,8 +35,8 @@ d’un PDF. Rien n’est confirmé : chaque valeur reste à comparer avec le dev
    en-têtes. La colonne `Nature de l’acte` prend tout l’espace à ses côtés, car
    son texte part de la gauche de sa case.
 4. Une ligne qui porte un code, un panier ou un montant est un acte. Une ligne
-   sans eux, comme la suite d’un nom d’acte, rejoint l’acte le plus proche en
-   hauteur, s’il est à moins de deux lignes et demie.
+   sans eux, comme la suite d’un nom d’acte ou un `€` passé à la ligne, rejoint
+   l’acte le plus proche en hauteur, s’il est à moins de deux lignes et demie.
 5. La lecture s’arrête à `TOTAL`, dont les quatre montants deviennent les totaux,
    ou au début des alternatives ou des signatures. Le total retenu est celui de
    la dernière page qui en imprime un.
@@ -52,6 +55,12 @@ Les tests (`tests/dental/read.test.ts`) construisent des pages inventées avec
 l’en-tête du modèle d’ameli à sa place exacte, puis avec celui du guide de 2019.
 Aucun devis réel n’a servi : la mise en page d’un logiciel de cabinet peut
 différer.
+
+`tests/dental/read-photo.test.ts` lit des réponses de Tesseract enregistrées
+(`tests/support/ocr/`) : `fixtures/devis-fictif.png` agrandie à 3000 px de large,
+droite puis tournée de 2°, lue en bloc unique. Elles viennent de Tesseract 5.3
+avec les données françaises « fast » ; le site utilise les données « best_int »,
+qui peuvent lire certains mots autrement.
 
 ## Résultats
 
