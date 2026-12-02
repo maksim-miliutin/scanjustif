@@ -64,6 +64,9 @@ place.
    affichée, rotation de la page comprise. Le cadre est dessiné par-dessus.
 5. Pour une ligne horizontale d’un PDF, chaque morceau de texte garde aussi sa
    place de gauche à droite, de 0 à 1 (`parts`). Un tableau se lit avec elle.
+6. Sur une photo, Tesseract lit souvent un tableau colonne par colonne.
+   `linesFromWords` reprend alors ses mots, corrige la pente de la photo, et
+   recompose les lignes imprimées avec la place de chaque mot, comme pour un PDF.
 
 Chaque nouvelle demande et chaque effacement augmentent un compteur. Une réponse
 à une demande plus ancienne est ignorée et son fichier est refermé.
