@@ -2,8 +2,8 @@
 
 ## Ce que fait l’écran
 
-La personne recopie à la main les valeurs d’un devis de soins et prothèses
-dentaires. L’application compare ces valeurs entre elles et avec la liste
+La personne lit le PDF d’un devis de soins et prothèses dentaires, ou recopie ses
+valeurs à la main. L’application compare ces valeurs entre elles et avec la liste
 officielle des honoraires limites, puis propose des questions à poser au
 dentiste.
 
@@ -11,7 +11,7 @@ Les rubriques suivent le devis conventionnel : l’en-tête utile, les lignes
 d’actes et la ligne des totaux. Aucun nom, date de naissance, numéro de sécurité
 sociale, numéro de contrat ni identifiant du praticien n’est demandé.
 
-L’application ne lit pas encore un devis en PDF ou en photo. Elle ne juge ni les
+L’application ne lit pas encore un devis scanné ou photographié. Elle ne juge ni les
 soins, ni leur nécessité, ni le dentiste. Elle ne calcule pas le remboursement et
 ne connaît ni la mutuelle ni les droits de la personne. L’orthodontie et les
 autres formulaires ne sont pas pris en charge.
@@ -149,6 +149,8 @@ Liste des honoraires limites vérifiée le 30 novembre 2026.
 8. Au clavier seul : tous les champs et boutons sont atteignables.
 9. Sur un téléphone et à 320 px de large : aucun défilement horizontal, et le
    champ actif n’est pas caché par le bouton principal.
-10. Avec un devis personnel, sans l’ajouter au dépôt : chaque rubrique utile a une
-   place dans le formulaire, et le montant non remboursé suit bien la formule de
-   D4.
+10. `Lire un devis en PDF` avec `fixtures/devis-fictif.pdf` : trois lignes et les
+   totaux sont remplis, le message cite la page 2. Une image donne un message.
+11. Avec un devis personnel, sans l’ajouter au dépôt : chaque rubrique utile a une
+   place dans le formulaire, le montant non remboursé suit bien la formule de D4,
+   et le PDF d’un logiciel de cabinet est lu valeur par valeur sans écart.

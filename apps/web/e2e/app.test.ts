@@ -222,6 +222,24 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
+		it("fills the dental form from a PDF, and refuses a photo for now", () => visit(async (page) =>
+		{
+			await button(page, "Devis dentaire").click();
+			const input = page.getByLabel("Lire un devis en PDF");
+			await input.setInputFiles({ name: "devis.png", mimeType: "image/png", buffer: greyPng(40, 40) });
+			await page.getByRole("alert").getByText("La photo d’un devis ne se lit pas encore", { exact: false }).waitFor();
+
+			await input.setInputFiles(fixture("devis-fictif.pdf"));
+			await page.getByText("3 lignes d’actes lues dans le PDF (page 2)", { exact: false }).waitFor();
+			assert.equal(await page.locator("#dental-quoteDate").inputValue(), "2026-11-20");
+			assert.equal(await page.locator("#dental-1-code").inputValue(), "HBLD491");
+			assert.equal(await page.locator("#dental-3-limitCents").inputValue(), "Aucun");
+			assert.equal(await page.locator("#dental-totalRestCents").inputValue(), "724,00");
+
+			await button(page, "Vérifier le devis").click();
+			await page.locator(".checks li").first().waitFor();
+		}));
+
 		// WebKit offers no test camera. On an iPhone this stays a check by hand.
 		if (target.engine === "chromium")
 		{

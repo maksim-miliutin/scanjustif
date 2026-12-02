@@ -7,6 +7,7 @@ n’existent pas. N’ajoutez ici aucun document réel.
 | --- | --- |
 | `ticket-fictif.pdf` | Ticket d’une page avec texte |
 | `ticket-fictif.png` | Le même ticket en image |
+| `devis-fictif.pdf` | Devis dentaire de deux pages avec texte |
 
 ## Valeurs attendues
 
@@ -45,3 +46,21 @@ volontairement quand une règle change.
 
 Aucun de ces tickets ne porte d’adresse, de numéro SIRET, de téléphone ni de
 site. La recherche du commerçant y est donc plus facile que sur un vrai ticket.
+
+## Devis en PDF
+
+`devis-fictif.pdf` suit la mise en page du modèle d’ameli : une première page avec
+les dates, puis le tableau des actes, son total et une alternative. Le patient,
+la mutuelle et les actes sont inventés. Il est construit par
+`apps/web/tests/support/quote-pdf.ts` ; le test
+`apps/web/tests/pdf/quote-fixture.test.ts` vérifie qu’il n’a pas changé et ce
+qu’on en lit :
+
+| Champ | Valeur |
+| --- | --- |
+| Date du devis | 20/11/2026 |
+| Valable jusqu’au | 20/02/2027 |
+| Lignes | `HBLD491`, `HBLD745`, `HN` (page 2) |
+| Totaux | 850,00 €, 210,00 €, 126,00 €, 724,00 € |
+
+L’alternative sous le total n’est pas lue.

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { checkQuote, type QuoteCheck, type RuleId } from "../../src/domain/dental/check.ts";
-import { describeCheck, groupTitle, questionFor, STATUS_LABELS } from "../../src/features/dental/text.ts";
+import { describeCheck, groupTitle, questionFor, readNotice, STATUS_LABELS } from "../../src/features/dental/text.ts";
 import { ABSENT, GOOD_LINE, quoteFrom, type DocumentValues, type LineValues } from "../support/quote.ts";
 
 const TODAY = "2026-11-30";
@@ -171,6 +171,16 @@ describe("result wording", () =>
 			"D8-limit":
 				"La limite de cet acte baisse en 2027. Quel montant sera facturé si les soins ont lieu en 2027 ?",
 		});
+	});
+
+	it("says how many acts a PDF gave, and on which pages", () =>
+	{
+		assert.equal(
+			readNotice(3, [2]),
+			"3 lignes d’actes lues dans le PDF (page 2). Comparez chaque valeur avec le devis, puis indiquez le lieu de fabrication, la sous-traitance et les alternatives.",
+		);
+		assert.match(readNotice(1, [2, 3]), /^1 ligne d’acte lue dans le PDF \(pages 2, 3\)\./);
+		assert.equal(readNotice(0, [2]), "Aucune ligne d’acte lue dans le tableau (page 2). Saisissez-les.");
 	});
 
 	it("names a group by its line, tooth and basket", () =>
