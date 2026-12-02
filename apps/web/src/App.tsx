@@ -22,8 +22,8 @@ export function App()
 		<main>
 			<header>
 				<h1>{brand.name}</h1>
-				<p>{brand.tagline}</p>
-				<p>Version en cours de développement.</p>
+				{/* One paragraph: every way to start a receipt has to fit the first screen of a small phone. */}
+				<p>{brand.tagline} Version en cours de développement.</p>
 			</header>
 			{/* Not offered while a receipt is open, so that no camera or reading is left running out of sight. */}
 			{!(kind === "receipt" && receiptBusy) && (

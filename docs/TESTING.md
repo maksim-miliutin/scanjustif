@@ -43,6 +43,11 @@ requête vers un autre site ni envoi de données, rien d’écrit dans le naviga
 
 `E2E_ENGINES=chromium` limite les cibles. `E2E_URL` vise un site déjà en ligne.
 
+Le premier écran dépend de la police. Sur GitHub, la police par défaut est DejaVu
+Sans, plus large que celles de Windows ou de macOS : un texte qui tient sur une
+ligne ailleurs y passe sur deux. Un texte ajouté au-dessus des boutons de départ
+se vérifie donc aussi avec elle.
+
 Le workflow `check` lance tout cela à chaque pull request.
 
 WebKit de Playwright n’est pas Safari sur un iPhone : la caméra, la photothèque et
