@@ -201,12 +201,20 @@ export function groupTitle(line: number | null, quote: DentalQuote): string
 }
 
 /** Said once a PDF has filled the form. */
+/** The progress of a picture, and which turn of a photo is being tried. */
+export type QuoteProgress = PagesProgress & { attempt: number; attempts: number };
+
 /** Null while a PDF is opened and its text read. */
-export function openingStatus(progress: PagesProgress | null): string
+export function openingStatus(progress: QuoteProgress | null): string
 {
 	if (progress === null)
 	{
 		return "Lecture du devis sur cet appareil…";
+	}
+
+	if (progress.attempt > 1)
+	{
+		return `Tableau non trouvé, nouvel essai avec l’image tournée (${progress.attempt} sur ${progress.attempts})…`;
 	}
 
 	if (progress.stage === "loading")

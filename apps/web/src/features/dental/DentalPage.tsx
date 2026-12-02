@@ -8,17 +8,17 @@ import {
 	type QuoteEntry,
 } from "../../domain/dental/review.ts";
 import { exampleQuote } from "../../examples/quote.ts";
-import type { PagesProgress } from "../../integrations/ocr/reader.ts";
+import { CameraCapture } from "../capture/CameraCapture.tsx";
 import { FileImport } from "../capture/FileImport.tsx";
 import { fieldId, QuoteFields } from "./QuoteFields.tsx";
 import { QuoteResult } from "./QuoteResult.tsx";
 import { FILE_MESSAGES } from "./fileText.ts";
-import { readQuoteFile } from "./readQuoteFile.ts";
-import { openingStatus, readNotice } from "./text.ts";
+import { readQuoteFile, readQuotePicture, type QuoteFileReading } from "./readQuoteFile.ts";
+import { openingStatus, readNotice, type QuoteProgress } from "./text.ts";
 
 /** Where the values of the form came from, when a file filled it. */
 type Reading =
-	| { status: "opening"; progress: PagesProgress | null }
+	| { status: "opening"; progress: QuoteProgress | null }
 	| { status: "failed"; message: string }
 	| { status: "read"; notice: string };
 
@@ -41,7 +41,10 @@ export function DentalPage({ onBusyChange }: Props)
 	const stop = useRef<AbortController | null>(null);
 	const invalid = confirmation?.invalid ?? [];
 
-	const busy = reading?.status === "opening";
+	const [camera, setCamera] = useState(false);
+	const opening = reading?.status === "opening";
+	// The camera counts too: no other screen may leave it on out of sight.
+	const busy = opening || camera;
 
 	useEffect(() =>
 	{
@@ -83,21 +86,21 @@ export function DentalPage({ onBusyChange }: Props)
 		setReading(null);
 	}
 
-	async function readFile(file: File)
+	async function read(start: (report: (progress: QuoteProgress) => void, signal: AbortSignal) => Promise<QuoteFileReading>)
 	{
 		stopReading();
 		const current = request.current;
 		const controller = new AbortController();
 		stop.current = controller;
 		setReading({ status: "opening", progress: null });
-		const report = (progress: PagesProgress) =>
+		const report = (progress: QuoteProgress) =>
 		{
 			if (current === request.current)
 			{
 				setReading({ status: "opening", progress });
 			}
 		};
-		const result = await readQuoteFile(file, report, controller.signal);
+		const result = await start(report, controller.signal);
 		if (current !== request.current)
 		{
 			return;
@@ -113,6 +116,25 @@ export function DentalPage({ onBusyChange }: Props)
 
 		change(result.entry);
 		setReading({ status: "read", notice: readNotice(result.lineCount, result.pages, result.source) });
+	}
+
+	if (camera)
+	{
+		return (
+			<CameraCapture
+				onPhoto={(picture) =>
+				{
+					setCamera(false);
+					void read((report, signal) => readQuotePicture(picture, report, signal));
+				}}
+				onFile={(file) =>
+				{
+					setCamera(false);
+					void read((report, signal) => readQuoteFile(file, report, signal));
+				}}
+				onClose={() => setCamera(false)}
+			/>
+		);
 	}
 
 	return (
@@ -138,17 +160,22 @@ export function DentalPage({ onBusyChange }: Props)
 				)}
 				{!started && (
 					<>
+						<div className="actions">
+							<button type="button" disabled={opening} onClick={() => setCamera(true)}>
+								Photographier le devis
+							</button>
+						</div>
 						<FileImport
 							id="quote-file"
 							label="Lire un devis (PDF ou photo)"
 							hint={"PDF de 10 pages au plus, ou photo JPG, PNG ou WebP, jusqu’à 20\u00a0Mio. Le fichier reste sur cet appareil."}
-							disabled={busy}
-							onFile={(file) => void readFile(file)}
+							disabled={opening}
+							onFile={(file) => void read((report, signal) => readQuoteFile(file, report, signal))}
 						/>
 						<div className="actions">
 							<button
 								type="button"
-								disabled={busy}
+								disabled={opening}
 								onClick={() =>
 								{
 									change(exampleQuote());

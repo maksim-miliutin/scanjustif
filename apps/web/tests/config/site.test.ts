@@ -13,6 +13,11 @@ describe("siteAddresses", () =>
 		});
 	});
 
+	it("refuses an address without https, which would send a shared link to an insecure page", () =>
+	{
+		assert.throws(() => siteAddresses("/", "http://scanjustif.org"), /SITE_ORIGIN.*https/);
+	});
+
 	it("keeps the folder a host serves the site from", () =>
 	{
 		assert.deepEqual(siteAddresses("/scanjustif/", "https://maksim-miliutin.github.io"), {

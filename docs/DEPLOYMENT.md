@@ -32,7 +32,9 @@ Restent les étapes 2 à 7.
    `_github-pages-challenge-maksim-miliutin`, à créer chez le vendeur du domaine.
    Le garder ensuite.
 2. Dans le dépôt : `Settings`, `Pages`, `Custom domain`, saisir `scanjustif.org`,
-   puis `Save`. Avec un workflow, aucun fichier `CNAME` n’est nécessaire.
+   puis `Save`. Avec un workflow, aucun fichier `CNAME` n’est nécessaire : celui
+   de la racine du dépôt ne fait pas partie du site publié, construit dans
+   `apps/web/dist`. Pour scanjustif.org, les DNS sont gérés chez Cloudflare.
 3. Chez le vendeur du domaine, supprimer les enregistrements mis par défaut sur
    `@` et `www`, comme une page d’attente, puis créer ceux-ci :
 
@@ -64,8 +66,10 @@ pour Android, et `og-image.jpg`, l’image affichée sous un lien partagé. Coul
 fond `#002654`, document blanc, coche `#1E8E4E`.
 
 Une messagerie lit l’image à une adresse complète. `vite.config.ts` la construit
-avec `SITE_ORIGIN`, que `deploy` reçoit de Pages, et `https://scanjustif.org` par
-défaut. Le texte sous le lien et celui de l’image sont dans `src/config/brand.ts`.
+avec `SITE_ORIGIN`, et `https://scanjustif.org` par défaut. `deploy` le compose
+avec `https://` et le domaine que donne Pages (`host`), plutôt que de prendre
+l’adresse complète (`origin`), pour que l’aperçu mène toujours en HTTPS. Une
+adresse sans `https://` arrête la construction. Le texte sous le lien et celui de l’image sont dans `src/config/brand.ts`.
 
 Les images ont été dessinées par un outil d’IA à partir d’un cahier des charges,
 puis la coche a été recolorée. Elles ne montrent aucune donnée réelle.

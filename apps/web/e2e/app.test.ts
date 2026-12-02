@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { after, before, describe, it } from "node:test";
 
@@ -264,6 +265,34 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await page.locator("#dental-totalRestCents").inputValue(), "724,00");
 		}));
 
+		it("reads the photo of a quote taken turned by a quarter", { timeout: 300_000 }, () => visit(async (page) =>
+		{
+			await button(page, "Devis dentaire").click();
+			// Turned a quarter to the left in the page itself, as a phone held upright takes a page lying in width.
+			const turned = await page.evaluate(async (data) =>
+			{
+				const bytes = Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0));
+				const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+				const canvas = document.createElement("canvas");
+				canvas.width = image.height;
+				canvas.height = image.width;
+				const context = canvas.getContext("2d")!;
+				context.translate(0, canvas.height);
+				context.rotate(-Math.PI / 2);
+				context.drawImage(image, 0, 0);
+
+				return canvas.toDataURL("image/png").split(",")[1]!;
+			}, readFileSync(fixture("devis-fictif.png")).toString("base64"));
+			await page.getByLabel("Lire un devis (PDF ou photo)").setInputFiles({
+				name: "devis-tourne.png",
+				mimeType: "image/png",
+				buffer: Buffer.from(turned, "base64"),
+			});
+			await page.getByText("3 lignes d’actes lues sur la photo", { exact: false }).waitFor({ timeout: 150_000 });
+			assert.equal(await page.locator("#dental-1-code").inputValue(), "HBLD491");
+			assert.equal(await page.locator("#dental-totalRestCents").inputValue(), "724,00");
+		}));
+
 		it("fills the dental form from a PDF", () => visit(async (page) =>
 		{
 			await button(page, "Devis dentaire").click();
@@ -282,6 +311,32 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		// WebKit offers no test camera. On an iPhone this stays a check by hand.
 		if (target.engine === "chromium")
 		{
+			it("photographs a quote, and turns the camera off before reading", { timeout: 300_000 }, () => visit(async (page) =>
+			{
+				const live = () => page.waitForFunction(() =>
+					(document.querySelector("video")?.srcObject as MediaStream | null)?.getVideoTracks()[0]?.readyState === "live");
+				const track = () => page.evaluateHandle(() =>
+					(document.querySelector("video")?.srcObject as MediaStream).getVideoTracks()[0] as MediaStreamTrack);
+				await button(page, "Devis dentaire").click();
+
+				// No other screen is offered while the camera is on, and closing it turns it off.
+				await button(page, "Photographier le devis").click();
+				await live();
+				assert.equal(await button(page, "Ticket de caisse").count(), 0);
+				const closed = await track();
+				await button(page, "Fermer la caméra").click();
+				await button(page, "Ticket de caisse").waitFor();
+				assert.equal(await closed.evaluate((used) => used.readyState), "ended");
+
+				// The test camera shows no quote: the picture is read, and the message says so.
+				await button(page, "Photographier le devis").click();
+				await live();
+				const used = await track();
+				await button(page, "Photographier").click();
+				assert.equal(await used.evaluate((stopped) => stopped.readyState), "ended");
+				await page.getByRole("alert").getByText("n’a pas été reconnu sur l’image", { exact: false }).waitFor({ timeout: 250_000 });
+			}, { permissions: ["camera"] }));
+
 			it("takes a photo with the chosen camera, then turns it off", () => visit(async (page) =>
 			{
 				await button(page, "Prendre une photo").click();

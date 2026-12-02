@@ -35,10 +35,12 @@ téléphone Android simulé avec Chromium.
 | Une image est lue par le vrai Tesseract.js servi par le site | Toutes |
 | Une photo de 24 mégapixels s’ouvre, réduite à 16 | Toutes |
 | Changer de caméra, photographier, la caméra s’éteint | Chromium, caméras de test |
+| Devis : la caméra s’éteint à la fermeture et à la prise de vue, puis l’image de test, sans tableau, donne un message | Chromium, caméras de test |
 | Devis : la saisie retire le résultat, un montant illisible reçoit le curseur, les valeurs restent après un passage par le ticket | Toutes |
 | À 320 px, le formulaire et le résultat du devis ne débordent pas | Toutes |
 | Les icônes et l’image d’aperçu des liens sont servies | Toutes |
 | Devis : une lecture annulée ne change rien, une image sans tableau donne un message, la photo inventée remplit le formulaire avec le vrai Tesseract.js | Toutes |
+| Devis : la photo inventée, tournée d’un quart de tour, est relue dans le bon sens | Toutes |
 | Devis : le PDF inventé remplit le formulaire | Toutes |
 
 Après chaque essai : aucune erreur dans la page, aucun fichier manquant, aucune
