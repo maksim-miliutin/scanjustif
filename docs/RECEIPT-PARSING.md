@@ -51,10 +51,10 @@ mention `VENTE AU COMPTOIR`. Proposé seulement s’il reste une seule ligne.
 
 ## Date
 
-Formats `JJ/MM/AAAA` avec `/`, `.` ou `-`, ou mois en lettres. Les lignes de
-validité, de retour, d’échange, de réimpression et d’offre sont écartées. Une
-ligne qui porte `DATE` ou une heure est préférée. Une année à deux chiffres reste
-à vérifier.
+Formats `JJ/MM/AAAA` avec `/`, `.` ou `-`, ou mois en lettres, entier ou abrégé
+(`janv.`, `fév.`, `sept.`…). Les lignes de validité, de retour, d’échange, de
+réimpression et d’offre sont écartées. Une ligne qui porte `DATE` ou une heure est
+préférée. Une année à deux chiffres reste à vérifier.
 
 ## Devise
 

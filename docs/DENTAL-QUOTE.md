@@ -2,8 +2,8 @@
 
 ## Ce que fait l’écran
 
-La personne recopie à la main les valeurs d’un devis de soins et prothèses
-dentaires. L’application compare ces valeurs entre elles et avec la liste
+La personne lit le PDF d’un devis de soins et prothèses dentaires, ou recopie ses
+valeurs à la main. L’application compare ces valeurs entre elles et avec la liste
 officielle des honoraires limites, puis propose des questions à poser au
 dentiste.
 
@@ -11,10 +11,47 @@ Les rubriques suivent le devis conventionnel : l’en-tête utile, les lignes
 d’actes et la ligne des totaux. Aucun nom, date de naissance, numéro de sécurité
 sociale, numéro de contrat ni identifiant du praticien n’est demandé.
 
-L’application ne lit pas encore un devis en PDF ou en photo. Elle ne juge ni les
+L’application ne lit pas encore un devis scanné ou photographié. Elle ne juge ni les
 soins, ni leur nécessité, ni le dentiste. Elle ne calcule pas le remboursement et
 ne connaît ni la mutuelle ni les droits de la personne. L’orthodontie et les
 autres formulaires ne sont pas pris en charge.
+
+## Lecture d’un PDF
+
+`readQuote` (`domain/dental/read.ts`) remplit le formulaire à partir du texte
+d’un PDF. Rien n’est confirmé : chaque valeur reste à comparer avec le devis.
+
+1. Sur chaque page, les lignes faites seulement de mots d’en-tête (`Cotation`,
+   `Panier`, `Base de remboursement`…) forment l’en-tête du tableau. Les mots
+   empilés dans une même case se recouvrent de gauche à droite : chaque groupe
+   devient une colonne, nommée par ses mots.
+2. Sans colonne `Panier`, `Cotation`, `Nature`, honoraires, base, remboursé ou
+   non remboursé, la page n’a pas de tableau lu. Un en-tête avec `Réalisé par
+   votre praticien` est celui d’une alternative : il est ignoré.
+3. La limite entre deux colonnes est au milieu de l’espace qui sépare leurs
+   en-têtes. La colonne `Nature de l’acte` prend tout l’espace à ses côtés, car
+   son texte part de la gauche de sa case.
+4. Une ligne qui porte un code, un panier ou un montant est un acte. Une ligne
+   sans eux, comme la suite d’un nom d’acte, rejoint l’acte le plus proche en
+   hauteur, s’il est à moins de deux lignes et demie.
+5. La lecture s’arrête à `TOTAL`, dont les quatre montants deviennent les totaux,
+   ou au début des alternatives ou des signatures. Le total retenu est celui de
+   la dernière page qui en imprime un.
+6. La date du devis et la fin de validité sont prises après `Date du devis` et
+   `Valable jusqu’au`.
+
+Un montant lisible est écrit sans le signe `€`. `NR`, `Aucun` et tout autre
+texte sont repris tels quels ; un `€` seul compte pour une case vide. Le panier
+n’est repris que s’il vaut 1, 2, 3 ou 4. Le nom du patient, ses numéros, le lieu
+de fabrication, la sous-traitance et les alternatives ne sont pas lus.
+
+Une page de tableau sans en-tête n’est pas lue. Il manque alors des lignes, et le
+contrôle des totaux le montre.
+
+Les tests (`tests/dental/read.test.ts`) construisent des pages inventées avec
+l’en-tête du modèle d’ameli à sa place exacte, puis avec celui du guide de 2019.
+Aucun devis réel n’a servi : la mise en page d’un logiciel de cabinet peut
+différer.
 
 ## Résultats
 
@@ -112,6 +149,8 @@ Liste des honoraires limites vérifiée le 30 novembre 2026.
 8. Au clavier seul : tous les champs et boutons sont atteignables.
 9. Sur un téléphone et à 320 px de large : aucun défilement horizontal, et le
    champ actif n’est pas caché par le bouton principal.
-10. Avec un devis personnel, sans l’ajouter au dépôt : chaque rubrique utile a une
-   place dans le formulaire, et le montant non remboursé suit bien la formule de
-   D4.
+10. `Lire un devis en PDF` avec `fixtures/devis-fictif.pdf` : trois lignes et les
+   totaux sont remplis, le message cite la page 2. Une image donne un message.
+11. Avec un devis personnel, sans l’ajouter au dépôt : chaque rubrique utile a une
+   place dans le formulaire, le montant non remboursé suit bien la formule de D4,
+   et le PDF d’un logiciel de cabinet est lu valeur par valeur sans écart.

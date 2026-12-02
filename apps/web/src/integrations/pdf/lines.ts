@@ -1,4 +1,4 @@
-import type { Point, RecognizedLine } from "../../domain/documents/types.ts";
+import type { LinePart, Point, RecognizedLine } from "../../domain/documents/types.ts";
 
 /** The part of a PDF.js text item that places it on the page. */
 export type TextPiece = {
@@ -113,6 +113,23 @@ function boxOf(pieces: readonly Placed[], view: PageView): [Point, Point, Point,
 	return [point(start, top), point(end, top), point(end, bottom), point(start, bottom)];
 }
 
+/** Where each piece of a level line sits. A turned line has no left and right to give. */
+function partsOf(pieces: readonly Placed[], view: PageView): LinePart[] | undefined
+{
+	if (pieces[0]?.angle !== 0)
+	{
+		return undefined;
+	}
+
+	const across = (value: number) => Math.min(1, Math.max(0, value / view.width));
+
+	return pieces.map((piece) => ({
+		text: piece.text.replace(/\s+/g, " ").trim(),
+		left: across(piece.along),
+		right: across(piece.end),
+	}));
+}
+
 /** Rebuilds printed lines from the loose pieces a PDF stores, in the shape OCR returns. */
 export function linesFromPieces(pieces: readonly TextPiece[], view: PageView): RecognizedLine[]
 {
@@ -121,8 +138,15 @@ export function linesFromPieces(pieces: readonly TextPiece[], view: PageView): R
 	return groupByBaseline(placed).map((group, index) =>
 	{
 		const ordered = [...group].sort((left, right) => left.along - right.along);
+		const parts = partsOf(ordered, view);
 
-		return { id: `line-${index + 1}`, text: joinText(ordered), polygon: boxOf(ordered, view), confidence: null };
+		return {
+			id: `line-${index + 1}`,
+			text: joinText(ordered),
+			polygon: boxOf(ordered, view),
+			confidence: null,
+			...(parts === undefined ? {} : { parts }),
+		};
 	});
 }
 

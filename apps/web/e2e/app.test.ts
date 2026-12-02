@@ -119,6 +119,21 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			}
 		}
 
+		it("serves its icons and the preview named for shared links", () => visit(async (page) =>
+		{
+			const links = page.locator('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]');
+			assert.equal(await links.count(), 4);
+			for (const href of await links.evaluateAll((nodes) => nodes.map((node) => (node as HTMLLinkElement).href)))
+			{
+				assert.equal((await page.request.get(href)).status(), 200, href);
+			}
+
+			// The address is the published one: here only its file is tried.
+			const preview = await page.locator('meta[property="og:image"]').getAttribute("content");
+			assert.match(preview ?? "", /^https:\/\/[^/]+\/(.+\/)?og-image\.jpg$/);
+			assert.equal((await page.request.get(new URL("og-image.jpg", page.url()).href)).status(), 200);
+		}));
+
 		it("shows every way to start on a small phone", () => visit(async (page) =>
 		{
 			const ways = [
@@ -143,6 +158,13 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await page.getByLabel("Date d’achat").inputValue(), "2026-11-28");
 			assert.equal(await page.getByLabel("Devise").inputValue(), "EUR");
 
+			// A value that cannot be read takes the focus, so that it is not lost below the fold.
+			await total.fill("abc");
+			await button(page, "Vérifier le document").click();
+			await page.getByRole("alert").waitFor();
+			assert.equal(await page.evaluate(() => document.activeElement?.id), "totalCents");
+
+			await total.fill("24,90");
 			await button(page, "Vérifier le document").click();
 			await page.locator(".result li.consistent").waitFor();
 		}));
@@ -214,6 +236,24 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await page.locator(".checks li").first().waitFor();
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
+
+		it("fills the dental form from a PDF, and refuses a photo for now", () => visit(async (page) =>
+		{
+			await button(page, "Devis dentaire").click();
+			const input = page.getByLabel("Lire un devis en PDF");
+			await input.setInputFiles({ name: "devis.png", mimeType: "image/png", buffer: greyPng(40, 40) });
+			await page.getByRole("alert").getByText("La photo d’un devis ne se lit pas encore", { exact: false }).waitFor();
+
+			await input.setInputFiles(fixture("devis-fictif.pdf"));
+			await page.getByText("3 lignes d’actes lues dans le PDF (page 2)", { exact: false }).waitFor();
+			assert.equal(await page.locator("#dental-quoteDate").inputValue(), "2026-11-20");
+			assert.equal(await page.locator("#dental-1-code").inputValue(), "HBLD491");
+			assert.equal(await page.locator("#dental-3-limitCents").inputValue(), "Aucun");
+			assert.equal(await page.locator("#dental-totalRestCents").inputValue(), "724,00");
+
+			await button(page, "Vérifier le devis").click();
+			await page.locator(".checks li").first().waitFor();
+		}));
 
 		// WebKit offers no test camera. On an iPhone this stays a check by hand.
 		if (target.engine === "chromium")

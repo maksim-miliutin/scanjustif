@@ -1,7 +1,8 @@
 /** Builds a small PDF with invented text, so that no binary file has to be committed. */
-export type PdfText = { text: string; x: number; y: number };
+/** Positions in points from the bottom left of the page. The size is 12 points unless given. */
+export type PdfText = { text: string; x: number; y: number; size?: number };
 
-export type PdfOptions = { rotate?: 0 | 90 };
+export type PdfOptions = { rotate?: 0 | 90; width?: number; height?: number };
 
 // Helvetica with WinAnsiEncoding: the two characters outside Latin-1 that receipts need.
 const WIN_ANSI: Record<string, number> = { "€": 0x80, "’": 0x92 };
@@ -13,7 +14,10 @@ function literal(text: string): string
 	return String.fromCharCode(...bytes).replace(/[\\()]/g, "\\$&");
 }
 
-export function makePdf(pages: readonly (readonly PdfText[])[], { rotate = 0 }: PdfOptions = {}): Uint8Array
+export function makePdf(
+	pages: readonly (readonly PdfText[])[],
+	{ rotate = 0, width = 300, height = 400 }: PdfOptions = {},
+): Uint8Array
 {
 	const objects = [
 		"<< /Type /Catalog /Pages 2 0 R >>",
@@ -23,10 +27,10 @@ export function makePdf(pages: readonly (readonly PdfText[])[], { rotate = 0 }: 
 	pages.forEach((texts, index) =>
 	{
 		const content = texts
-			.map(({ text, x, y }) => `BT /F1 12 Tf ${x} ${y} Td (${literal(text)}) Tj ET`)
+			.map(({ text, x, y, size = 12 }) => `BT /F1 ${size} Tf ${x} ${y} Td (${literal(text)}) Tj ET`)
 			.join("\n");
 		objects.push(
-			`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Rotate ${rotate} ` +
+			`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${width} ${height}] /Rotate ${rotate} ` +
 				`/Resources << /Font << /F1 3 0 R >> >> /Contents ${5 + index * 2} 0 R >>`,
 			`<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
 		);

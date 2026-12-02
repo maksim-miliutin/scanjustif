@@ -7,7 +7,7 @@
 | Commande | Ce qui est vérifié |
 | --- | --- |
 | `npm run typecheck` | Types de l’application, de la configuration et des tests |
-| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et liste des limites |
+| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et liste des limites, lecture du tableau d’un devis en PDF |
 | `npm run build` | Build de production |
 | `npm run test:e2e` | Le site construit, dans de vrais navigateurs |
 
@@ -31,12 +31,14 @@ téléphone Android simulé avec Chromium.
 | Vérification | Cibles |
 | --- | --- |
 | À 320 px, tous les moyens de commencer sont visibles sans défiler | Toutes |
-| Un PDF avec texte remplit le formulaire et le contrôle est cohérent | Toutes |
+| Un PDF avec texte remplit le formulaire, un montant illisible reçoit le curseur, et le contrôle est cohérent | Toutes |
 | Une image est lue par le vrai Tesseract.js servi par le site | Toutes |
 | Une photo de 24 mégapixels s’ouvre, réduite à 16 | Toutes |
 | Changer de caméra, photographier, la caméra s’éteint | Chromium, caméras de test |
 | Devis : la saisie retire le résultat, un montant illisible reçoit le curseur, les valeurs restent après un passage par le ticket | Toutes |
 | À 320 px, le formulaire et le résultat du devis ne débordent pas | Toutes |
+| Les icônes et l’image d’aperçu des liens sont servies | Toutes |
+| Devis : le PDF inventé remplit le formulaire, une image est refusée avec un message | Toutes |
 
 Après chaque essai : aucune erreur dans la page, aucun fichier manquant, aucune
 requête vers un autre site ni envoi de données, rien d’écrit dans le navigateur.

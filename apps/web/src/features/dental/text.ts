@@ -198,3 +198,17 @@ export function groupTitle(line: number | null, quote: DentalQuote): string
 
 	return [`Ligne ${line}`, ...tooth, ...panier].join(" · ");
 }
+
+/** Said once a PDF has filled the form. */
+export function readNotice(lineCount: number, pages: readonly number[]): string
+{
+	const where = `${pages.length === 1 ? "page" : "pages"} ${pages.join(", ")}`;
+	if (lineCount === 0)
+	{
+		return `Aucune ligne d’acte lue dans le tableau (${where}). Saisissez-les.`;
+	}
+
+	const acts = lineCount === 1 ? "1 ligne d’acte lue" : `${lineCount} lignes d’actes lues`;
+
+	return `${acts} dans le PDF (${where}). Comparez chaque valeur avec le devis, puis indiquez le lieu de fabrication, la sous-traitance et les alternatives.`;
+}

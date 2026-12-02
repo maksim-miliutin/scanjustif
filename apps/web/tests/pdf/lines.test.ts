@@ -67,6 +67,24 @@ describe("linesFromPieces", () =>
 		assert.deepEqual(corners(lines[1]), [[0.367, 0.1], [0.367, 0.9], [0.327, 0.9], [0.327, 0.1]]);
 	});
 
+	it("keeps where each piece of a level line sits across the page", () =>
+	{
+		const [line] = linesFromPieces([piece("24,90 €", 140, 100.5, 40), piece(" TOTAL  TTC", 20, 100, 60)], upright);
+
+		assert.deepEqual(line?.parts, [
+			{ text: "TOTAL TTC", left: 0.1, right: 0.4 },
+			{ text: "24,90 €", left: 0.7, right: 0.9 },
+		]);
+	});
+
+	it("gives no pieces for a line that does not run across the page", () =>
+	{
+		const turned = { transform: [0, 1, 1, 0, 0, 0], width: 300, height: 200, scale: 1 };
+		const [line] = linesFromPieces([piece("TOTAL", 20, 100, 60)], turned);
+
+		assert.equal(line?.parts, undefined);
+	});
+
 	it("scales widths with the viewport", () =>
 	{
 		const doubled = { transform: [2, 0, 0, -2, 0, 600], width: 400, height: 600, scale: 2 };

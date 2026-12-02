@@ -5,7 +5,7 @@ Scannez vos documents. Vérifiez les montants et les dates.
 Application web en français destinée à lire et vérifier des tickets de caisse,
 des factures et devis, des documents de santé et des arrêts de travail.
 
-Adresse prévue : `https://scanjustif.org`.
+Adresse : `https://scanjustif.org`, publiée par le workflow `deploy`.
 
 ## État actuel
 
@@ -26,8 +26,9 @@ chaque valeur est à comparer avec le document.
 
 Devis dentaire :
 
-- Les valeurs du devis sont recopiées à la main. Un devis en PDF ou en photo n’est
-  pas encore lu.
+- Un devis en PDF avec du texte remplit le formulaire, sur l’appareil. Chaque
+  valeur est à comparer avec le document. Un devis scanné ou photographié est
+  recopié à la main.
 - L’application les compare entre elles et avec la liste officielle des
   honoraires limites, puis propose des questions à poser au dentiste. Voir
   [Vérification d’un devis dentaire](docs/DENTAL-QUOTE.md).

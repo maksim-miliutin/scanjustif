@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { RecognizedLine } from "../../domain/documents/types.ts";
 import { confirmReceipt, initialInputs, type Confirmation } from "../../domain/receipts/review.ts";
@@ -47,6 +47,16 @@ export function ReceiptReview(props: Props)
 	// The picture takes focus when it can outline the line. Otherwise the text list does.
 	const onPicture =
 		picture !== null && lines.some((line) => line.polygon !== null && highlighted.lineIds.includes(line.id));
+
+	// The first value that cannot be read is brought into view, as the message alone may be out of sight.
+	useEffect(() =>
+	{
+		const first = confirmation?.invalid[0];
+		if (first !== undefined)
+		{
+			document.getElementById(first)?.focus();
+		}
+	}, [confirmation]);
 
 	// A result describes the values it was computed from, so any edit removes it.
 	function change(name: ReceiptFieldName, input: string)

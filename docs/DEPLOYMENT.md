@@ -1,8 +1,7 @@
 # Publication
 
 Le site est statique. Le workflow `deploy` le publie sur GitHub Pages, à l’adresse
-prévue `https://scanjustif.org`. Il ne démarre qu’à la main : publier reste une
-décision.
+`https://scanjustif.org`. Il ne démarre qu’à la main : publier reste une décision.
 
 ## Une seule fois
 
@@ -23,6 +22,9 @@ disponible que pour un dépôt public.
 Tant que le domaine n’est pas relié, le site est servi à l’adresse
 `https://maksim-miliutin.github.io/scanjustif/`. Après l’achat du domaine, suivre
 ces étapes dans l’ordre.
+
+État au 2 décembre 2026 : le domaine est vérifié sur le compte GitHub (étape 1).
+Restent les étapes 2 à 7.
 
 1. Vérifier le domaine, pour qu’un autre compte GitHub ne puisse pas le prendre :
    réglages du compte GitHub (pas du dépôt), `Pages`, `Add a domain`. GitHub donne
@@ -53,6 +55,23 @@ ces étapes dans l’ordre.
    disponible. La caméra a besoin de HTTPS.
 7. Relancer `deploy`. Le site est construit pour son adresse du moment : une
    version publiée avant le domaine chercherait ses fichiers au mauvais endroit.
+
+## Icônes et aperçu des liens
+
+Les fichiers sont dans `apps/web/public` : `favicon.svg` et ses versions PNG,
+`apple-touch-icon.png` pour l’écran d’accueil d’un iPhone, `site.webmanifest`
+pour Android, et `og-image.jpg`, l’image affichée sous un lien partagé. Couleurs :
+fond `#002654`, document blanc, coche `#1E8E4E`.
+
+Une messagerie lit l’image à une adresse complète. `vite.config.ts` la construit
+avec `SITE_ORIGIN`, que `deploy` reçoit de Pages, et `https://scanjustif.org` par
+défaut. Le texte sous le lien et celui de l’image sont dans `src/config/brand.ts`.
+
+Les images ont été dessinées par un outil d’IA à partir d’un cahier des charges,
+puis la coche a été recolorée. Elles ne montrent aucune donnée réelle.
+
+Après une publication, coller l’adresse du site dans une messagerie : l’aperçu
+doit montrer l’image. Une messagerie peut garder un ancien aperçu plusieurs jours.
 
 ## Après la publication
 

@@ -16,6 +16,11 @@ Ce document décrit la version actuelle. Il n’existe pas encore de mode serveu
 
 Les valeurs recopiées restent dans la page. Aucun nom, date de naissance, numéro
 de sécurité sociale, numéro de contrat ni identifiant du praticien n’est demandé.
+
+Un devis en PDF est lu par PDF.js dans la page, comme un ticket. Seuls le tableau
+des actes, ses totaux et deux dates passent dans le formulaire. Le texte du
+fichier, dont l’identité du patient, n’est ni affiché ni gardé : il disparaît avec
+la lecture.
 Les contrôles utilisent une liste incluse dans l’application, sans requête.
 
 `Copier la question` place dans le presse-papiers une question toute faite, sans
