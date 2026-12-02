@@ -31,7 +31,7 @@ téléphone Android simulé avec Chromium.
 | Vérification | Cibles |
 | --- | --- |
 | À 320 px, tous les moyens de commencer sont visibles sans défiler | Toutes |
-| Un PDF avec texte remplit le formulaire et le contrôle est cohérent | Toutes |
+| Un PDF avec texte remplit le formulaire, un montant illisible reçoit le curseur, et le contrôle est cohérent | Toutes |
 | Une image est lue par le vrai Tesseract.js servi par le site | Toutes |
 | Une photo de 24 mégapixels s’ouvre, réduite à 16 | Toutes |
 | Changer de caméra, photographier, la caméra s’éteint | Chromium, caméras de test |

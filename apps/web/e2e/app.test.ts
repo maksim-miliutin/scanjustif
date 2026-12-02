@@ -143,6 +143,13 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await page.getByLabel("Date d’achat").inputValue(), "2026-11-28");
 			assert.equal(await page.getByLabel("Devise").inputValue(), "EUR");
 
+			// A value that cannot be read takes the focus, so that it is not lost below the fold.
+			await total.fill("abc");
+			await button(page, "Vérifier le document").click();
+			await page.getByRole("alert").waitFor();
+			assert.equal(await page.evaluate(() => document.activeElement?.id), "totalCents");
+
+			await total.fill("24,90");
 			await button(page, "Vérifier le document").click();
 			await page.locator(".result li.consistent").waitFor();
 		}));
