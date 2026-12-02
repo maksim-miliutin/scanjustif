@@ -1,7 +1,51 @@
+/*
+ * Fonts served by the site, Latin letters only, under the SIL Open Font License
+ * (public/fonts). See docs/ARCHITECTURE.md to make them again.
+ */
+@font-face
+{
+	font-family: "Fira Sans";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("./fonts/fira-sans-400.woff") format("woff");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face
+{
+	font-family: "Fira Sans";
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url("./fonts/fira-sans-400-italic.woff") format("woff");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face
+{
+	font-family: "Fira Sans";
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url("./fonts/fira-sans-600.woff") format("woff");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face
+{
+	font-family: "Bitter";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("./fonts/bitter.woff") format("woff");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
 :root
 {
 	color-scheme: light dark;
-	font-family: system-ui, sans-serif;
+	font-family: "Fira Sans", system-ui, sans-serif;
 	line-height: 1.5;
 	/* Keeps a focused field from hiding behind the sticky button. */
 	scroll-padding-bottom: 5rem;
@@ -28,6 +72,23 @@ h1
 h2
 {
 	font-size: 1.25rem;
+}
+
+/* A slab, as on a printed form, for titles only. */
+h1,
+h2,
+h3,
+legend
+{
+	font-family: "Bitter", Georgia, serif;
+}
+
+/* Figures of the same width keep amounts in line. */
+input,
+dd,
+.checks
+{
+	font-variant-numeric: tabular-nums;
 }
 
 label

@@ -20,6 +20,7 @@ dans la console. Un rechargement de la page efface le document.
 | `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` |
 | `src/examples` | Documents inventés pour la démonstration |
+| `src/fonts` | Polices Fira Sans et Bitter, servies par le site |
 | `tests` | Tests des règles et des textes affichés |
 
 Le dossier `domain` ne dépend ni de React ni du navigateur.
@@ -73,6 +74,24 @@ place.
 
 Chaque nouvelle demande et chaque effacement augmentent un compteur. Une réponse
 à une demande plus ancienne est ignorée et son fichier est refermé.
+
+## Polices
+
+Le texte est en Fira Sans, les titres en Bitter, deux polices sous licence SIL
+Open Font License 1.1 (`public/fonts/OFL-*.txt`, publiées avec le site). Les
+fichiers de `src/fonts` ne gardent que l’alphabet latin et la ponctuation
+française, au format WOFF, pour rester légers. Avant leur chargement, le texte
+s’affiche avec une police de l’appareil (`font-display: swap`). Pour les refaire à
+partir des fichiers d’origine, avec fontTools :
+
+```sh
+pyftsubset FiraSans-Regular.ttf --flavor=woff --output-file=fira-sans-400.woff \
+  --layout-features+=tnum,lnum,case --name-IDs+=13,14 \
+  --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD"
+```
+
+De même pour `FiraSans-Italic.ttf`, `FiraSans-SemiBold.ttf` et `Bitter[wght].ttf`,
+qui garde son axe de graisse. `tnum` aligne les chiffres des montants.
 
 ## Caméra
 
