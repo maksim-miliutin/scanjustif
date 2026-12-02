@@ -24,6 +24,14 @@ describe("findDates", () =>
 		assert.deepEqual(days("3 FÉVR. 2026"), ["2026-02-03"]);
 	});
 
+	it("reads the other short month names that tickets print", () =>
+	{
+		assert.deepEqual(days("5 JAN 2026"), ["2026-01-05"]);
+		assert.deepEqual(days("3 fév. 2026"), ["2026-02-03"]);
+		assert.deepEqual(days("14 SEP 2026"), ["2026-09-14"]);
+		assert.deepEqual(days("2 AOÛ 2026"), ["2026-08-02"]);
+	});
+
 	it("asks for confirmation when the year has two digits", () =>
 	{
 		assert.deepEqual(findDates("28/11/26"), [{ iso: "2026-11-28", doubtful: true }]);
