@@ -75,6 +75,20 @@ place.
 Chaque nouvelle demande et chaque effacement augmentent un compteur. Une réponse
 à une demande plus ancienne est ignorée et son fichier est refermé.
 
+## Apparence
+
+Toute l’apparence est dans `src/styles.css`. Les couleurs y sont des variables
+(`--brand`, `--text`, `--paper`…), chacune avec sa valeur claire puis sombre par
+`light-dark()` : le thème suit celui de l’appareil. `tests/config/colors.test.ts`
+vérifie leur contraste : 4,5 pour 1 au moins pour un texte, 3 pour 1 pour le bord
+d’un champ.
+
+La bande du haut, bleu `#002654` comme l’icône, porte le nom, la ligne qui dit ce
+que fait le site et le choix du type de document. Les parties d’un formulaire
+sont des feuilles blanches sur un fond gris clair. Le bouton principal d’un écran,
+qui envoie le formulaire ou ouvre l’étape suivante, est plein ; les autres sont
+bordés.
+
 ## Polices
 
 Le texte est en Fira Sans, les titres en Bitter, deux polices sous licence SIL

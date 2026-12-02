@@ -22,29 +22,34 @@ export function App()
 	return (
 		<main>
 			<header>
-				<h1>{brand.name}</h1>
-				{/* One paragraph: every way to start a receipt has to fit the first screen of a small phone. */}
-				<p>{brand.tagline} Version en cours de développement.</p>
-			</header>
-			{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}
-			{!(kind === "receipt" ? receiptBusy : dentalBusy) && (
-				<div className="kinds" role="group" aria-label="Type de document">
-					{KINDS.map(([value, label]) => (
-						<button
-							key={value}
-							type="button"
-							aria-pressed={kind === value}
-							onClick={() =>
-							{
-								setKind(value);
-								setDentalOpened((opened) => opened || value === "dental");
-							}}
-						>
-							{label}
-						</button>
-					))}
+				<div className="brand">
+					<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={32} height={32} />
+					<h1>{brand.name}</h1>
 				</div>
-			)}
+				{/* One paragraph: every way to start a receipt has to fit the first screen of a small phone. */}
+				<p>
+					{brand.lead} <span className="promise">{brand.promise}</span>
+				</p>
+				{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}
+				{!(kind === "receipt" ? receiptBusy : dentalBusy) && (
+					<div className="kinds" role="group" aria-label="Type de document">
+						{KINDS.map(([value, label]) => (
+							<button
+								key={value}
+								type="button"
+								aria-pressed={kind === value}
+								onClick={() =>
+								{
+									setKind(value);
+									setDentalOpened((opened) => opened || value === "dental");
+								}}
+							>
+								{label}
+							</button>
+						))}
+					</div>
+				)}
+			</header>
 			<div hidden={kind !== "receipt"}>
 				<ReceiptPage onBusyChange={setReceiptBusy} />
 			</div>
@@ -53,6 +58,9 @@ export function App()
 					<DentalPage onBusyChange={setDentalBusy} />
 				</div>
 			)}
+			<footer>
+				<p>Version en cours de développement.</p>
+			</footer>
 		</main>
 	);
 }
