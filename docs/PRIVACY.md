@@ -30,7 +30,8 @@ valeur du devis.
 
 ## Caméra
 
-La caméra n’est demandée qu’après `Prendre une photo`. Elle s’éteint à la prise de
+La caméra n’est demandée qu’après `Prendre une photo`, ou `Photographier le devis`
+sur l’écran du devis. Elle s’éteint à la prise de
 vue, à la fermeture, au changement de caméra et quand la page est masquée. Seule
 l’image fixe est gardée, dans la page. Le son n’est pas demandé. La liste des
 caméras sert au choix à l’écran : ni la liste ni le choix ne sont enregistrés.

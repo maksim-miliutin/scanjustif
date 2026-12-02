@@ -19,7 +19,10 @@ autres formulaires ne sont pas pris en charge.
 ## Lecture d’un PDF ou d’une photo
 
 `readQuoteFile` (`features/dental/readQuoteFile.ts`) lit le fichier sur
-l’appareil. Un PDF avec du texte donne ce texte. Un PDF sans texte, comme un devis
+l’appareil, et `readQuotePicture` l’image prise par `Photographier le devis`.
+La caméra de la page demande une image de 1920 px de large : l’appareil photo du
+téléphone, proposé par `Lire un devis (PDF ou photo)`, en donne souvent une plus
+grande. Un PDF avec du texte donne ce texte. Un PDF sans texte, comme un devis
 scanné, et une photo sont lus par Tesseract.js : chaque image est d’abord mise à
 3000 px de large, puis lue en un seul bloc. Les lignes sont refaites à partir des
 mots et redressées (`linesFromWords`, voir [Architecture](ARCHITECTURE.md)).
@@ -204,5 +207,7 @@ Liste des honoraires limites vérifiée le 30 novembre 2026.
 11. Avec un devis personnel, sans l’ajouter au dépôt : chaque rubrique utile a une
    place dans le formulaire, le montant non remboursé suit bien la formule de D4,
    et le PDF d’un logiciel de cabinet est lu valeur par valeur sans écart.
-12. Photographier ce devis imprimé avec un téléphone, à plat et bien éclairé :
-   noter les valeurs mal lues et le temps de lecture.
+12. Photographier ce devis imprimé avec un téléphone, à plat et bien éclairé,
+   une fois avec `Photographier le devis` et une fois avec l’appareil photo par
+   `Lire un devis (PDF ou photo)` : noter les valeurs mal lues et le temps de
+   lecture, téléphone tenu droit puis en largeur.
