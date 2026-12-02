@@ -16,6 +16,43 @@ soins, ni leur nécessité, ni le dentiste. Elle ne calcule pas le remboursement
 ne connaît ni la mutuelle ni les droits de la personne. L’orthodontie et les
 autres formulaires ne sont pas pris en charge.
 
+## Lecture d’un PDF
+
+`readQuote` (`domain/dental/read.ts`) remplit le formulaire à partir du texte
+d’un PDF. Rien n’est confirmé : chaque valeur reste à comparer avec le devis.
+
+1. Sur chaque page, les lignes faites seulement de mots d’en-tête (`Cotation`,
+   `Panier`, `Base de remboursement`…) forment l’en-tête du tableau. Les mots
+   empilés dans une même case se recouvrent de gauche à droite : chaque groupe
+   devient une colonne, nommée par ses mots.
+2. Sans colonne `Panier`, `Cotation`, `Nature`, honoraires, base, remboursé ou
+   non remboursé, la page n’a pas de tableau lu. Un en-tête avec `Réalisé par
+   votre praticien` est celui d’une alternative : il est ignoré.
+3. La limite entre deux colonnes est au milieu de l’espace qui sépare leurs
+   en-têtes. La colonne `Nature de l’acte` prend tout l’espace à ses côtés, car
+   son texte part de la gauche de sa case.
+4. Une ligne qui porte un code, un panier ou un montant est un acte. Une ligne
+   sans eux, comme la suite d’un nom d’acte, rejoint l’acte le plus proche en
+   hauteur, s’il est à moins de deux lignes et demie.
+5. La lecture s’arrête à `TOTAL`, dont les quatre montants deviennent les totaux,
+   ou au début des alternatives ou des signatures. Le total retenu est celui de
+   la dernière page qui en imprime un.
+6. La date du devis et la fin de validité sont prises après `Date du devis` et
+   `Valable jusqu’au`.
+
+Un montant lisible est écrit sans le signe `€`. `NR`, `Aucun` et tout autre
+texte sont repris tels quels ; un `€` seul compte pour une case vide. Le panier
+n’est repris que s’il vaut 1, 2, 3 ou 4. Le nom du patient, ses numéros, le lieu
+de fabrication, la sous-traitance et les alternatives ne sont pas lus.
+
+Une page de tableau sans en-tête n’est pas lue. Il manque alors des lignes, et le
+contrôle des totaux le montre.
+
+Les tests (`tests/dental/read.test.ts`) construisent des pages inventées avec
+l’en-tête du modèle d’ameli à sa place exacte, puis avec celui du guide de 2019.
+Aucun devis réel n’a servi : la mise en page d’un logiciel de cabinet peut
+différer.
+
 ## Résultats
 
 | Résultat | Sens |
