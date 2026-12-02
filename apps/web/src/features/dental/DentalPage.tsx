@@ -8,17 +8,16 @@ import {
 	type QuoteEntry,
 } from "../../domain/dental/review.ts";
 import { exampleQuote } from "../../examples/quote.ts";
-import type { PagesProgress } from "../../integrations/ocr/reader.ts";
 import { FileImport } from "../capture/FileImport.tsx";
 import { fieldId, QuoteFields } from "./QuoteFields.tsx";
 import { QuoteResult } from "./QuoteResult.tsx";
 import { FILE_MESSAGES } from "./fileText.ts";
 import { readQuoteFile } from "./readQuoteFile.ts";
-import { openingStatus, readNotice } from "./text.ts";
+import { openingStatus, readNotice, type QuoteProgress } from "./text.ts";
 
 /** Where the values of the form came from, when a file filled it. */
 type Reading =
-	| { status: "opening"; progress: PagesProgress | null }
+	| { status: "opening"; progress: QuoteProgress | null }
 	| { status: "failed"; message: string }
 	| { status: "read"; notice: string };
 
@@ -90,7 +89,7 @@ export function DentalPage({ onBusyChange }: Props)
 		const controller = new AbortController();
 		stop.current = controller;
 		setReading({ status: "opening", progress: null });
-		const report = (progress: PagesProgress) =>
+		const report = (progress: QuoteProgress) =>
 		{
 			if (current === request.current)
 			{

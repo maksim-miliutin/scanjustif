@@ -24,6 +24,11 @@ scanné, et une photo sont lus par Tesseract.js : chaque image est d’abord mis
 3000 px de large, puis lue en un seul bloc. Les lignes sont refaites à partir des
 mots et redressées (`linesFromWords`, voir [Architecture](ARCHITECTURE.md)).
 
+Une photo sans tableau est relue tournée d’un quart de tour, dans un sens puis
+dans l’autre (`features/dental/turns.ts`). Le tableau est sur une page posée en
+largeur : une photo plus haute que large est donc d’abord tournée. Chaque essai
+relit toute l’image, l’attente peut tripler. Une page scannée n’est pas tournée.
+
 `readQuote` (`domain/dental/read.ts`) remplit ensuite le formulaire. Rien n’est
 confirmé : chaque valeur reste à comparer avec le devis.
 
@@ -79,8 +84,8 @@ Sans agrandissement, en un seul bloc, l’image n’a pas de tableau à 1200 ou
 1600 px de large, perd une limite de facturation à 2000 px (23/24) et donne tout
 à 2400 px. D’où les 3000 px.
 
-Ce ne sont pas des photos de téléphone : une page photographiée de biais, une
-ombre ou une page tournée d’un quart de tour ne sont pas lues. Le message demande
+Ce ne sont pas des photos de téléphone : une page photographiée de biais ou une
+ombre ne sont pas lues. Le message demande
 alors une photo de la page entière, à plat, droite, nette et sans ombre. Le site
 utilise les données « best_int », qui peuvent lire certains mots autrement.
 

@@ -193,14 +193,19 @@ describe("result wording", () =>
 		assert.equal(readNotice(0, [1], "picture"), "Aucune ligne d’acte lue dans le tableau. Saisissez-les.");
 	});
 
-	it("says what is being read, and which page of a scan", () =>
+	it("says what is being read, which page of a scan, and which try of a photo", () =>
 	{
+		const once = { page: 1, pageCount: 1, attempt: 1, attempts: 1 };
 		assert.equal(openingStatus(null), "Lecture du devis sur cet appareil…");
-		assert.equal(openingStatus({ stage: "loading", fraction: 0.5, page: 1, pageCount: 1 }), "Chargement du moteur de lecture…");
-		assert.equal(openingStatus({ stage: "reading", fraction: 0.5, page: 1, pageCount: 1 }), "Lecture de l’image sur cet appareil…");
+		assert.equal(openingStatus({ ...once, stage: "loading", fraction: 0.5 }), "Chargement du moteur de lecture…");
+		assert.equal(openingStatus({ ...once, stage: "reading", fraction: 0.5 }), "Lecture de l’image sur cet appareil…");
 		assert.equal(
-			openingStatus({ stage: "reading", fraction: 0.5, page: 2, pageCount: 3 }),
+			openingStatus({ ...once, stage: "reading", fraction: 0.5, page: 2, pageCount: 3 }),
 			"Lecture de l’image sur cet appareil, page 2 sur 3…",
+		);
+		assert.equal(
+			openingStatus({ ...once, stage: "reading", fraction: 0.5, attempt: 2, attempts: 3 }),
+			"Tableau non trouvé, nouvel essai avec l’image tournée (2 sur 3)…",
 		);
 	});
 

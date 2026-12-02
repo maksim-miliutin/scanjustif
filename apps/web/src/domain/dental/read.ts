@@ -14,7 +14,7 @@ export type QuoteReading =
 	| { found: true; entry: QuoteEntry; lineCount: number; pages: readonly number[] }
 	| { found: false };
 
-// A line made only of these words belongs to the headings of a table.
+// A line made at least half of these words belongs to the headings of a table.
 const HEADING_WORDS = new Set([
 	"N", "NO", "NUMERO", "DE", "DU", "D", "L", "LA", "OU", "ET", "PAR", "VOTRE",
 	"TRAITEMENT", "DENT", "DENTS", "LOCALISATION", "COTATION", "CCAM", "NGAP", "ACTE", "ACTES", "HN",

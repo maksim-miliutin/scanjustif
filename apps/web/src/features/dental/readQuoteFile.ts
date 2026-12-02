@@ -1,14 +1,17 @@
 import { readQuote } from "../../domain/dental/read.ts";
 import type { QuoteEntry } from "../../domain/dental/review.ts";
+import { UNCHANGED } from "../../domain/documents/adjust.ts";
 import { checkFile, HEAD_BYTES } from "../../domain/documents/files.ts";
 import { readingSize } from "../../domain/documents/size.ts";
 import type { DocumentPage } from "../../domain/documents/types.ts";
 import { decodeImage } from "../../integrations/image/decode.ts";
+import { preparePicture } from "../../integrations/image/prepare.ts";
 import { resizePicture } from "../../integrations/image/resize.ts";
 import { readPicture, TABLE_LAYOUT, type PagesProgress } from "../../integrations/ocr/reader.ts";
 import { hasUsableText } from "../../integrations/pdf/lines.ts";
 import type { OpenProblem } from "../capture/openDocument.ts";
-import type { ReadSource } from "./text.ts";
+import type { QuoteProgress, ReadSource } from "./text.ts";
+import { firstTable, turnsToTry } from "./turns.ts";
 
 export type QuoteFileProblem = OpenProblem | "failed" | "cancelled" | "no-table" | "no-table-picture";
 
@@ -83,12 +86,38 @@ function tableOf(pages: DocumentPage[] | "failed" | "cancelled", source: ReadSou
 }
 
 /**
+ * Reads the photo of a quote on this device. A photo is often taken turned, so when no
+ * table is found it is read again turned by a quarter, one way then the other.
+ */
+export async function readQuotePicture(
+	picture: HTMLCanvasElement,
+	report: (progress: QuoteProgress) => void,
+	signal: AbortSignal,
+): Promise<QuoteFileReading>
+{
+	const turns = turnsToTry(picture.width, picture.height);
+	const reading = await firstTable(turns, (each) =>
+	{
+		const attempt = turns.indexOf(each) + 1;
+		const turned = () => Promise.resolve(preparePicture(picture, { ...UNCHANGED, turns: each }));
+
+		return readPictures([turned], (progress) => report({ ...progress, attempt, attempts: turns.length }), signal);
+	});
+	if (typeof reading === "string")
+	{
+		return { ok: false, problem: reading === "no-table" ? "no-table-picture" : reading };
+	}
+
+	return { ok: true, entry: reading.entry, lineCount: reading.lineCount, pages: reading.pages, source: "picture" };
+}
+
+/**
  * Reads a quote on this device: the text of a PDF, or else its pictures, or a photo. Once
  * "signal" is aborted, the engine stops and the answer is "cancelled".
  */
 export async function readQuoteFile(
 	file: File,
-	report: (progress: PagesProgress) => void,
+	report: (progress: QuoteProgress) => void,
 	signal: AbortSignal,
 ): Promise<QuoteFileReading>
 {
@@ -109,7 +138,7 @@ export async function readQuoteFile(
 				return decoding;
 			}
 
-			return tableOf(await readPictures([() => Promise.resolve(decoding.picture)], report, signal), "picture");
+			return await readQuotePicture(decoding.picture, report, signal);
 		}
 
 		// PDF.js is large, so it is downloaded only when a PDF is chosen.
@@ -137,7 +166,9 @@ export async function readQuoteFile(
 			// A scanned quote: each page is read on its picture.
 			const draws = pages.map((page) => () => renderPage(document.pdf, page.page, READING_WIDTH));
 
-			return tableOf(await readPictures(draws, report, signal), "scan");
+			const once = (progress: PagesProgress) => report({ ...progress, attempt: 1, attempts: 1 });
+
+			return tableOf(await readPictures(draws, once, signal), "scan");
 		}
 		finally
 		{
