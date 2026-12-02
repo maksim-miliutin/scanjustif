@@ -62,6 +62,8 @@ place.
    s’il contient au moins dix lettres ou chiffres.
 4. Les coins d’une ligne vont de 0 à 1 depuis le coin haut gauche de l’image
    affichée, rotation de la page comprise. Le cadre est dessiné par-dessus.
+5. Pour une ligne horizontale d’un PDF, chaque morceau de texte garde aussi sa
+   place de gauche à droite, de 0 à 1 (`parts`). Un tableau se lit avec elle.
 
 Chaque nouvelle demande et chaque effacement augmentent un compteur. Une réponse
 à une demande plus ancienne est ignorée et son fichier est refermé.
