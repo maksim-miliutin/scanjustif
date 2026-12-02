@@ -7,7 +7,7 @@
 | Commande | Ce qui est vérifié |
 | --- | --- |
 | `npm run typecheck` | Types de l’application, de la configuration et des tests |
-| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur |
+| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et liste des limites |
 | `npm run build` | Build de production |
 | `npm run test:e2e` | Le site construit, dans de vrais navigateurs |
 
@@ -35,11 +35,18 @@ téléphone Android simulé avec Chromium.
 | Une image est lue par le vrai Tesseract.js servi par le site | Toutes |
 | Une photo de 24 mégapixels s’ouvre, réduite à 16 | Toutes |
 | Changer de caméra, photographier, la caméra s’éteint | Chromium, caméras de test |
+| Devis : la saisie retire le résultat, un montant illisible reçoit le curseur, les valeurs restent après un passage par le ticket | Toutes |
+| À 320 px, le formulaire et le résultat du devis ne débordent pas | Toutes |
 
 Après chaque essai : aucune erreur dans la page, aucun fichier manquant, aucune
 requête vers un autre site ni envoi de données, rien d’écrit dans le navigateur.
 
 `E2E_ENGINES=chromium` limite les cibles. `E2E_URL` vise un site déjà en ligne.
+
+Le premier écran dépend de la police. Sur GitHub, la police par défaut est DejaVu
+Sans, plus large que celles de Windows ou de macOS : un texte qui tient sur une
+ligne ailleurs y passe sur deux. Un texte ajouté au-dessus des boutons de départ
+se vérifie donc aussi avec elle.
 
 Le workflow `check` lance tout cela à chaque pull request.
 
@@ -48,8 +55,9 @@ la mémoire d’un vrai appareil se vérifient à la main.
 
 ## Données
 
-Les tickets des tests et des exemples sont inventés. N’ajoutez au dépôt aucun
-document réel, aucune photo de ticket et aucun texte reconnu sur un vrai document.
+Les tickets et les devis des tests et des exemples sont inventés. N’ajoutez au
+dépôt aucun document réel, aucune photo de ticket et aucun texte reconnu sur un
+vrai document.
 
 `fixtures/receipts.json` réunit des tickets inventés avec les valeurs attendues.
 
@@ -85,6 +93,9 @@ essayer à la main sont dans `fixtures`.
 Les tests de `npm test` utilisent un moteur de lecture simulé. Les tests dans un
 navigateur ne lisent qu’un ticket inventé et très net : la qualité sur de vrais
 documents se juge avec les essais 8 à 10.
+
+Les essais à la main du devis dentaire sont dans
+[Vérification d’un devis dentaire](DENTAL-QUOTE.md#à-vérifier-à-la-main).
 
 ## Caméra sur un ordinateur
 

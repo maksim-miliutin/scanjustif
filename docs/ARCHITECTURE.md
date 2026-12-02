@@ -12,9 +12,11 @@ dans la console. Un rechargement de la page efface le document.
 | --- | --- |
 | `src/domain/documents` | Format d’un document lu, montants, dates, état d’un champ |
 | `src/domain/receipts` | Ticket de caisse : lecture, confirmation, contrôles |
+| `src/domain/dental` | Devis dentaire : confirmation, liste des limites, contrôles |
 | `src/features/capture` | Caméra, import d’un fichier et aperçu avant lecture |
 | `src/features/review` | Image de la page et cadre autour d’une ligne |
 | `src/features/receipt` | Écran du ticket de caisse et ses textes |
+| `src/features/dental` | Écran du devis dentaire et ses textes |
 | `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` |
 | `src/examples` | Documents inventés pour la démonstration |
@@ -32,6 +34,22 @@ Le dossier `domain` ne dépend ni de React ni du navigateur.
 
 Le texte reconnu sur une image par Tesseract.js suit le même format de page. Le
 lecteur prévu côté serveur (PaddleOCR) devra le produire aussi.
+
+## Devis dentaire
+
+1. Le formulaire garde du texte et des cases `Absent du devis` (`QuoteEntry`).
+2. `confirmQuote` en fait des valeurs confirmées, absentes ou manquantes, et
+   signale celles qui sont illisibles.
+3. `checkQuote` applique les [contrôles](DENTAL-QUOTE.md) avec la date du jour.
+4. `features/dental/text.ts` écrit les phrases et les questions.
+
+La liste des honoraires limites fait partie du code de l’application. La
+consulter ne demande aucune requête.
+
+`App` propose le choix du type de document. Ce choix est masqué tant qu’un ticket
+est ouvert, pour ne laisser ni caméra ni lecture en marche hors de la vue. L’écran
+du devis est créé au premier choix, puis seulement masqué : la saisie reste en
+place.
 
 ## Fichiers importés
 

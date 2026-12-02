@@ -12,6 +12,15 @@ Ce document décrit la version actuelle. Il n’existe pas encore de mode serveu
   moteur est arrêté après chaque lecture.
 - Le texte collé ou saisi reste lui aussi dans la page.
 
+## Devis dentaire
+
+Les valeurs recopiées restent dans la page. Aucun nom, date de naissance, numéro
+de sécurité sociale, numéro de contrat ni identifiant du praticien n’est demandé.
+Les contrôles utilisent une liste incluse dans l’application, sans requête.
+
+`Copier la question` place dans le presse-papiers une question toute faite, sans
+valeur du devis.
+
 ## Caméra
 
 La caméra n’est demandée qu’après `Prendre une photo`. Elle s’éteint à la prise de
@@ -40,7 +49,8 @@ L’application n’écrit rien dans le navigateur : ni stockage local, ni cooki
 base de données. Le navigateur peut garder en cache les fichiers du site.
 
 `Effacer ce document`, `Annuler`, `Reprendre la photo` et le rechargement de la
-page retirent le document, son image et ses lignes. La mémoire est ensuite libérée par le
+page retirent le document, son image et ses lignes. `Effacer ce devis` et le
+rechargement retirent les valeurs du devis. La mémoire est ensuite libérée par le
 navigateur, à son rythme.
 
 ## Hors de portée de l’application

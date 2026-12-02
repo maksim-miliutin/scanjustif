@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { findDates, formatIsoDate, isIsoDate } from "../../src/domain/documents/dates.ts";
+import { findDates, formatIsoDate, isIsoDate, localDay } from "../../src/domain/documents/dates.ts";
 
 function days(text: string): string[]
 {
@@ -61,5 +61,15 @@ describe("formatIsoDate", () =>
 	it("shows the same civil day in the French order", () =>
 	{
 		assert.equal(formatIsoDate("2026-01-01"), "01/01/2026");
+	});
+});
+
+describe("localDay", () =>
+{
+	it("gives the calendar day shown where the device is", () =>
+	{
+		// Built from local parts, so the answer does not depend on the time zone of the test.
+		assert.equal(localDay(new Date(2026, 0, 5, 0, 30)), "2026-01-05");
+		assert.equal(localDay(new Date(2026, 11, 31, 23, 59)), "2026-12-31");
 	});
 });
