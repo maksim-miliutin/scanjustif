@@ -162,10 +162,12 @@ ni taux ni montant. La baisse de limite concerne les codes `HBLD090` et
 
 ## Sources
 
-Liste des honoraires limites vérifiée le 30 novembre 2026.
+Liste des honoraires limites vérifiée le 30 novembre 2026, liste des bases de
+remboursement le 2 décembre 2026.
 
 - [Annexes de la convention dentaire, avec l’avenant 2](https://www.ameli.fr/sites/default/files/Documents/annexes-convention-dentaires-avenant2.pdf) :
-  paniers 1 et 2, et deux codes de la Complémentaire santé solidaire
+  paniers 1 et 2, deux codes de la Complémentaire santé solidaire (annexe V),
+  bases de remboursement des actes CCAM (annexe II)
 - [Arrêté du 23 février 2024](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000049190970) :
   limites de la Complémentaire santé solidaire
 - [Convention dentaire consolidée](https://www.ameli.fr/sites/default/files/Documents/CONVENTION-NATIONALE-DENTAIRE-CONSOLIDEE-AVENANT2.pdf) :
@@ -178,7 +180,9 @@ Liste des honoraires limites vérifiée le 30 novembre 2026.
   définition du montant non remboursé (page 85) et exemples chiffrés (pages 101 à
   117). Document syndical, pas un texte officiel.
 
-## Mettre à jour la liste
+## Mettre à jour les listes
+
+Honoraires limites :
 
 1. Comparer les sources avec `apps/web/src/domain/dental/limits.ts`.
 2. Corriger les lignes. Les montants sont en centimes : code, panier, 2026, 2027,
@@ -187,6 +191,17 @@ Liste des honoraires limites vérifiée le 30 novembre 2026.
    écrite ci-dessus.
 4. Adapter les valeurs de contrôle de `tests/dental/limits.test.ts`, puis lancer
    `npm test`.
+
+Bases de remboursement :
+
+1. Comparer l’annexe II avec `apps/web/src/domain/dental/bases.ts`. Seuls les
+   actes de l’activité 1, phase 0, y figurent.
+2. Corriger les lignes : code, puis base en centimes pour 2026, 2027 et à partir
+   de 2028. Un acte sans base pour ces années est retiré.
+3. Tenir à jour `CONDITIONAL` : les actes marqués d’astérisques dans l’annexe,
+   dont la base dépend d’une inscription, d’un avis de la HAS ou de l’ALD.
+4. Changer `BASES_CHECKED_ON` et la date écrite ci-dessus.
+5. Adapter `tests/dental/bases.test.ts`, puis lancer `npm test`.
 
 ## À vérifier à la main
 

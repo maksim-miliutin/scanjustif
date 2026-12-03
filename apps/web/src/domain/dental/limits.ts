@@ -216,8 +216,8 @@ const standardByCode = new Map(STANDARD.map(([code, panier, ...cents]) => [code,
 
 const c2sByCode = new Map(C2S.map(([code, ...cents]) => [code, cents]));
 
-/** The table starts in 2026. Its last column applies to every later year. */
-function ofYear(cents: readonly number[], year: number): number | null
+/** The tables start in 2026. Their last column applies to every later year. */
+export function ofYear(cents: readonly number[], year: number): number | null
 {
 	return year < 2026 ? null : (cents[Math.min(year, 2028) - 2026] ?? null);
 }

@@ -44,8 +44,8 @@ lecteur prévu côté serveur (PaddleOCR) devra le produire aussi.
 3. `checkQuote` applique les [contrôles](DENTAL-QUOTE.md) avec la date du jour.
 4. `features/dental/text.ts` écrit les phrases et les questions.
 
-La liste des honoraires limites fait partie du code de l’application. La
-consulter ne demande aucune requête.
+Les listes des honoraires limites et des bases de remboursement font partie du
+code de l’application. Les consulter ne demande aucune requête.
 
 `App` propose le choix du type de document. Ce choix est masqué tant qu’un ticket
 est ouvert, ou qu’un devis est photographié ou lu, pour ne laisser ni caméra ni
