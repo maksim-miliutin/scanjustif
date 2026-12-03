@@ -28,6 +28,12 @@ Les contrôles utilisent une liste incluse dans l’application, sans requête.
 `Copier la question` place dans le presse-papiers une question toute faite, sans
 valeur du devis.
 
+## Facture de soins
+
+Les dates et les lignes recopiées restent dans la page. Aucun nom ni numéro n’est
+demandé. Les contrôles utilisent des montants inclus dans l’application, sans
+requête. `Copier la question` ne copie aucune valeur de la facture.
+
 ## Caméra
 
 La caméra n’est demandée qu’après `Prendre une photo`, ou `Photographier le devis`
@@ -58,8 +64,8 @@ L’application n’écrit rien dans le navigateur : ni stockage local, ni cooki
 base de données. Le navigateur peut garder en cache les fichiers du site.
 
 `Effacer ce document`, `Annuler`, `Reprendre la photo` et le rechargement de la
-page retirent le document, son image et ses lignes. `Effacer ce devis` et le
-rechargement retirent les valeurs du devis. La mémoire est ensuite libérée par le
+page retirent le document, son image et ses lignes. `Effacer ce devis`, `Effacer cette
+facture` et le rechargement retirent les valeurs saisies. La mémoire est ensuite libérée par le
 navigateur, à son rythme.
 
 ## Hors de portée de l’application

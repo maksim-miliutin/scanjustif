@@ -1,6 +1,6 @@
 import type { Entry, EntryProblem, LineEntry, QuoteEntry } from "../../domain/dental/review.ts";
 import type { DocumentFieldName, LineFieldName } from "../../domain/dental/types.ts";
-import { EntryField } from "./EntryField.tsx";
+import { EntryField } from "../form/EntryField.tsx";
 import { FIELD_LABELS } from "./text.ts";
 
 type Choices = readonly (readonly [string, string])[];

@@ -270,6 +270,50 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
+		it("checks a health invoice typed by hand", () => visit(async (page) =>
+		{
+			await button(page, "Facture de soins").click();
+			await button(page, "Remplir avec un exemple").click();
+			await button(page, "Vérifier la facture").click();
+			await page.getByText(
+				"Forfait journalier de 115,00\u00a0€, pour un séjour de 4 jours : 92,00\u00a0€ au plus, jour de sortie compris.",
+			).waitFor();
+			assert.equal(await page.locator(".checks li.needs-review").count(), 4);
+			await page.getByText("1 ligne n’est reconnue par aucun contrôle", { exact: false }).waitFor();
+
+			// A line is read by its label, and typing removes the result of the earlier values.
+			const label = page.locator("#invoice-6-label");
+			await label.fill("Frais d’archivage");
+			await page.locator(".checks").waitFor({ state: "detached" });
+			await button(page, "Vérifier la facture").click();
+			await page.getByText("non facturables en plus des soins : frais d’archivage.", { exact: false }).waitFor();
+			assert.equal(await page.locator(".checks li.needs-review").count(), 5);
+
+			// A value that cannot be read takes the focus.
+			await page.locator("#invoice-discharge").fill("2026-11-01");
+			await button(page, "Vérifier la facture").click();
+			await page.getByRole("alert").waitFor();
+			assert.equal(await page.evaluate(() => document.activeElement?.id), "invoice-discharge");
+
+			// What was typed stays while another document is open.
+			await button(page, "Devis dentaire").click();
+			await button(page, "Facture de soins").click();
+			assert.equal(await label.inputValue(), "Frais d’archivage");
+		}));
+
+		it("keeps the invoice form inside a small phone", () => visit(async (page) =>
+		{
+			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320);
+
+			await button(page, "Facture de soins").click();
+			await button(page, "Remplir avec un exemple").click();
+			assert.ok(await fits(), "the form scrolls sideways");
+
+			await button(page, "Vérifier la facture").click();
+			await page.locator(".checks li").first().waitFor();
+			assert.ok(await fits(), "the result scrolls sideways");
+		}, { viewport: { width: 320, height: 640 } }));
+
 		it("fills the dental form from a photo with the engine served by the site", { timeout: 300_000 }, () => visit(async (page) =>
 		{
 			await button(page, "Devis dentaire").click();

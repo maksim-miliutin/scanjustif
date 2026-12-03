@@ -43,11 +43,7 @@ export const RULE_TITLES: Record<RuleId, string> = {
 	D9: "Base de remboursement officielle",
 };
 
-export const STATUS_LABELS: Record<QuoteCheck["status"], string> = {
-	"needs-review": "À demander",
-	incomplete: "Non vérifié",
-	consistent: "Cohérent",
-};
+export { STATUS_LABELS } from "../form/status.ts";
 
 /** Questions to put to the dentist, ready to copy. */
 const QUESTIONS: Record<RuleId, string> = {

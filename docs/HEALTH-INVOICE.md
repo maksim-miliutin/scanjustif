@@ -84,3 +84,13 @@ Montants vérifiés le 2 décembre 2026.
    effacer les anciennes : une facture plus ancienne en a besoin.
 2. Changer `INVOICE_RATES_CHECKED_ON` et la date écrite ci-dessus.
 3. Adapter `tests/invoice/rates.test.ts`, puis lancer `npm test`.
+
+## À vérifier à la main
+
+1. `Facture de soins`, `Remplir avec un exemple`, `Vérifier la facture` : quatre
+   points `À demander` (forfait journalier, chambre, télévision, frais de dossier),
+   la participation forfaitaire et le total `Cohérent`, une ligne non comparée.
+2. Changer un libellé en `Frais d’archivage`, puis vérifier : un point de plus.
+3. Mettre une date de sortie avant l’entrée : un message apparaît et le curseur va
+   sur ce champ.
+4. Sur un téléphone, à la verticale : rien ne déborde sur le côté.

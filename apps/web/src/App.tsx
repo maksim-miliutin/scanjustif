@@ -2,13 +2,15 @@ import { useState } from "react";
 
 import { brand } from "./config/brand.ts";
 import { DentalPage } from "./features/dental/DentalPage.tsx";
+import { InvoicePage } from "./features/invoice/InvoicePage.tsx";
 import { ReceiptPage } from "./features/receipt/ReceiptPage.tsx";
 
-type Kind = "receipt" | "dental";
+type Kind = "receipt" | "dental" | "invoice";
 
 const KINDS: readonly (readonly [Kind, string])[] = [
 	["receipt", "Ticket de caisse"],
 	["dental", "Devis dentaire"],
+	["invoice", "Facture de soins"],
 ];
 
 export function App()
@@ -17,7 +19,9 @@ export function App()
 	const [receiptBusy, setReceiptBusy] = useState(false);
 	const [dentalBusy, setDentalBusy] = useState(false);
 	// Mounted when first chosen, then only hidden, so that what was typed stays.
-	const [dentalOpened, setDentalOpened] = useState(false);
+	const [opened, setOpened] = useState<ReadonlySet<Kind>>(() => new Set());
+	// The invoice is only typed: nothing runs while it is open.
+	const busy = kind === "receipt" ? receiptBusy : kind === "dental" ? dentalBusy : false;
 
 	return (
 		<main>
@@ -31,7 +35,7 @@ export function App()
 					{brand.lead} <span className="promise">{brand.promise}</span>
 				</p>
 				{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}
-				{!(kind === "receipt" ? receiptBusy : dentalBusy) && (
+				{!busy && (
 					<div className="kinds" role="group" aria-label="Type de document">
 						{KINDS.map(([value, label]) => (
 							<button
@@ -41,7 +45,7 @@ export function App()
 								onClick={() =>
 								{
 									setKind(value);
-									setDentalOpened((opened) => opened || value === "dental");
+									setOpened((before) => (before.has(value) ? before : new Set([...before, value])));
 								}}
 							>
 								{label}
@@ -53,9 +57,14 @@ export function App()
 			<div hidden={kind !== "receipt"}>
 				<ReceiptPage onBusyChange={setReceiptBusy} />
 			</div>
-			{dentalOpened && (
+			{opened.has("dental") && (
 				<div hidden={kind !== "dental"}>
 					<DentalPage onBusyChange={setDentalBusy} />
+				</div>
+			)}
+			{opened.has("invoice") && (
+				<div hidden={kind !== "invoice"}>
+					<InvoicePage />
 				</div>
 			)}
 			<footer>
