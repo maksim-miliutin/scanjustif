@@ -1,27 +1,82 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { brand } from "./config/brand.ts";
+import { DocumentList } from "./features/choice/DocumentList.tsx";
+import { choiceOf, kindOfHash, type Kind } from "./features/choice/documents.ts";
 import { DentalPage } from "./features/dental/DentalPage.tsx";
 import { InvoicePage } from "./features/invoice/InvoicePage.tsx";
 import { ReceiptPage } from "./features/receipt/ReceiptPage.tsx";
 
-type Kind = "receipt" | "dental" | "invoice";
-
-const KINDS: readonly (readonly [Kind, string])[] = [
-	["receipt", "Ticket de caisse"],
-	["dental", "Devis dentaire"],
-	["invoice", "Facture de soins"],
-];
-
 export function App()
 {
-	const [kind, setKind] = useState<Kind>("receipt");
+	// The address says which document is open, so that a link can open one and Back returns to the list.
+	const [kind, setKind] = useState<Kind | null>(() => kindOfHash(window.location.hash));
 	const [receiptBusy, setReceiptBusy] = useState(false);
 	const [dentalBusy, setDentalBusy] = useState(false);
-	// Mounted when first chosen, then only hidden, so that what was typed stays.
-	const [opened, setOpened] = useState<ReadonlySet<Kind>>(() => new Set());
+	// Mounted when first opened, then only hidden, so that what was typed stays.
+	const [opened, setOpened] = useState<ReadonlySet<Kind>>(() => new Set(kind === null ? [] : [kind]));
 	// The invoice is only typed: nothing runs while it is open.
 	const busy = kind === "receipt" ? receiptBusy : kind === "dental" ? dentalBusy : false;
+
+	const listHeading = useRef<HTMLHeadingElement>(null);
+	const pages = useRef<Partial<Record<Kind, HTMLDivElement | null>>>({});
+	const now = useRef({ kind, busy });
+	useEffect(() =>
+	{
+		now.current = { kind, busy };
+	});
+	// Whether the open document was reached from the list: going back then leaves no extra step in the history.
+	const fromList = useRef(false);
+	// Focus follows a move of the person, not the first load.
+	const moved = useRef(false);
+
+	useEffect(() =>
+	{
+		function follow()
+		{
+			const next = kindOfHash(window.location.hash);
+			const { kind: current, busy: running } = now.current;
+			// A camera or a reading runs on the open page: the back button must not leave it running out of sight.
+			if (running && current !== null)
+			{
+				window.history.pushState(null, "", choiceOf(current).hash);
+				return;
+			}
+
+			fromList.current = current === null && next !== null;
+			moved.current = true;
+			setKind(next);
+			if (next !== null)
+			{
+				setOpened((before) => (before.has(next) ? before : new Set([...before, next])));
+			}
+		}
+
+		window.addEventListener("hashchange", follow);
+
+		return () => window.removeEventListener("hashchange", follow);
+	}, []);
+
+	useEffect(() =>
+	{
+		document.title = kind === null ? brand.name : `${choiceOf(kind).title} · ${brand.name}`;
+		if (!moved.current)
+		{
+			return;
+		}
+
+		const heading = kind === null ? listHeading.current : pages.current[kind]?.querySelector("h2");
+		if (heading instanceof HTMLElement)
+		{
+			heading.tabIndex = -1;
+			heading.focus();
+		}
+	}, [kind]);
+
+	const page = (shown: Kind) => (element: HTMLDivElement | null) =>
+	{
+		pages.current[shown] = element;
+	};
 
 	return (
 		<main>
@@ -35,36 +90,37 @@ export function App()
 					{brand.lead} <span className="promise">{brand.promise}</span>
 				</p>
 				{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}
-				{!busy && (
-					<div className="kinds" role="group" aria-label="Type de document">
-						{KINDS.map(([value, label]) => (
-							<button
-								key={value}
-								type="button"
-								aria-pressed={kind === value}
-								onClick={() =>
-								{
-									setKind(value);
-									setOpened((before) => (before.has(value) ? before : new Set([...before, value])));
-								}}
-							>
-								{label}
-							</button>
-						))}
-					</div>
+				{kind !== null && !busy && (
+					<a
+						className="back"
+						href="#"
+						onClick={(event) =>
+						{
+							if (fromList.current)
+							{
+								event.preventDefault();
+								window.history.back();
+							}
+						}}
+					>
+						Tous les documents
+					</a>
 				)}
 			</header>
-			<div hidden={kind !== "receipt"}>
-				<ReceiptPage onBusyChange={setReceiptBusy} />
-			</div>
+			{kind === null && <DocumentList heading={listHeading} />}
 			{opened.has("dental") && (
-				<div hidden={kind !== "dental"}>
+				<div ref={page("dental")} hidden={kind !== "dental"}>
 					<DentalPage onBusyChange={setDentalBusy} />
 				</div>
 			)}
 			{opened.has("invoice") && (
-				<div hidden={kind !== "invoice"}>
+				<div ref={page("invoice")} hidden={kind !== "invoice"}>
 					<InvoicePage />
+				</div>
+			)}
+			{opened.has("receipt") && (
+				<div ref={page("receipt")} hidden={kind !== "receipt"}>
+					<ReceiptPage onBusyChange={setReceiptBusy} />
 				</div>
 			)}
 			<footer>

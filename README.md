@@ -9,8 +9,9 @@ Adresse : `https://scanjustif.org`, publiée par le workflow `deploy`.
 
 ## État actuel
 
-Version en cours de développement. Trois types existent : le ticket de caisse,
-le devis dentaire et la facture de soins.
+Version en cours de développement. Le premier écran liste trois documents : le
+devis dentaire et la facture de soins, côté santé, puis le ticket de caisse. Chacun
+a son adresse, par exemple `https://scanjustif.org/#devis-dentaire`.
 
 Ticket de caisse :
 

@@ -30,12 +30,14 @@ téléphone Android simulé avec Chromium.
 
 | Vérification | Cibles |
 | --- | --- |
-| À 320 px, tous les moyens de commencer sont visibles sans défiler | Toutes |
+| À 320 px, les trois documents de la liste sont visibles sans défiler | Toutes |
+| Un document s’ouvre depuis la liste et depuis son adresse, son titre reçoit le curseur, le bouton Retour revient à la liste | Toutes |
+| À 320 px, tous les moyens de commencer un ticket sont visibles sans défiler | Toutes |
 | Un PDF avec texte remplit le formulaire, un montant illisible reçoit le curseur, et le contrôle est cohérent | Toutes |
 | Une image est lue par le vrai Tesseract.js servi par le site | Toutes |
 | Une photo de 24 mégapixels s’ouvre, réduite à 16 | Toutes |
 | Changer de caméra, photographier, la caméra s’éteint | Chromium, caméras de test |
-| Devis : la caméra s’éteint à la fermeture et à la prise de vue, puis l’image de test, sans tableau, donne un message | Chromium, caméras de test |
+| Devis : pendant la visée, le bouton Retour ne quitte pas la page ; la caméra s’éteint à la fermeture et à la prise de vue, puis l’image de test, sans tableau, donne un message | Chromium, caméras de test |
 | Devis : la saisie retire le résultat, un montant illisible reçoit le curseur, les valeurs restent après un passage par le ticket | Toutes |
 | À 320 px, le formulaire et le résultat du devis ne débordent pas | Toutes |
 | Les icônes et l’image d’aperçu des liens sont servies | Toutes |

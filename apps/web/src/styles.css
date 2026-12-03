@@ -475,47 +475,115 @@ legend
 	color: var(--skip);
 }
 
-/* Parts of one control, on the band: the chosen one is white. */
-.kinds
+/* Back to the list, on the band. */
+.back
 {
-	display: grid;
-	grid-auto-columns: 1fr;
-	grid-auto-flow: column;
-	max-width: 36rem;
-}
-
-.kinds button
-{
-	/* Narrow sides keep each name on two lines at most at 320 px. */
-	padding-inline: 0.4rem;
-	line-height: 1.2;
-	border: 1.5px solid rgb(255 255 255 / 55%);
+	display: inline-flex;
+	gap: 0.3rem;
+	align-items: center;
+	min-height: 2.75rem;
 	color: var(--on-brand);
-	background: transparent;
-	font-weight: 400;
-}
-
-.kinds button:first-child
-{
-	border-radius: var(--radius) 0 0 var(--radius);
-}
-
-.kinds button + button
-{
-	border-inline-start: 0;
-}
-
-.kinds button:last-child
-{
-	border-radius: 0 var(--radius) var(--radius) 0;
-}
-
-.kinds button[aria-pressed="true"]
-{
-	border-color: var(--on-brand);
-	color: var(--brand);
-	background: var(--on-brand);
 	font-weight: 600;
+	text-decoration: none;
+}
+
+.back::before
+{
+	content: "";
+	width: 0.6em;
+	height: 0.9em;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M8 2L2 8l6 6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.back:hover
+{
+	text-decoration: underline;
+}
+
+/* The first screen: one sheet per group, one row per document, the whole row a link. */
+.choice
+{
+	max-width: 40rem;
+}
+
+.choice h3
+{
+	margin-block: 1.25rem 0.4rem;
+	color: var(--muted);
+	font-size: 1rem;
+}
+
+.choice ul
+{
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border: 1px solid var(--line);
+	border-block-start: 3px solid var(--heading);
+	border-radius: var(--radius);
+	background: var(--paper);
+}
+
+.choice li
+{
+	position: relative;
+	padding: 0.75rem 2.5rem 0.8rem 1rem;
+}
+
+.choice li + li
+{
+	border-block-start: 1px solid var(--line);
+}
+
+/* A chevron at the end of each row says that it opens something. */
+.choice li::after
+{
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 1rem;
+	width: 0.6rem;
+	background: var(--heading);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M2 2l6 6-6 6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.choice a
+{
+	color: var(--heading);
+	font-size: 1.15rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+/* The link covers its row, so that a touch anywhere on it opens the document. */
+.choice a::after
+{
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.choice li:hover
+{
+	background: var(--field);
+}
+
+.choice a:focus-visible
+{
+	outline: none;
+}
+
+.choice li:has(a:focus-visible)
+{
+	outline: 3px solid var(--focus);
+	outline-offset: -3px;
+}
+
+.choice p
+{
+	margin: 0.15rem 0 0;
+	color: var(--muted);
 }
 
 .quote,
