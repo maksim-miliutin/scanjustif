@@ -9,8 +9,8 @@ Adresse : `https://scanjustif.org`, publiée par le workflow `deploy`.
 
 ## État actuel
 
-Version en cours de développement. Deux types existent : le ticket de caisse et
-le devis dentaire.
+Version en cours de développement. Trois types existent : le ticket de caisse,
+le devis dentaire et la facture de soins.
 
 Ticket de caisse :
 
@@ -29,9 +29,17 @@ Devis dentaire :
 - Un devis en PDF, scanné ou photographié remplit le formulaire, sur l’appareil.
   `Photographier le devis` ouvre la caméra de la page. Chaque valeur est à
   comparer avec le document, surtout sur une image.
-- L’application les compare entre elles et avec la liste officielle des
-  honoraires limites, puis propose des questions à poser au dentiste. Voir
+- L’application les compare entre elles et avec les listes officielles des
+  honoraires limites et des bases de remboursement, puis propose des questions
+  à poser au dentiste. Voir
   [Vérification d’un devis dentaire](docs/DENTAL-QUOTE.md).
+
+Facture de soins :
+
+- Les dates du séjour et les lignes de la facture se saisissent à la main.
+- Les lignes reconnues à leur libellé reçoivent une question : frais hors soins,
+  prestations sur demande, forfait journalier, participation forfaitaire, total.
+  Voir [Vérification d’une facture de soins](docs/HEALTH-INVOICE.md).
 
 Les autres types de documents ne sont pas encore disponibles. Les documents et les
 valeurs saisies ne quittent pas la page et un rechargement efface tout.

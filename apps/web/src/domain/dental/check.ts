@@ -1,4 +1,5 @@
 import type { CheckStatus } from "../documents/types.ts";
+import { officialBase } from "./bases.ts";
 import { c2sLimit, standardLimit, type StandardPanier } from "./limits.ts";
 import type { DentalQuote, DocumentFieldName, LineFieldName, Panier, QuoteField, QuoteLine } from "./types.ts";
 
@@ -13,7 +14,8 @@ export type RuleId =
 	| "D6"
 	| "D7"
 	| "D8-share"
-	| "D8-limit";
+	| "D8-limit"
+	| "D9";
 
 /** Each total of the quote and the column of the lines that it adds up. */
 const TOTALS = [
@@ -45,7 +47,9 @@ export type Finding =
 	| { kind: "no-subcontracting-answer" }
 	| { kind: "subcontracting-without-place" }
 	| { kind: "share-changes" }
-	| { kind: "limit-falls"; feeCents: number; limitCents: number; nextCents: number };
+	| { kind: "limit-falls"; feeCents: number; limitCents: number; nextCents: number }
+	| { kind: "base-differs"; printedCents: number; officialCents: number; year: number }
+	| { kind: "base-outside-nomenclature"; printedCents: number };
 
 export type QuoteCheck = {
 	ruleId: RuleId;
@@ -57,9 +61,12 @@ export type QuoteCheck = {
 	/** Values that were needed and are not confirmed. */
 	missing: readonly (LineFieldName | DocumentFieldName)[];
 	/** Why nothing could be compared although no named value is missing. */
-	reason?: "code-not-listed" | "before-table" | "no-line";
-	/** Why an agreement had nothing to compare: basket 3 acts outside the list have no limit. */
-	note?: "unlimited";
+	reason?: "code-not-listed" | "before-table" | "no-line" | "base-not-listed" | "conditional" | "not-reimbursed";
+	/**
+	 * Why an agreement had nothing to compare: basket 3 acts outside the list have no limit,
+	 * and acts outside the nomenclature have no base.
+	 */
+	note?: "unlimited" | "outside-nomenclature";
 };
 
 /** Only a confirmed value takes part in a check. */
@@ -196,6 +203,57 @@ function officialLimit(line: QuoteLine, quoteDate: QuoteField<string>): QuoteChe
 	const needed: readonly LineFieldName[] = panier === 3 ? ["feeCents"] : ["limitCents", "feeCents"];
 
 	return result("D3b", line.number, findings, unconfirmed(line, needed));
+}
+
+/**
+ * The base printed on the line against annex II, for the year of the quote. The annex gives
+ * the bases of mainland France; overseas, a coefficient raises them.
+ */
+function officialBaseOf(line: QuoteLine, quoteDate: QuoteField<string>): QuoteCheck
+{
+	const code = valueOf(line.code);
+	const base = valueOf(line.base);
+	if (code === "HN" && base !== undefined)
+	{
+		// An act outside the nomenclature is not reimbursed, so it has no base.
+		return typeof base === "number" && base > 0
+			? result("D9", line.number, [{ kind: "base-outside-nomenclature", printedCents: base }])
+			: { ...result("D9", line.number, []), note: "outside-nomenclature" };
+	}
+
+	const date = valueOf(quoteDate);
+	if (code === undefined || base === undefined || date === undefined)
+	{
+		return result("D9", line.number, [], [
+			...(code === undefined ? (["code"] as const) : []),
+			...(base === undefined ? (["base"] as const) : []),
+			...(date === undefined ? (["quoteDate"] as const) : []),
+		]);
+	}
+
+	const year = Number(date.slice(0, 4));
+	if (year < 2026)
+	{
+		return result("D9", line.number, [], [], "before-table");
+	}
+
+	const officialCents = officialBase(code, year);
+	if (officialCents === null || officialCents === "conditional")
+	{
+		return result("D9", line.number, [], [], officialCents === null ? "base-not-listed" : "conditional");
+	}
+
+	// Some listed acts are paid back only for some patients or some indications.
+	if (base === "NR")
+	{
+		return result("D9", line.number, [], [], "not-reimbursed");
+	}
+
+	return result(
+		"D9",
+		line.number,
+		base === officialCents ? [] : [{ kind: "base-differs", printedCents: base, officialCents, year }],
+	);
 }
 
 /**
@@ -447,6 +505,7 @@ export function checkLine(line: QuoteLine, quoteDate: QuoteField<string>): Quote
 		completeness(line),
 		...printedLimit(line),
 		officialLimit(line, quoteDate),
+		officialBaseOf(line, quoteDate),
 		arithmetic(line),
 		...material(line),
 	];

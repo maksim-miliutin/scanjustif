@@ -7,7 +7,7 @@
 | Commande | Ce qui est vérifié |
 | --- | --- |
 | `npm run typecheck` | Types de l’application, de la configuration et des tests |
-| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et liste des limites, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image |
+| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image |
 | `npm run build` | Build de production |
 | `npm run test:e2e` | Le site construit, dans de vrais navigateurs |
 
@@ -44,6 +44,8 @@ téléphone Android simulé avec Chromium.
 | `Choisir un fichier`, en français quelle que soit la langue de l’appareil, ouvre le choix du fichier au toucher et au clavier | Toutes |
 | Chaque contrôle d’un résultat, ticket ou devis, porte sa marque dans la marge | Toutes |
 | Devis : le PDF inventé remplit le formulaire | Toutes |
+| Facture : l’exemple donne ses questions, une ligne est lue par son libellé, une date de sortie avant l’entrée reçoit le curseur, la saisie reste après un passage par le devis | Toutes |
+| À 320 px, le formulaire et le résultat de la facture ne débordent pas | Toutes |
 
 Après chaque essai : aucune erreur dans la page, aucun fichier manquant, aucune
 requête vers un autre site ni envoi de données, rien d’écrit dans le navigateur.
@@ -108,7 +110,9 @@ navigateur ne lisent qu’un ticket inventé et très net : la qualité sur de v
 documents se juge avec les essais 8 à 10.
 
 Les essais à la main du devis dentaire sont dans
-[Vérification d’un devis dentaire](DENTAL-QUOTE.md#à-vérifier-à-la-main).
+[Vérification d’un devis dentaire](DENTAL-QUOTE.md#à-vérifier-à-la-main), ceux de
+la facture dans
+[Vérification d’une facture de soins](HEALTH-INVOICE.md#à-vérifier-à-la-main).
 
 ## Caméra sur un ordinateur
 

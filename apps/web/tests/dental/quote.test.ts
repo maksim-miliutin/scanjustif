@@ -46,7 +46,7 @@ describe("a complete quote", () =>
 			check().map((each) => [each.line, each.ruleId, each.status]),
 			[
 				...["D1", "D5", "D6", "D4-total"].map((ruleId) => [null, ruleId, "consistent"]),
-				...["D2", "D3a", "D3b", "D4", "D7"].map((ruleId) => [1, ruleId, "consistent"]),
+				...["D2", "D3a", "D3b", "D9", "D4", "D7"].map((ruleId) => [1, ruleId, "consistent"]),
 			],
 		);
 	});
@@ -264,10 +264,14 @@ describe("a worked example of the 2019 guide to the form", () =>
 		const ofLines = results.filter((each) => each.line !== null);
 
 		assert.deepEqual(rule("D4-total", totals, ...lines), consistent);
-		assert.deepEqual(ofLines.filter((each) => each.status !== "consistent"), []);
+		// The implant acts are listed but marked NR, as for an adult; HBLD012 is no longer listed.
 		assert.deepEqual(
-			ofLines.filter((each) => each.line === 4).map((each) => each.ruleId),
-			["D2", "D3b", "D4"],
+			ofLines.filter((each) => each.status !== "consistent").map((each) => [each.line, each.ruleId, each.reason]),
+			[[1, "D9", "not-reimbursed"], [2, "D9", "not-reimbursed"], [3, "D9", "base-not-listed"]],
+		);
+		assert.deepEqual(
+			ofLines.filter((each) => each.line === 4).map((each) => [each.ruleId, each.status]),
+			[["D2", "consistent"], ["D3b", "consistent"], ["D9", "consistent"], ["D4", "consistent"]],
 		);
 	});
 });

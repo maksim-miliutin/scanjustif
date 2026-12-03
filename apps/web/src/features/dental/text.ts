@@ -40,13 +40,10 @@ export const RULE_TITLES: Record<RuleId, string> = {
 	D7: "Matériaux",
 	"D8-share": "Remboursement en 2027",
 	"D8-limit": "Limite en 2027",
+	D9: "Base de remboursement officielle",
 };
 
-export const STATUS_LABELS: Record<QuoteCheck["status"], string> = {
-	"needs-review": "À demander",
-	incomplete: "Non vérifié",
-	consistent: "Cohérent",
-};
+export { STATUS_LABELS } from "../form/status.ts";
 
 /** Questions to put to the dentist, ready to copy. */
 const QUESTIONS: Record<RuleId, string> = {
@@ -61,11 +58,14 @@ const QUESTIONS: Record<RuleId, string> = {
 	D7: "Quels matériaux seront utilisés ?",
 	"D8-share": "Si les soins ont lieu en 2027, quel montant restera à ma charge ?",
 	"D8-limit": "La limite de cet acte baisse en 2027. Quel montant sera facturé si les soins ont lieu en 2027 ?",
+	D9: "La base de remboursement de cette ligne semble différer de la liste officielle. Pouvez-vous la vérifier ?",
 };
 
 /** A question that fits one finding better than the question of its rule. */
 const FINDING_QUESTIONS: Partial<Record<Finding["kind"], string>> = {
 	"no-printed-limit": "Le devis indique « Aucun » comme limite. Quelle limite s’applique à cet acte dans ce panier ?",
+	"base-outside-nomenclature":
+		"Cet acte est indiqué hors nomenclature, mais la ligne donne une base de remboursement. Pouvez-vous le vérifier ?",
 };
 
 const AGREEMENT: Record<RuleId, string> = {
@@ -80,16 +80,23 @@ const AGREEMENT: Record<RuleId, string> = {
 	D7: "Les matériaux sont indiqués.",
 	"D8-share": "",
 	"D8-limit": "",
+	D9: "Base de remboursement conforme à la liste officielle.",
 };
 
 const NOTES: Record<NonNullable<QuoteCheck["note"]>, string> = {
 	unlimited: "Panier 3, honoraires libres : ce code n’est pas dans la liste des honoraires limites.",
+	"outside-nomenclature": "Acte hors nomenclature : pas de base de remboursement, comme indiqué.",
 };
 
 const REASONS: Record<NonNullable<QuoteCheck["reason"]>, string> = {
 	"code-not-listed": "Code absent de la liste des honoraires limites : acte non comparé.",
 	"before-table": "La liste utilisée commence en 2026 : devis antérieur non comparé.",
 	"no-line": "Aucune ligne saisie : rien à comparer.",
+	"base-not-listed": "Code absent de la liste des bases de remboursement : base non comparée.",
+	conditional:
+		"Pour ce code, la base dépend de conditions (inscription à la liste, avis de la HAS ou ALD) : base non comparée.",
+	"not-reimbursed":
+		"Acte indiqué non remboursable (NR), alors que ce code a une base dans la liste officielle : selon le patient ou l’indication, il peut ne pas être remboursé. Base non comparée.",
 };
 
 const TOTAL_PARTS: Record<TotalName, string> = {
@@ -146,6 +153,10 @@ function describeFinding(finding: Finding): string
 			return "Sous-traitance indiquée sans lieu.";
 		case "share-changes":
 			return "Ce devis peut encore servir en 2027. Au 1er janvier 2027, la part que l’Assurance Maladie ne rembourse pas augmente pour des soins dentaires, avec des exceptions (100 % Santé notamment). Aucun montant n’est calculé ici.";
+		case "base-differs":
+			return `Base indiquée : ${euros(finding.printedCents)}. Base officielle pour ${finding.year} : ${euros(finding.officialCents)} (hors majoration outre-mer).`;
+		case "base-outside-nomenclature":
+			return `Acte hors nomenclature avec une base de remboursement de ${euros(finding.printedCents)}.`;
 		case "limit-falls":
 			return `La limite de cet acte passe de ${euros(finding.limitCents)} en 2026 à ${euros(finding.nextCents)} en 2027. Honoraires indiqués : ${euros(finding.feeCents)}.`;
 	}

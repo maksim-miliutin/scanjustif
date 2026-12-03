@@ -1,4 +1,5 @@
 import { isIsoDate } from "../documents/dates.ts";
+import type { Entry } from "../documents/entry.ts";
 import { parseAmountInput } from "../documents/money.ts";
 import type {
 	Alternatives,
@@ -14,8 +15,7 @@ import type {
 	Subcontracting,
 } from "./types.ts";
 
-/** What one control of the form holds. */
-export type Entry = { text: string; absent: boolean };
+export type { Entry };
 
 export type LineEntry = Record<LineFieldName, Entry>;
 

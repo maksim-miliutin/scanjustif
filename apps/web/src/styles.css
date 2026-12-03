@@ -475,18 +475,20 @@ legend
 	color: var(--skip);
 }
 
-/* Two halves of one control, on the band: the chosen one is white. */
+/* Parts of one control, on the band: the chosen one is white. */
 .kinds
 {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
-	max-width: 30rem;
+	grid-auto-columns: 1fr;
+	grid-auto-flow: column;
+	max-width: 36rem;
 }
 
 .kinds button
 {
-	/* Narrow sides keep each name on one line at 320 px. */
-	padding-inline: 0.5rem;
+	/* Narrow sides keep each name on two lines at most at 320 px. */
+	padding-inline: 0.4rem;
+	line-height: 1.2;
 	border: 1.5px solid rgb(255 255 255 / 55%);
 	color: var(--on-brand);
 	background: transparent;
@@ -498,9 +500,13 @@ legend
 	border-radius: var(--radius) 0 0 var(--radius);
 }
 
-.kinds button:last-child
+.kinds button + button
 {
 	border-inline-start: 0;
+}
+
+.kinds button:last-child
+{
 	border-radius: 0 var(--radius) var(--radius) 0;
 }
 
@@ -512,17 +518,20 @@ legend
 	font-weight: 600;
 }
 
-.quote
+.quote,
+.invoice
 {
 	max-width: 40rem;
 }
 
-.quote fieldset
+.quote fieldset,
+.invoice fieldset
 {
 	margin-block-end: 1rem;
 }
 
-.quote select
+.quote select,
+.invoice select
 {
 	width: 100%;
 }
@@ -545,7 +554,8 @@ input[type="checkbox"]
 
 @media (min-width: 30rem)
 {
-	.quote .columns
+	.quote .columns,
+	.invoice .columns
 	{
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -554,7 +564,7 @@ input[type="checkbox"]
 	}
 }
 
-/* Each group of the quote is a sheet, its title ruled as on a form. */
+/* Each group of a result is a sheet, its title ruled as on a form. */
 .checks section
 {
 	margin-block-end: 1rem;

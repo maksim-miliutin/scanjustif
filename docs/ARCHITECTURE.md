@@ -13,10 +13,13 @@ dans la console. Un rechargement de la page efface le document.
 | `src/domain/documents` | Format d’un document lu, montants, dates, état d’un champ |
 | `src/domain/receipts` | Ticket de caisse : lecture, confirmation, contrôles |
 | `src/domain/dental` | Devis dentaire : confirmation, liste des limites, contrôles |
+| `src/domain/invoice` | Facture de soins : confirmation, libellés, montants officiels, contrôles |
 | `src/features/capture` | Caméra, import d’un fichier et aperçu avant lecture |
 | `src/features/review` | Image de la page et cadre autour d’une ligne |
 | `src/features/receipt` | Écran du ticket de caisse et ses textes |
 | `src/features/dental` | Écran du devis dentaire et ses textes |
+| `src/features/invoice` | Écran de la facture de soins et ses textes |
+| `src/features/form` | Champ de formulaire et ligne de résultat communs au devis et à la facture |
 | `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` |
 | `src/examples` | Documents inventés pour la démonstration |
@@ -44,14 +47,22 @@ lecteur prévu côté serveur (PaddleOCR) devra le produire aussi.
 3. `checkQuote` applique les [contrôles](DENTAL-QUOTE.md) avec la date du jour.
 4. `features/dental/text.ts` écrit les phrases et les questions.
 
-La liste des honoraires limites fait partie du code de l’application. La
-consulter ne demande aucune requête.
+Les listes des honoraires limites et des bases de remboursement font partie du
+code de l’application. Les consulter ne demande aucune requête.
 
 `App` propose le choix du type de document. Ce choix est masqué tant qu’un ticket
 est ouvert, ou qu’un devis est photographié ou lu, pour ne laisser ni caméra ni
-lecture en marche hors de la vue. L’écran
-du devis est créé au premier choix, puis seulement masqué : la saisie reste en
-place.
+lecture en marche hors de la vue. Les écrans du devis et de la facture sont créés
+au premier choix, puis seulement masqués : la saisie reste en place.
+
+## Facture de soins
+
+1. Le formulaire garde du texte (`InvoiceEntry`).
+2. `confirmInvoice` en fait des valeurs, ou rien pour une case vide, et signale
+   celles qui sont illisibles.
+3. `checkInvoice` lit chaque ligne selon son libellé (`kindOfLabel`) et applique
+   les [contrôles](HEALTH-INVOICE.md).
+4. `features/invoice/text.ts` écrit les phrases et les questions.
 
 ## Fichiers importés
 

@@ -1,4 +1,4 @@
-import type { Entry } from "../../domain/dental/review.ts";
+import type { Entry } from "../../domain/documents/entry.ts";
 
 type Props = {
 	id: string;
@@ -11,7 +11,7 @@ type Props = {
 	decimal?: boolean;
 	/** Choices of a list, as value and text. Replaces the text field. */
 	options?: readonly (readonly [string, string])[];
-	/** Offers to mark the value as absent from the quote. A list offers it as a choice. */
+	/** Offers to mark the value as absent from the dental quote. A list offers it as a choice. */
 	canBeAbsent?: boolean;
 	onChange: (entry: Entry) => void;
 };

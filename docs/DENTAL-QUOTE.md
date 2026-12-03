@@ -2,19 +2,18 @@
 
 ## Ce que fait l’écran
 
-La personne lit le PDF d’un devis de soins et prothèses dentaires, ou recopie ses
-valeurs à la main. L’application compare ces valeurs entre elles et avec la liste
-officielle des honoraires limites, puis propose des questions à poser au
-dentiste.
+La personne lit le PDF ou la photo d’un devis de soins et prothèses dentaires,
+ou recopie ses valeurs à la main. L’application compare ces valeurs entre elles
+et avec les listes officielles des honoraires limites et des bases de
+remboursement, puis propose des questions à poser au dentiste.
 
 Les rubriques suivent le devis conventionnel : l’en-tête utile, les lignes
 d’actes et la ligne des totaux. Aucun nom, date de naissance, numéro de sécurité
 sociale, numéro de contrat ni identifiant du praticien n’est demandé.
 
-L’application ne lit pas encore un devis scanné ou photographié. Elle ne juge ni les
-soins, ni leur nécessité, ni le dentiste. Elle ne calcule pas le remboursement et
-ne connaît ni la mutuelle ni les droits de la personne. L’orthodontie et les
-autres formulaires ne sont pas pris en charge.
+L’application ne juge ni les soins, ni leur nécessité, ni le dentiste. Elle ne
+calcule pas le remboursement et ne connaît ni la mutuelle ni les droits de la
+personne. L’orthodontie et les autres formulaires ne sont pas pris en charge.
 
 ## Lecture d’un PDF ou d’une photo
 
@@ -136,6 +135,7 @@ entrent dans les contrôles. Un résultat disparaît dès qu’une valeur change
 | D7 | Le matériau d’un dispositif n’est pas indiqué |
 | D8, remboursement | Un devis de 2026 encore valable en 2027 contient des actes en panier 2 ou 3 |
 | D8, limite | Un devis de 2026 encore valable en 2027 a des honoraires supérieurs à la limite de 2027, plus basse que celle de 2026 |
+| D9 | La base de remboursement d’une ligne diffère de la base officielle du code, ou un acte hors nomenclature (`HN`) a une base |
 
 D2 : les honoraires limites ne sont pas attendus en panier 3, ni le montant
 remboursé d’un acte `NR`. Une limite imprimée « Aucun » se saisit telle quelle.
@@ -160,12 +160,25 @@ augmente pour des soins dentaires, avec des exceptions. L’application ne donne
 ni taux ni montant. La baisse de limite concerne les codes `HBLD090` et
 `HBLD745`.
 
+D9 : la base retenue est celle de l’année du devis, dans l’annexe II de la
+convention. Ce sont les bases de la métropole : outre-mer, un coefficient les
+augmente, et l’écart est alors signalé à tort. Un acte `HN` sans base ou avec
+`NR` est `Cohérent`. Donnent `Non vérifié` : un code absent de l’annexe, un
+devis antérieur à 2026, les actes que l’annexe marque d’astérisques (leur base
+dépend d’une inscription, d’un avis de la HAS ou de l’ALD), et un acte de la
+liste marqué `NR`, car certains actes ne sont remboursés que pour certains
+patients ou certaines indications, un implant par exemple. Les majorations
+(modificateurs) ne sont pas appliquées : elles concernent surtout des soins à
+tarif opposable, que ce devis ne contient pas.
+
 ## Sources
 
-Liste des honoraires limites vérifiée le 30 novembre 2026.
+Liste des honoraires limites vérifiée le 30 novembre 2026, liste des bases de
+remboursement le 2 décembre 2026.
 
 - [Annexes de la convention dentaire, avec l’avenant 2](https://www.ameli.fr/sites/default/files/Documents/annexes-convention-dentaires-avenant2.pdf) :
-  paniers 1 et 2, et deux codes de la Complémentaire santé solidaire
+  paniers 1 et 2, deux codes de la Complémentaire santé solidaire (annexe V),
+  bases de remboursement des actes CCAM (annexe II)
 - [Arrêté du 23 février 2024](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000049190970) :
   limites de la Complémentaire santé solidaire
 - [Convention dentaire consolidée](https://www.ameli.fr/sites/default/files/Documents/CONVENTION-NATIONALE-DENTAIRE-CONSOLIDEE-AVENANT2.pdf) :
@@ -178,7 +191,9 @@ Liste des honoraires limites vérifiée le 30 novembre 2026.
   définition du montant non remboursé (page 85) et exemples chiffrés (pages 101 à
   117). Document syndical, pas un texte officiel.
 
-## Mettre à jour la liste
+## Mettre à jour les listes
+
+Honoraires limites :
 
 1. Comparer les sources avec `apps/web/src/domain/dental/limits.ts`.
 2. Corriger les lignes. Les montants sont en centimes : code, panier, 2026, 2027,
@@ -188,11 +203,23 @@ Liste des honoraires limites vérifiée le 30 novembre 2026.
 4. Adapter les valeurs de contrôle de `tests/dental/limits.test.ts`, puis lancer
    `npm test`.
 
+Bases de remboursement :
+
+1. Comparer l’annexe II avec `apps/web/src/domain/dental/bases.ts`. Seuls les
+   actes de l’activité 1, phase 0, y figurent.
+2. Corriger les lignes : code, puis base en centimes pour 2026, 2027 et à partir
+   de 2028. Un acte sans base pour ces années est retiré.
+3. Tenir à jour `CONDITIONAL` : les actes marqués d’astérisques dans l’annexe,
+   dont la base dépend d’une inscription, d’un avis de la HAS ou de l’ALD.
+4. Changer `BASES_CHECKED_ON` et la date écrite ci-dessus.
+5. Adapter `tests/dental/bases.test.ts`, puis lancer `npm test`.
+
 ## À vérifier à la main
 
 1. `Devis dentaire`, `Remplir avec un exemple`, `Vérifier le devis` : des points
-   `À demander` apparaissent, et la ligne 3, en panier 3 avec « Aucun », est
-   `Cohérent` pour la liste officielle.
+   `À demander` apparaissent, dont la base de 90,00 € de la ligne 2 (base
+   officielle 70,00 €), et la ligne 3, en panier 3 avec « Aucun », est `Cohérent`
+   pour la liste officielle.
 2. Changer une valeur : l’ancien résultat disparaît.
 3. Sous `Valable jusqu’au`, cocher `Absent du devis`, puis vérifier : la validité
    est `À demander`.

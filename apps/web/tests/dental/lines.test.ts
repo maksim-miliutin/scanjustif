@@ -36,7 +36,7 @@ describe("a complete line", () =>
 	{
 		assert.deepEqual(
 			check({}).map((each) => [each.ruleId, each.status, each.line]),
-			["D2", "D3a", "D3b", "D4", "D7"].map((ruleId) => [ruleId, "consistent", 1]),
+			["D2", "D3a", "D3b", "D9", "D4", "D7"].map((ruleId) => [ruleId, "consistent", 1]),
 		);
 	});
 
@@ -230,6 +230,72 @@ describe("D3b, the official list", () =>
 		assert.deepEqual(rule("D3b", {}, "2025-12-31"), { ...unknown(), reason: "before-table" });
 		assert.deepEqual(rule("D3b", {}, ""), unknown("quoteDate"));
 		assert.deepEqual(rule("D3b", { code: "", panier: "" }), unknown("code", "panier"));
+	});
+});
+
+describe("D9, the official base", () =>
+{
+	it("agrees with the base of annex II", () =>
+	{
+		assert.deepEqual(rule("D9", {}), consistent);
+	});
+
+	it("asks about another base", () =>
+	{
+		assert.deepEqual(
+			rule("D9", { base: "125,00" }),
+			asked({ kind: "base-differs", printedCents: 12500, officialCents: 12000, year: 2026 }),
+		);
+	});
+
+	it("takes the base of the year of the quote", () =>
+	{
+		const inlay = { code: "HBLD090", panier: "1", limitCents: "140", feeCents: "140", base: "65,00" };
+
+		assert.deepEqual(rule("D9", inlay, "2027-01-05"), consistent);
+		assert.deepEqual(
+			rule("D9", inlay, "2026-12-31"),
+			asked({ kind: "base-differs", printedCents: 6500, officialCents: 7000, year: 2026 }),
+		);
+	});
+
+	it("asks about a base given to an act outside the nomenclature", () =>
+	{
+		assert.deepEqual(
+			rule("D9", { code: "HN", panier: "3", limitCents: "Aucun", base: "30,00" }),
+			asked({ kind: "base-outside-nomenclature", printedCents: 3000 }),
+		);
+	});
+
+	it("accepts an act outside the nomenclature without a base, whatever the date", () =>
+	{
+		const outside = { code: "HN", panier: "3", limitCents: "Aucun", base: "NR" };
+
+		assert.deepEqual(rule("D9", outside), consistent);
+		assert.deepEqual(rule("D9", outside, ""), consistent);
+		assert.deepEqual(rule("D9", { ...outside, base: "0,00" }), consistent);
+		assert.deepEqual(rule("D9", { ...outside, base: "" }), unknown("base"));
+	});
+
+	// Some listed acts are paid back only for some patients, such as an implant for a child.
+	it("does not compare a listed act marked not reimbursed", () =>
+	{
+		assert.deepEqual(rule("D9", { base: "NR" }), { ...unknown(), reason: "not-reimbursed" });
+	});
+
+	it("does not compare an act whose base depends on conditions", () =>
+	{
+		assert.deepEqual(rule("D9", { code: "HBLD099", base: "279,50" }), { ...unknown(), reason: "conditional" });
+	});
+
+	it("says when it could not compare", () =>
+	{
+		assert.deepEqual(rule("D9", { code: "HBJD999" }), { ...unknown(), reason: "base-not-listed" });
+		assert.deepEqual(rule("D9", { code: "HBLD425" }), { ...unknown(), reason: "base-not-listed" });
+		assert.deepEqual(rule("D9", {}, "2025-12-31"), { ...unknown(), reason: "before-table" });
+		assert.deepEqual(rule("D9", {}, ""), unknown("quoteDate"));
+		assert.deepEqual(rule("D9", { code: "", base: "" }), unknown("code", "base"));
+		assert.deepEqual(rule("D9", { base: ABSENT }), unknown("base"));
 	});
 });
 
