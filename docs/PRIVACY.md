@@ -54,6 +54,9 @@ modules wasm), et à la première lecture d’une image, Tesseract.js, ses fichi
 calcul et le modèle français. Ces requêtes ne contiennent ni le document ni ce qui
 y est lu.
 
+L’adresse de la page ne change que pour dire quel document est ouvert, par exemple
+`#devis-dentaire`. Elle ne contient aucune valeur saisie ou lue.
+
 Comme pour tout site, l’hébergeur voit les requêtes de chargement de la page.
 Avec GitHub Pages, GitHub enregistre l’adresse IP des visiteurs pour des raisons
 de sécurité.

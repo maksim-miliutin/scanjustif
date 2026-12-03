@@ -50,10 +50,19 @@ lecteur prévu côté serveur (PaddleOCR) devra le produire aussi.
 Les listes des honoraires limites et des bases de remboursement font partie du
 code de l’application. Les consulter ne demande aucune requête.
 
-`App` propose le choix du type de document. Ce choix est masqué tant qu’un ticket
-est ouvert, ou qu’un devis est photographié ou lu, pour ne laisser ni caméra ni
-lecture en marche hors de la vue. Les écrans du devis et de la facture sont créés
-au premier choix, puis seulement masqués : la saisie reste en place.
+Le premier écran, `DocumentList`, liste les documents par groupe : santé, puis
+achats. La liste est dans `features/choice/documents.ts`, un document y est une
+ligne. Chaque document a son adresse dans la page (`#devis-dentaire`,
+`#facture-de-soins`, `#ticket-de-caisse`) : un lien l’ouvre directement, et le
+bouton Retour du navigateur revient à la liste. L’adresse ne contient rien
+d’autre que le type de document.
+
+`Tous les documents`, dans la bande du haut, ramène à la liste. Ce lien est masqué
+tant qu’un ticket est ouvert, ou qu’un devis est photographié ou lu ; le bouton
+Retour du navigateur laisse alors la page où elle est. Ainsi aucune caméra ni
+lecture ne reste en marche hors de la vue. À l’ouverture d’un document, le curseur
+va sur son titre, et au retour sur celui de la liste. Les écrans sont créés à leur
+première ouverture, puis seulement masqués : la saisie reste en place.
 
 ## Facture de soins
 
@@ -95,7 +104,8 @@ vérifie leur contraste : 4,5 pour 1 au moins pour un texte, 3 pour 1 pour le bo
 d’un champ.
 
 La bande du haut, bleu `#002654` comme l’icône, porte le nom, la ligne qui dit ce
-que fait le site et le choix du type de document. Les parties d’un formulaire
+que fait le site et, sur un document, le lien `Tous les documents`. Sur la liste,
+chaque document est une ligne entière cliquable, avec un chevron. Les parties d’un formulaire
 sont des feuilles blanches sur un fond gris clair. Le bouton principal d’un écran,
 qui envoie le formulaire ou ouvre l’étape suivante, est plein ; les autres sont
 bordés.

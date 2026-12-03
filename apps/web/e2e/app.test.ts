@@ -53,6 +53,12 @@ function storedItems(page: Page)
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
+/** A document of the first screen. The line under its title is not part of its name. */
+const documentLink = (page: Page, title: string) => page.getByRole("link", { name: title, exact: true });
+
+/** The way back to the first screen. */
+const allDocuments = (page: Page) => page.getByRole("link", { name: "Tous les documents", exact: true });
+
 /** The outcome of each check of the result, and whether a mark is drawn beside it. */
 function marks(page: Page)
 {
@@ -147,8 +153,43 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal((await page.request.get(new URL("og-image.jpg", page.url()).href)).status(), 200);
 		}));
 
-		it("shows every way to start on a small phone", () => visit(async (page) =>
+		it("lists every document on the first screen of a small phone", () => visit(async (page) =>
 		{
+			for (const title of ["Devis dentaire", "Facture de soins", "Ticket de caisse"])
+			{
+				const box = await documentLink(page, title).boundingBox();
+				assert.ok(box !== null && box.y + box.height <= 640, `${title} is below the first screen`);
+			}
+
+			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the page scrolls sideways");
+		}, { viewport: { width: 320, height: 640 } }));
+
+		it("opens a document from the list or its address, and the back button returns to the list", () => visit(async (page) =>
+		{
+			const focused = () => page.evaluate(() => document.activeElement?.textContent ?? "");
+
+			await documentLink(page, "Devis dentaire").click();
+			await page.getByRole("heading", { name: "Devis dentaire", exact: true }).waitFor();
+			assert.equal(new URL(page.url()).hash, "#devis-dentaire");
+			assert.equal(await page.title(), "Devis dentaire · ScanJustif");
+			assert.equal(await focused(), "Devis dentaire");
+
+			await page.goBack();
+			await page.getByRole("heading", { name: "Que voulez-vous vérifier ?" }).waitFor();
+			assert.equal(await focused(), "Que voulez-vous vérifier ?");
+			assert.equal(await page.title(), "ScanJustif");
+
+			// A shared address opens its document at once.
+			await page.goto(new URL("#facture-de-soins", site.url).href);
+			await page.reload();
+			await page.getByRole("heading", { name: "Facture de soins", exact: true }).waitFor();
+			await allDocuments(page).click();
+			await documentLink(page, "Ticket de caisse").waitFor();
+		}));
+
+		it("shows every way to start a receipt on a small phone", () => visit(async (page) =>
+		{
+			await documentLink(page, "Ticket de caisse").click();
 			const ways = [
 				button(page, "Prendre une photo"),
 				page.getByText("Choisir un fichier", { exact: true }),
@@ -166,14 +207,14 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("chooses a file with a button in French, by touch or from the keyboard", () => visit(async (page) =>
 		{
-			await button(page, "Devis dentaire").click();
+			await documentLink(page, "Devis dentaire").click();
 			await page.getByLabel("Lire un devis (PDF ou photo)").focus();
 			let chooser = page.waitForEvent("filechooser");
 			await page.keyboard.press("Space");
 			await chooser;
 
 			chooser = page.waitForEvent("filechooser");
-			// The screen of the receipt holds one too, hidden.
+			// A screen opened before keeps its own, hidden.
 			await page.getByText("Choisir un fichier", { exact: true }).filter({ visible: true }).click();
 			await (await chooser).setFiles(fixture("devis-fictif.pdf"));
 			await page.getByText("3 lignes d’actes lues dans le PDF", { exact: false }).waitFor();
@@ -181,6 +222,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("reads a PDF that holds text and checks the amounts", () => visit(async (page) =>
 		{
+			await documentLink(page, "Ticket de caisse").click();
 			const total = await readOnDevice(page, "ticket-fictif.pdf");
 			assert.equal(await total.inputValue(), "24,90");
 			assert.equal(await page.getByLabel("Date d’achat").inputValue(), "2026-11-28");
@@ -200,6 +242,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("reads a photo with the engine served by the site", { timeout: 180_000 }, () => visit(async (page) =>
 		{
+			await documentLink(page, "Ticket de caisse").click();
 			const total = await readOnDevice(page, "ticket-fictif.png");
 			assert.equal(await total.inputValue(), "24,90");
 
@@ -209,6 +252,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("opens a photo of 24 megapixels", () => visit(async (page) =>
 		{
+			await documentLink(page, "Ticket de caisse").click();
 			await page.getByLabel("Importer un fichier").setInputFiles({
 				name: "photo.png",
 				mimeType: "image/png",
@@ -228,7 +272,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("checks a dental quote typed by hand", () => visit(async (page) =>
 		{
-			await button(page, "Devis dentaire").click();
+			await documentLink(page, "Devis dentaire").click();
 			await button(page, "Remplir avec un exemple").click();
 			await button(page, "Vérifier le devis").click();
 			const above = page.getByText("Honoraires de 620,00 €, au-dessus de la limite indiquée de 566,50 €.");
@@ -243,9 +287,11 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await page.evaluate(() => document.activeElement?.id), "dental-1-feeCents");
 
 			await fee.fill("550,00");
-			await button(page, "Ticket de caisse").click();
+			await allDocuments(page).click();
+			await documentLink(page, "Ticket de caisse").click();
 			await button(page, "Saisir les informations").waitFor();
-			await button(page, "Devis dentaire").click();
+			await allDocuments(page).click();
+			await documentLink(page, "Devis dentaire").click();
 			assert.equal(await fee.inputValue(), "550,00");
 
 			await button(page, "Vérifier le devis").click();
@@ -261,7 +307,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		{
 			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320);
 
-			await button(page, "Devis dentaire").click();
+			await documentLink(page, "Devis dentaire").click();
 			await button(page, "Remplir avec un exemple").click();
 			assert.ok(await fits(), "the form scrolls sideways");
 
@@ -272,7 +318,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("checks a health invoice typed by hand", () => visit(async (page) =>
 		{
-			await button(page, "Facture de soins").click();
+			await documentLink(page, "Facture de soins").click();
 			await button(page, "Remplir avec un exemple").click();
 			await button(page, "Vérifier la facture").click();
 			await page.getByText(
@@ -296,8 +342,10 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await page.evaluate(() => document.activeElement?.id), "invoice-discharge");
 
 			// What was typed stays while another document is open.
-			await button(page, "Devis dentaire").click();
-			await button(page, "Facture de soins").click();
+			await allDocuments(page).click();
+			await documentLink(page, "Devis dentaire").click();
+			await allDocuments(page).click();
+			await documentLink(page, "Facture de soins").click();
 			assert.equal(await label.inputValue(), "Frais d’archivage");
 		}));
 
@@ -305,7 +353,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		{
 			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320);
 
-			await button(page, "Facture de soins").click();
+			await documentLink(page, "Facture de soins").click();
 			await button(page, "Remplir avec un exemple").click();
 			assert.ok(await fits(), "the form scrolls sideways");
 
@@ -316,17 +364,17 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("fills the dental form from a photo with the engine served by the site", { timeout: 300_000 }, () => visit(async (page) =>
 		{
-			await button(page, "Devis dentaire").click();
+			await documentLink(page, "Devis dentaire").click();
 			const input = page.getByLabel("Lire un devis (PDF ou photo)");
 			const done = { timeout: 150_000 };
 
 			// No other screen is offered while the engine reads, and a cancelled reading leaves the form as it was.
 			await input.setInputFiles(fixture("devis-fictif.png"));
 			await button(page, "Annuler").waitFor();
-			assert.equal(await button(page, "Ticket de caisse").count(), 0);
+			assert.equal(await allDocuments(page).count(), 0);
 			assert.equal(await input.isDisabled(), true);
 			await button(page, "Annuler").click();
-			await button(page, "Ticket de caisse").waitFor();
+			await allDocuments(page).waitFor();
 			await page.getByRole("status").getByText("Lecture", { exact: false }).waitFor({ state: "detached" });
 			assert.equal(await input.isEnabled(), true);
 			assert.equal(await page.locator("#dental-1-code").inputValue(), "");
@@ -344,7 +392,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("reads the photo of a quote taken turned by a quarter", { timeout: 300_000 }, () => visit(async (page) =>
 		{
-			await button(page, "Devis dentaire").click();
+			await documentLink(page, "Devis dentaire").click();
 			// Turned a quarter to the left in the page itself, as a phone held upright takes a page lying in width.
 			const turned = await page.evaluate(async (data) =>
 			{
@@ -372,7 +420,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("fills the dental form from a PDF", () => visit(async (page) =>
 		{
-			await button(page, "Devis dentaire").click();
+			await documentLink(page, "Devis dentaire").click();
 			const input = page.getByLabel("Lire un devis (PDF ou photo)");
 			await input.setInputFiles(fixture("devis-fictif.pdf"));
 			await page.getByText("3 lignes d’actes lues dans le PDF (page 2)", { exact: false }).waitFor();
@@ -394,15 +442,20 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 					(document.querySelector("video")?.srcObject as MediaStream | null)?.getVideoTracks()[0]?.readyState === "live");
 				const track = () => page.evaluateHandle(() =>
 					(document.querySelector("video")?.srcObject as MediaStream).getVideoTracks()[0] as MediaStreamTrack);
-				await button(page, "Devis dentaire").click();
+				await documentLink(page, "Devis dentaire").click();
 
 				// No other screen is offered while the camera is on, and closing it turns it off.
 				await button(page, "Photographier le devis").click();
 				await live();
-				assert.equal(await button(page, "Ticket de caisse").count(), 0);
+				assert.equal(await allDocuments(page).count(), 0);
+				// Nor does the back button of the browser leave it running out of sight.
+				await page.goBack();
+				await page.waitForFunction(() => window.location.hash === "#devis-dentaire");
+				await button(page, "Fermer la caméra").waitFor();
+				await live();
 				const closed = await track();
 				await button(page, "Fermer la caméra").click();
-				await button(page, "Ticket de caisse").waitFor();
+				await allDocuments(page).waitFor();
 				assert.equal(await closed.evaluate((used) => used.readyState), "ended");
 
 				// The test camera shows no quote: the picture is read, and the message says so.
@@ -416,6 +469,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 			it("takes a photo with the chosen camera, then turns it off", () => visit(async (page) =>
 			{
+				await documentLink(page, "Ticket de caisse").click();
 				await button(page, "Prendre une photo").click();
 				const choice = page.getByLabel("Caméra", { exact: true });
 				await choice.locator("option").nth(1).waitFor({ state: "attached" });
