@@ -53,6 +53,18 @@ function storedItems(page: Page)
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
+/** The outcome of each check of the result, and whether a mark is drawn beside it. */
+function marks(page: Page)
+{
+	return page.locator(".result li").evaluateAll((items) =>
+		items.map((item) =>
+		{
+			const mark = getComputedStyle(item, "::before");
+
+			return [item.className, mark.content !== "none" && Number.parseFloat(mark.width) > 0];
+		}));
+}
+
 async function readOnDevice(page: Page, file: string)
 {
 	await page.getByLabel("Importer un fichier").setInputFiles(fixture(file));
@@ -183,6 +195,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await total.fill("24,90");
 			await button(page, "Vérifier le document").click();
 			await page.locator(".result li.consistent").waitFor();
+			assert.deepEqual(await marks(page), [["consistent", true]]);
 		}));
 
 		it("reads a photo with the engine served by the site", { timeout: 180_000 }, () => visit(async (page) =>
@@ -238,6 +251,10 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await button(page, "Vérifier le devis").click();
 			await page.locator(".checks li.needs-review").first().waitFor();
 			assert.equal(await above.count(), 0);
+			// Each outcome has its mark beside it: a tick, a question mark or dots.
+			const outcomes = await marks(page);
+			assert.deepEqual([...new Set(outcomes.map(([outcome]) => outcome))].sort(), ["consistent", "needs-review"]);
+			assert.ok(outcomes.every(([, marked]) => marked), JSON.stringify(outcomes));
 		}));
 
 		it("keeps the dental form inside a small phone", () => visit(async (page) =>

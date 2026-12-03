@@ -111,6 +111,12 @@ qui peuvent lire certains mots autrement.
 | `Non vérifié` | Une valeur manque, ou rien ne permet de comparer |
 | `Cohérent` | Les valeurs saisies ne montrent pas d’écart pour ce contrôle |
 
+Dans la marge de chaque contrôle, une marque redit le résultat : un point
+d’interrogation entouré pour `À demander`, des points entourés pour
+`Non vérifié`, une coche pour `Cohérent`. Le mot du résultat reste écrit à côté.
+La question à poser au dentiste est encadrée. Le résultat d’un ticket porte les
+mêmes marques.
+
 Une case vide veut dire « pas encore saisi ». La case `Absent du devis` veut dire
 que le devis ne donne pas la valeur. Seules les valeurs saisies et ces cases
 entrent dans les contrôles. Un résultat disparaît dès qu’une valeur change.

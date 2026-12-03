@@ -396,9 +396,83 @@ legend
 	font-size: 0.875rem;
 }
 
-.result .needs-review
+/*
+ * The result reads as a document marked by a careful reader: beside each check, a
+ * tick, a question mark or dots. The mark and the word of the outcome go together,
+ * so the colour is never the only sign.
+ */
+.result ul
 {
+	padding: 0;
+	list-style: none;
+}
+
+.result li
+{
+	position: relative;
+	margin-block-end: 0.9rem;
+	padding-inline-start: 2.25rem;
+	overflow-wrap: anywhere;
+}
+
+.result li::before
+{
+	content: "";
+	position: absolute;
+	inset-block-start: 0.05rem;
+	inset-inline-start: 0;
+	box-sizing: border-box;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+	font-family: "Bitter", Georgia, serif;
+	font-weight: 700;
+	line-height: 1.25rem;
+	text-align: center;
+}
+
+.result li.consistent::before
+{
+	border-radius: 0;
+	background: var(--ok);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+}
+
+.result li.needs-review::before
+{
+	content: "?";
+	border: 2px solid var(--ask);
+	color: var(--ask);
+}
+
+.result li.incomplete::before
+{
+	content: "…";
+	border: 2px dotted var(--skip);
+	color: var(--skip);
+}
+
+.result li .badge
+{
+	padding: 0;
+	border: 0;
+	font-size: 0.85rem;
 	font-weight: 600;
+}
+
+.result li.consistent .badge
+{
+	color: var(--ok);
+}
+
+.result li.needs-review .badge
+{
+	color: var(--ask);
+}
+
+.result li.incomplete .badge
+{
+	color: var(--skip);
 }
 
 /* Two halves of one control, on the band: the chosen one is white. */
@@ -480,24 +554,20 @@ input[type="checkbox"]
 	}
 }
 
-.checks ul
+/* Each group of the quote is a sheet, its title ruled as on a form. */
+.checks section
 {
-	padding: 0;
-	list-style: none;
+	margin-block-end: 1rem;
+	padding: 0.1rem 1rem 0.25rem;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper);
 }
 
-.checks li
+.checks h3
 {
-	margin-block-end: 0.75rem;
-	padding-inline-start: 0.75rem;
-	border-inline-start: 3px solid;
-	overflow-wrap: anywhere;
-}
-
-/* A mark, a border and the order already set apart what to ask. */
-.checks .needs-review
-{
-	font-weight: normal;
+	padding-block-end: 0.3rem;
+	border-block-end: 1px solid var(--line);
 }
 
 .checks li p
@@ -505,13 +575,11 @@ input[type="checkbox"]
 	margin: 0.25rem 0;
 }
 
-.checks li.consistent
-{
-	border-inline-start-style: dotted;
-}
-
 .checks .question
 {
+	padding: 0.4rem 0.6rem;
+	border-inline-start: 3px solid var(--ask);
+	background: var(--question);
 	font-style: italic;
 	font-weight: normal;
 }
