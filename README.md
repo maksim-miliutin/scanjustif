@@ -29,8 +29,9 @@ Devis dentaire :
 - Un devis en PDF, scanné ou photographié remplit le formulaire, sur l’appareil.
   `Photographier le devis` ouvre la caméra de la page. Chaque valeur est à
   comparer avec le document, surtout sur une image.
-- L’application les compare entre elles et avec la liste officielle des
-  honoraires limites, puis propose des questions à poser au dentiste. Voir
+- L’application les compare entre elles et avec les listes officielles des
+  honoraires limites et des bases de remboursement, puis propose des questions
+  à poser au dentiste. Voir
   [Vérification d’un devis dentaire](docs/DENTAL-QUOTE.md).
 
 Les autres types de documents ne sont pas encore disponibles. Les documents et les

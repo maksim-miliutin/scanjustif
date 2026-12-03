@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { checkQuote, type QuoteCheck } from "../../domain/dental/check.ts";
+import { BASES_CHECKED_ON } from "../../domain/dental/bases.ts";
 import { LIMITS_CHECKED_ON } from "../../domain/dental/limits.ts";
 import type { DentalQuote } from "../../domain/dental/types.ts";
 import { formatIsoDate, localDay } from "../../domain/documents/dates.ts";
@@ -84,7 +85,7 @@ export function QuoteResult({ quote }: { quote: DentalQuote })
 			<p className="hint">
 				Ces contrôles comparent les valeurs que vous avez saisies. Ils ne jugent ni les soins ni le dentiste&nbsp;:
 				en cas de doute, parlez-en avec lui. Liste des honoraires limites vérifiée le{" "}
-				{formatIsoDate(LIMITS_CHECKED_ON)}.
+				{formatIsoDate(LIMITS_CHECKED_ON)}, bases de remboursement le {formatIsoDate(BASES_CHECKED_ON)}.
 			</p>
 		</section>
 	);

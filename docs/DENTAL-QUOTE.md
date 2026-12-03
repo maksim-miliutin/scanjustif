@@ -2,19 +2,18 @@
 
 ## Ce que fait l’écran
 
-La personne lit le PDF d’un devis de soins et prothèses dentaires, ou recopie ses
-valeurs à la main. L’application compare ces valeurs entre elles et avec la liste
-officielle des honoraires limites, puis propose des questions à poser au
-dentiste.
+La personne lit le PDF ou la photo d’un devis de soins et prothèses dentaires,
+ou recopie ses valeurs à la main. L’application compare ces valeurs entre elles
+et avec les listes officielles des honoraires limites et des bases de
+remboursement, puis propose des questions à poser au dentiste.
 
 Les rubriques suivent le devis conventionnel : l’en-tête utile, les lignes
 d’actes et la ligne des totaux. Aucun nom, date de naissance, numéro de sécurité
 sociale, numéro de contrat ni identifiant du praticien n’est demandé.
 
-L’application ne lit pas encore un devis scanné ou photographié. Elle ne juge ni les
-soins, ni leur nécessité, ni le dentiste. Elle ne calcule pas le remboursement et
-ne connaît ni la mutuelle ni les droits de la personne. L’orthodontie et les
-autres formulaires ne sont pas pris en charge.
+L’application ne juge ni les soins, ni leur nécessité, ni le dentiste. Elle ne
+calcule pas le remboursement et ne connaît ni la mutuelle ni les droits de la
+personne. L’orthodontie et les autres formulaires ne sont pas pris en charge.
 
 ## Lecture d’un PDF ou d’une photo
 
@@ -136,6 +135,7 @@ entrent dans les contrôles. Un résultat disparaît dès qu’une valeur change
 | D7 | Le matériau d’un dispositif n’est pas indiqué |
 | D8, remboursement | Un devis de 2026 encore valable en 2027 contient des actes en panier 2 ou 3 |
 | D8, limite | Un devis de 2026 encore valable en 2027 a des honoraires supérieurs à la limite de 2027, plus basse que celle de 2026 |
+| D9 | La base de remboursement d’une ligne diffère de la base officielle du code, ou un acte hors nomenclature (`HN`) a une base |
 
 D2 : les honoraires limites ne sont pas attendus en panier 3, ni le montant
 remboursé d’un acte `NR`. Une limite imprimée « Aucun » se saisit telle quelle.
@@ -159,6 +159,17 @@ D8 : au 1er janvier 2027, la part que l’Assurance Maladie ne rembourse pas
 augmente pour des soins dentaires, avec des exceptions. L’application ne donne
 ni taux ni montant. La baisse de limite concerne les codes `HBLD090` et
 `HBLD745`.
+
+D9 : la base retenue est celle de l’année du devis, dans l’annexe II de la
+convention. Ce sont les bases de la métropole : outre-mer, un coefficient les
+augmente, et l’écart est alors signalé à tort. Un acte `HN` sans base ou avec
+`NR` est `Cohérent`. Donnent `Non vérifié` : un code absent de l’annexe, un
+devis antérieur à 2026, les actes que l’annexe marque d’astérisques (leur base
+dépend d’une inscription, d’un avis de la HAS ou de l’ALD), et un acte de la
+liste marqué `NR`, car certains actes ne sont remboursés que pour certains
+patients ou certaines indications, un implant par exemple. Les majorations
+(modificateurs) ne sont pas appliquées : elles concernent surtout des soins à
+tarif opposable, que ce devis ne contient pas.
 
 ## Sources
 
@@ -206,8 +217,9 @@ Bases de remboursement :
 ## À vérifier à la main
 
 1. `Devis dentaire`, `Remplir avec un exemple`, `Vérifier le devis` : des points
-   `À demander` apparaissent, et la ligne 3, en panier 3 avec « Aucun », est
-   `Cohérent` pour la liste officielle.
+   `À demander` apparaissent, dont la base de 90,00 € de la ligne 2 (base
+   officielle 70,00 €), et la ligne 3, en panier 3 avec « Aucun », est `Cohérent`
+   pour la liste officielle.
 2. Changer une valeur : l’ancien résultat disparaît.
 3. Sous `Valable jusqu’au`, cocher `Absent du devis`, puis vérifier : la validité
    est `À demander`.

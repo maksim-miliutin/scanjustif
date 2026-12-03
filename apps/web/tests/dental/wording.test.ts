@@ -22,6 +22,8 @@ function sentence(ruleId: RuleId, document: DocumentValues, line: LineValues): s
 
 /** Quotes that together reach every finding. */
 const TROUBLED: QuoteCheck[] = [
+	// First, so that the question of D9 below is the one the map keeps.
+	...checks({}, { ...GOOD_LINE, code: "HN", panier: "3", limitCents: "Aucun", base: "30" }),
 	// First, so that the questions of D3a below are the ones the map keeps.
 	...checks({}, { ...GOOD_LINE, limitCents: "Aucun" }),
 	...checks(
@@ -42,7 +44,7 @@ const TROUBLED: QuoteCheck[] = [
 	...checks(
 		{ validUntil: "2027-02-01" },
 		{ ...GOOD_LINE, code: "HBLD090", panier: "1", limitCents: "150", feeCents: "150" },
-		GOOD_LINE,
+		{ ...GOOD_LINE, base: "125" },
 	),
 ];
 
@@ -125,6 +127,45 @@ describe("result wording", () =>
 		);
 	});
 
+	it("gives the printed and the official base", () =>
+	{
+		assert.equal(
+			sentence("D9", {}, { ...GOOD_LINE, base: "125" }),
+			"Base indiquée : 125,00 €. Base officielle pour 2026 : 120,00 € (hors majoration outre-mer).",
+		);
+		assert.equal(sentence("D9", {}, GOOD_LINE), "Base de remboursement conforme à la liste officielle.");
+	});
+
+	it("says why a base was not compared", () =>
+	{
+		assert.equal(
+			sentence("D9", {}, { ...GOOD_LINE, base: "NR" }),
+			"Acte indiqué non remboursable (NR), alors que ce code a une base dans la liste officielle : selon le patient ou l’indication, il peut ne pas être remboursé. Base non comparée.",
+		);
+		assert.equal(
+			sentence("D9", {}, { ...GOOD_LINE, code: "HBLD099" }),
+			"Pour ce code, la base dépend de conditions (inscription à la liste, avis de la HAS ou ALD) : base non comparée.",
+		);
+		assert.equal(
+			sentence("D9", {}, { ...GOOD_LINE, code: "HBJD999" }),
+			"Code absent de la liste des bases de remboursement : base non comparée.",
+		);
+	});
+
+	it("speaks of an act outside the nomenclature", () =>
+	{
+		const outside = { ...GOOD_LINE, code: "HN", panier: "3", limitCents: "Aucun" };
+		const found = checks({}, { ...outside, base: "30" }).find((each) => each.ruleId === "D9");
+		assert.ok(found !== undefined);
+
+		assert.equal(sentence("D9", {}, { ...outside, base: "NR" }), "Acte hors nomenclature : pas de base de remboursement, comme indiqué.");
+		assert.equal(describeCheck(found), "Acte hors nomenclature avec une base de remboursement de 30,00 €.");
+		assert.equal(
+			questionFor(found),
+			"Cet acte est indiqué hors nomenclature, mais la ligne donne une base de remboursement. Pouvez-vous le vérifier ?",
+		);
+	});
+
 	it("never accuses anyone", () =>
 	{
 		const all = TROUBLED.map((check) => `${describeCheck(check)} ${questionFor(check) ?? ""}`);
@@ -137,7 +178,7 @@ describe("result wording", () =>
 	{
 		const kinds = new Set(TROUBLED.flatMap((check) => check.findings.map((finding) => finding.kind)));
 
-		assert.equal(kinds.size, 20);
+		assert.equal(kinds.size, 22);
 	});
 
 	it("offers a question only where there is something to ask", () =>
@@ -170,6 +211,7 @@ describe("result wording", () =>
 			"D8-share": "Si les soins ont lieu en 2027, quel montant restera à ma charge ?",
 			"D8-limit":
 				"La limite de cet acte baisse en 2027. Quel montant sera facturé si les soins ont lieu en 2027 ?",
+			D9: "La base de remboursement de cette ligne semble différer de la liste officielle. Pouvez-vous la vérifier ?",
 		});
 	});
 

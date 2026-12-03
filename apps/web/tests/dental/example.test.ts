@@ -25,6 +25,7 @@ describe("fictitious dental quote", () =>
 			[null, "D5"],
 			[null, "D8-share"],
 			[1, "D3a"],
+			[2, "D9"],
 			[2, "D8-limit"],
 		]);
 		// The act outside the nomenclature is in basket 3, where no limit applies.
