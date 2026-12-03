@@ -1,10 +1,79 @@
+/*
+ * Fonts served by the site, Latin letters only, under the SIL Open Font License
+ * (public/fonts). See docs/ARCHITECTURE.md to make them again.
+ */
+@font-face
+{
+	font-family: "Fira Sans";
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url("./fonts/fira-sans-400.woff") format("woff");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face
+{
+	font-family: "Fira Sans";
+	font-style: italic;
+	font-weight: 400;
+	font-display: swap;
+	src: url("./fonts/fira-sans-400-italic.woff") format("woff");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face
+{
+	font-family: "Fira Sans";
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url("./fonts/fira-sans-600.woff") format("woff");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+@font-face
+{
+	font-family: "Bitter";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("./fonts/bitter.woff") format("woff");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
 :root
 {
 	color-scheme: light dark;
-	font-family: system-ui, sans-serif;
+	font-family: "Fira Sans", system-ui, sans-serif;
 	line-height: 1.5;
 	/* Keeps a focused field from hiding behind the sticky button. */
 	scroll-padding-bottom: 5rem;
+
+	/* The colours of the page, light then dark. tests/config/colors.test.ts checks their contrast. */
+	--brand: #002654;
+	--on-brand: #ffffff;
+	--brand-soft: #c9d6e8;
+	--brand-check: #3fc07a;
+	--text: light-dark(#18202c, #e6ebf2);
+	--heading: light-dark(#002654, #c7d6ee);
+	--muted: light-dark(#4f5b6c, #a9b4c3);
+	--desk: light-dark(#f1f3f6, #0e141c);
+	--paper: light-dark(#ffffff, #17202b);
+	--field: light-dark(#f7f9fb, #1e2834);
+	--line: light-dark(#7b8798, #6b7a8f);
+	--action: light-dark(#002654, #9db8e8);
+	--on-action: light-dark(#ffffff, #0e141c);
+	--focus: light-dark(#1d4ed8, #8ab4ff);
+	--ok: light-dark(#17733d, #5fd08f);
+	--ask: light-dark(#9a4d00, #f0a54a);
+	--skip: light-dark(#5b6676, #9aa6b6);
+	--error: light-dark(#a4001d, #ff9aa6);
+	--question: light-dark(#fff6e8, #2a2116);
+	--radius: 0.25rem;
+
+	color: var(--text);
+	background: var(--desk);
 }
 
 body
@@ -16,24 +85,128 @@ main
 {
 	max-width: 62rem;
 	margin: 0 auto;
-	padding: 1rem;
+	padding-block-end: 1rem;
+}
+
+main > :not(header)
+{
+	padding-inline: 1rem;
+}
+
+/* The band of the site: its mark, what it does, and the choice of document. */
+header
+{
+	margin-block-end: 0.75rem;
+	padding: 0.6rem 1rem 0.75rem;
+	color: var(--on-brand);
+	background: var(--brand);
+}
+
+@media (min-width: 62rem)
+{
+	header
+	{
+		border-radius: 0 0 var(--radius) var(--radius);
+	}
+}
+
+.brand
+{
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+header p
+{
+	margin-block: 0.2rem 0.6rem;
+	color: var(--brand-soft);
+	line-height: 1.4;
+}
+
+.promise
+{
+	color: var(--on-brand);
+}
+
+.promise::before
+{
+	content: "";
+	display: inline-block;
+	width: 0.9em;
+	height: 0.9em;
+	margin-inline-end: 0.25em;
+	vertical-align: -0.1em;
+	background: var(--brand-check);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+header :focus-visible
+{
+	outline-color: var(--on-brand);
 }
 
 h1
 {
 	margin: 0;
-	font-size: 1.5rem;
+	font-size: 1.6rem;
+	line-height: 1.2;
 }
 
 h2
 {
-	font-size: 1.25rem;
+	margin-block: 0.5rem 0.75rem;
+	color: var(--heading);
+	font-size: 1.35rem;
+	line-height: 1.25;
+}
+
+h3
+{
+	color: var(--heading);
+}
+
+/* A slab, as on a printed form, for titles only. */
+h1,
+h2,
+h3,
+legend
+{
+	font-family: "Bitter", Georgia, serif;
+}
+
+/* Figures of the same width keep amounts in line. */
+input,
+dd,
+.checks
+{
+	font-variant-numeric: tabular-nums;
 }
 
 label
 {
 	display: block;
 	font-weight: 600;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+progress
+{
+	accent-color: var(--action);
+}
+
+.hint,
+.import p,
+.origin
+{
+	color: var(--muted);
+}
+
+footer
+{
+	color: var(--muted);
+	font-size: 0.875rem;
 }
 
 input,
@@ -51,9 +224,59 @@ select
 	min-height: 2.75rem;
 }
 
+input:not([type="checkbox"], [type="radio"], [type="range"]),
+textarea,
+select
+{
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	color: inherit;
+	background: var(--field);
+}
+
 .import
 {
+	position: relative;
 	margin-block-end: 1rem;
+}
+
+/* Hidden from sight only: the keyboard still reaches it, and Space opens it. */
+.import .file
+{
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+	opacity: 0;
+}
+
+.import .choose
+{
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-height: 2.75rem;
+	margin-block: 0.25rem;
+	padding: 0.5rem 1rem;
+	border: 1.5px solid var(--action);
+	border-radius: var(--radius);
+	color: var(--on-action);
+	background: var(--action);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.import .file:focus-visible + .choose
+{
+	outline: 3px solid var(--focus);
+	outline-offset: 2px;
+}
+
+.import .file:disabled + .choose
+{
+	opacity: 0.5;
+	cursor: not-allowed;
 }
 
 input,
@@ -68,19 +291,51 @@ button
 {
 	min-height: 2.75rem;
 	padding: 0.5rem 1rem;
+	border: 1.5px solid var(--action);
+	border-radius: var(--radius);
+	color: var(--heading);
+	background: var(--paper);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+/* The main step of a screen: what sends the form, or opens the next view. */
+button[type="submit"],
+.sticky > button:first-child
+{
+	color: var(--on-action);
+	background: var(--action);
+}
+
+button:disabled
+{
+	opacity: 0.5;
+	cursor: not-allowed;
 }
 
 :focus-visible
 {
-	outline: 3px solid Highlight;
+	outline: 3px solid var(--focus);
 	outline-offset: 2px;
 }
 
+/* Each part of a form is a sheet of paper on the desk. */
 fieldset
 {
 	min-width: 0;
 	margin: 0;
-	padding: 0.75rem;
+	padding: 0.75rem 1rem 1rem;
+	border: 1px solid var(--line);
+	border-block-start: 3px solid var(--heading);
+	border-radius: var(--radius);
+	background: var(--paper);
+}
+
+legend
+{
+	padding-inline: 0.4rem;
+	color: var(--heading);
+	font-weight: 600;
 }
 
 .actions
@@ -96,7 +351,8 @@ fieldset
 	position: sticky;
 	bottom: 0;
 	padding-block: 0.5rem;
-	background: Canvas;
+	border-block-start: 1px solid var(--line);
+	background: var(--desk);
 }
 
 .field
@@ -124,7 +380,7 @@ fieldset
 
 .error
 {
-	color: light-dark(#a4001d, #ff9aa6);
+	color: var(--error);
 }
 
 .badge
@@ -140,27 +396,120 @@ fieldset
 	font-size: 0.875rem;
 }
 
-.result .needs-review
+/*
+ * The result reads as a document marked by a careful reader: beside each check, a
+ * tick, a question mark or dots. The mark and the word of the outcome go together,
+ * so the colour is never the only sign.
+ */
+.result ul
 {
+	padding: 0;
+	list-style: none;
+}
+
+.result li
+{
+	position: relative;
+	margin-block-end: 0.9rem;
+	padding-inline-start: 2.25rem;
+	overflow-wrap: anywhere;
+}
+
+.result li::before
+{
+	content: "";
+	position: absolute;
+	inset-block-start: 0.05rem;
+	inset-inline-start: 0;
+	box-sizing: border-box;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: 50%;
+	font-family: "Bitter", Georgia, serif;
+	font-weight: 700;
+	line-height: 1.25rem;
+	text-align: center;
+}
+
+.result li.consistent::before
+{
+	border-radius: 0;
+	background: var(--ok);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+}
+
+.result li.needs-review::before
+{
+	content: "?";
+	border: 2px solid var(--ask);
+	color: var(--ask);
+}
+
+.result li.incomplete::before
+{
+	content: "…";
+	border: 2px dotted var(--skip);
+	color: var(--skip);
+}
+
+.result li .badge
+{
+	padding: 0;
+	border: 0;
+	font-size: 0.85rem;
 	font-weight: 600;
 }
 
+.result li.consistent .badge
+{
+	color: var(--ok);
+}
+
+.result li.needs-review .badge
+{
+	color: var(--ask);
+}
+
+.result li.incomplete .badge
+{
+	color: var(--skip);
+}
+
+/* Two halves of one control, on the band: the chosen one is white. */
 .kinds
 {
-	display: flex;
-	gap: 0.5rem;
-	margin-block: 0.75rem;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	max-width: 30rem;
 }
 
 .kinds button
 {
-	flex: 1;
+	/* Narrow sides keep each name on one line at 320 px. */
+	padding-inline: 0.5rem;
+	border: 1.5px solid rgb(255 255 255 / 55%);
+	color: var(--on-brand);
+	background: transparent;
+	font-weight: 400;
+}
+
+.kinds button:first-child
+{
+	border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.kinds button:last-child
+{
+	border-inline-start: 0;
+	border-radius: 0 var(--radius) var(--radius) 0;
 }
 
 .kinds button[aria-pressed="true"]
 {
-	border: 3px solid Highlight;
-	font-weight: 700;
+	border-color: var(--on-brand);
+	color: var(--brand);
+	background: var(--on-brand);
+	font-weight: 600;
 }
 
 .quote
@@ -205,24 +554,20 @@ input[type="checkbox"]
 	}
 }
 
-.checks ul
+/* Each group of the quote is a sheet, its title ruled as on a form. */
+.checks section
 {
-	padding: 0;
-	list-style: none;
+	margin-block-end: 1rem;
+	padding: 0.1rem 1rem 0.25rem;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--paper);
 }
 
-.checks li
+.checks h3
 {
-	margin-block-end: 0.75rem;
-	padding-inline-start: 0.75rem;
-	border-inline-start: 3px solid;
-	overflow-wrap: anywhere;
-}
-
-/* A mark, a border and the order already set apart what to ask. */
-.checks .needs-review
-{
-	font-weight: normal;
+	padding-block-end: 0.3rem;
+	border-block-end: 1px solid var(--line);
 }
 
 .checks li p
@@ -230,13 +575,11 @@ input[type="checkbox"]
 	margin: 0.25rem 0;
 }
 
-.checks li.consistent
-{
-	border-inline-start-style: dotted;
-}
-
 .checks .question
 {
+	padding: 0.4rem 0.6rem;
+	border-inline-start: 3px solid var(--ask);
+	background: var(--question);
 	font-style: italic;
 	font-weight: normal;
 }

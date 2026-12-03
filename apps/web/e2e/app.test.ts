@@ -53,6 +53,18 @@ function storedItems(page: Page)
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
+/** The outcome of each check of the result, and whether a mark is drawn beside it. */
+function marks(page: Page)
+{
+	return page.locator(".result li").evaluateAll((items) =>
+		items.map((item) =>
+		{
+			const mark = getComputedStyle(item, "::before");
+
+			return [item.className, mark.content !== "none" && Number.parseFloat(mark.width) > 0];
+		}));
+}
+
 async function readOnDevice(page: Page, file: string)
 {
 	await page.getByLabel("Importer un fichier").setInputFiles(fixture(file));
@@ -139,7 +151,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		{
 			const ways = [
 				button(page, "Prendre une photo"),
-				page.getByLabel("Importer un fichier"),
+				page.getByText("Choisir un fichier", { exact: true }),
 				button(page, "Saisir les informations"),
 				button(page, "Essayer avec un exemple"),
 			];
@@ -151,6 +163,21 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the page scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
+
+		it("chooses a file with a button in French, by touch or from the keyboard", () => visit(async (page) =>
+		{
+			await button(page, "Devis dentaire").click();
+			await page.getByLabel("Lire un devis (PDF ou photo)").focus();
+			let chooser = page.waitForEvent("filechooser");
+			await page.keyboard.press("Space");
+			await chooser;
+
+			chooser = page.waitForEvent("filechooser");
+			// The screen of the receipt holds one too, hidden.
+			await page.getByText("Choisir un fichier", { exact: true }).filter({ visible: true }).click();
+			await (await chooser).setFiles(fixture("devis-fictif.pdf"));
+			await page.getByText("3 lignes d’actes lues dans le PDF", { exact: false }).waitFor();
+		}));
 
 		it("reads a PDF that holds text and checks the amounts", () => visit(async (page) =>
 		{
@@ -168,6 +195,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await total.fill("24,90");
 			await button(page, "Vérifier le document").click();
 			await page.locator(".result li.consistent").waitFor();
+			assert.deepEqual(await marks(page), [["consistent", true]]);
 		}));
 
 		it("reads a photo with the engine served by the site", { timeout: 180_000 }, () => visit(async (page) =>
@@ -223,6 +251,10 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await button(page, "Vérifier le devis").click();
 			await page.locator(".checks li.needs-review").first().waitFor();
 			assert.equal(await above.count(), 0);
+			// Each outcome has its mark beside it: a tick, a question mark or dots.
+			const outcomes = await marks(page);
+			assert.deepEqual([...new Set(outcomes.map(([outcome]) => outcome))].sort(), ["consistent", "needs-review"]);
+			assert.ok(outcomes.every(([, marked]) => marked), JSON.stringify(outcomes));
 		}));
 
 		it("keeps the dental form inside a small phone", () => visit(async (page) =>
@@ -248,6 +280,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await input.setInputFiles(fixture("devis-fictif.png"));
 			await button(page, "Annuler").waitFor();
 			assert.equal(await button(page, "Ticket de caisse").count(), 0);
+			assert.equal(await input.isDisabled(), true);
 			await button(page, "Annuler").click();
 			await button(page, "Ticket de caisse").waitFor();
 			await page.getByRole("status").getByText("Lecture", { exact: false }).waitFor({ state: "detached" });

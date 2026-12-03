@@ -41,6 +41,8 @@ téléphone Android simulé avec Chromium.
 | Les icônes et l’image d’aperçu des liens sont servies | Toutes |
 | Devis : une lecture annulée ne change rien, une image sans tableau donne un message, la photo inventée remplit le formulaire avec le vrai Tesseract.js | Toutes |
 | Devis : la photo inventée, tournée d’un quart de tour, est relue dans le bon sens | Toutes |
+| `Choisir un fichier`, en français quelle que soit la langue de l’appareil, ouvre le choix du fichier au toucher et au clavier | Toutes |
+| Chaque contrôle d’un résultat, ticket ou devis, porte sa marque dans la marge | Toutes |
 | Devis : le PDF inventé remplit le formulaire | Toutes |
 
 Après chaque essai : aucune erreur dans la page, aucun fichier manquant, aucune
@@ -94,6 +96,12 @@ essayer à la main sont dans `fixtures`.
     saisi reste en place.
 12. Outils du navigateur, onglet réseau : aucune requête ne part vers un autre
     site et aucune n’envoie de contenu.
+13. Thème sombre de l’appareil : textes, champs, marques des résultats et bande du
+    haut restent lisibles.
+14. Zoom du navigateur à 200 % : rien ne se chevauche, la page ne défile pas de
+    côté au-delà de ce qu’impose la largeur.
+15. Sur un iPhone : la police du site s’affiche, `Choisir un fichier` propose
+    photothèque, appareil photo et fichiers.
 
 Les tests de `npm test` utilisent un moteur de lecture simulé. Les tests dans un
 navigateur ne lisent qu’un ticket inventé et très net : la qualité sur de vrais

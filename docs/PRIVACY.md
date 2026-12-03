@@ -41,7 +41,8 @@ peut enregistrer la photo dans la galerie selon ses réglages.
 
 ## Requêtes réseau
 
-La page ne télécharge que des fichiers de son propre site : l’application, puis,
+La page ne télécharge que des fichiers de son propre site : l’application et ses
+polices, puis,
 au premier PDF choisi, PDF.js et ses fichiers (polices, tables de caractères,
 modules wasm), et à la première lecture d’une image, Tesseract.js, ses fichiers de
 calcul et le modèle français. Ces requêtes ne contiennent ni le document ni ce qui
