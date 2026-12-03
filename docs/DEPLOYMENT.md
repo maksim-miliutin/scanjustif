@@ -73,6 +73,8 @@ adresse sans `https://` arrête la construction. Le texte sous le lien et celui 
 
 Les images ont été dessinées par un outil d’IA à partir d’un cahier des charges,
 puis la coche a été recolorée. Elles ne montrent aucune donnée réelle.
+Quand la ligne du haut a changé, le texte de `og-image.jpg` a été repeint en Fira
+Sans, la police du site, sur le même fond. Il doit rester celui de `brand.summary`.
 
 Après une publication, coller l’adresse du site dans une messagerie : l’aperçu
 doit montrer l’image. Une messagerie peut garder un ancien aperçu plusieurs jours.
