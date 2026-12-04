@@ -25,8 +25,10 @@ npm run build
 npm run test:e2e
 ```
 
-Trois cibles : un ordinateur avec Chromium, un iPhone simulé avec WebKit et un
-téléphone Android simulé avec Chromium.
+Cinq cibles : un ordinateur avec Chromium, trois iPhone simulés avec WebKit (le
+plus petit encore vendu, l’iPhone SE de troisième génération, 375 px ; la taille
+la plus courante, l’iPhone 13, 390 px ; le plus grand, l’iPhone 16 Pro Max, 440 px)
+et un téléphone Android simulé avec Chromium. « Toutes » désigne les cinq.
 
 | Vérification | Cibles |
 | --- | --- |

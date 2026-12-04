@@ -9,9 +9,12 @@ import { greyPng, startSite, type Site } from "./support.ts";
 
 const ENGINES = { chromium, webkit };
 
+// Three iPhones: the smallest still sold, the most common size, and the largest.
 const TARGETS: readonly { name: string; engine: keyof typeof ENGINES; options: BrowserContextOptions }[] = [
 	{ name: "computer, Chromium", engine: "chromium", options: { viewport: { width: 1280, height: 800 } } },
+	{ name: "small iPhone (SE), WebKit", engine: "webkit", options: devices["iPhone SE (3rd gen)"] },
 	{ name: "iPhone, WebKit", engine: "webkit", options: devices["iPhone 13"] },
+	{ name: "large iPhone (16 Pro Max), WebKit", engine: "webkit", options: devices["iPhone 16 Pro Max"] },
 	{ name: "Android phone, Chromium", engine: "chromium", options: devices["Pixel 7"] },
 ];
 
