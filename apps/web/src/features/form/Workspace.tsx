@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 /** From this width, the form and the answer stand side by side. */
 const WIDE = "(min-width: 64rem)";
@@ -45,8 +45,9 @@ export function Workspace({ children, answer, summary, detail, asking }: Props)
 	const wasOpen = useRef(false);
 	const asSheet = !wide && open;
 
-	// Opening moves the focus to the answer, closing brings it back to the bar.
-	useEffect(() =>
+	// Opening moves the focus to the answer, closing brings it back to the bar. Before the
+	// screen is drawn, so that no one meets the page without its focus.
+	useLayoutEffect(() =>
 	{
 		if (asSheet)
 		{

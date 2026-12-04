@@ -53,6 +53,19 @@ function storedItems(page: Page)
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
+/** Waits until the focus is on an element with this text: a slow machine draws later. */
+async function focusOn(page: Page, text: string)
+{
+	try
+	{
+		await page.waitForFunction((wanted) => document.activeElement?.textContent === wanted, text, { timeout: 5000 });
+	}
+	catch
+	{
+		assert.fail(`the focus is not on "${text}" but on <${await page.evaluate(() => document.activeElement?.tagName.toLowerCase())}>`);
+	}
+}
+
 /** The answer beside the form; on a phone, opened from the bar first. */
 async function openAnswer(page: Page)
 {
@@ -458,19 +471,17 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("opens the answer over the form on a phone, and closes it with Escape", () => visit(async (page) =>
 		{
-			const focused = () => page.evaluate(() => document.activeElement?.textContent ?? "");
-
 			await documentLink(page, "Devis d’optique").click();
 			await button(page, "Remplir avec un exemple").click();
 			await page.locator(".live-bar", { hasText: "Une question à poser" }).waitFor();
 			await button(page, "Voir").click();
 			const sheet = page.getByRole("dialog", { name: "Points à vérifier" });
 			await sheet.waitFor();
-			assert.equal(await focused(), "Points à vérifier");
+			await focusOn(page, "Points à vérifier");
 
 			await page.keyboard.press("Escape");
 			await sheet.waitFor({ state: "hidden" });
-			assert.equal(await focused(), "Voir");
+			await focusOn(page, "Voir");
 		}, { viewport: { width: 390, height: 844 } }));
 
 		it("keeps the answer beside the form on a computer", () => visit(async (page) =>
@@ -570,7 +581,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await answer.locator(".checks").count(), 0);
 			await answer.getByRole("button", { name: "J’ai comparé les valeurs", exact: true }).click();
 			await answer.locator(".verdict").waitFor();
-			assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Points à vérifier");
+			await focusOn(page, "Points à vérifier");
 		}));
 
 		// WebKit offers no test camera, nor a clipboard to read. On an iPhone these stay checks by hand.

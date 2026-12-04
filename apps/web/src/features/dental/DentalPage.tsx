@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { checkQuote } from "../../domain/dental/check.ts";
 import { confirmQuote, emptyEntry, emptyLine, type QuoteEntry } from "../../domain/dental/review.ts";
@@ -72,11 +72,22 @@ export function DentalPage({ onBusyChange }: Props)
 		setEntry(next);
 	}
 
+	// The button that confirmed the comparison is gone: the answer it opened takes the
+	// focus, in the same change that draws the answer.
+	const toAnswer = useRef(false);
+	useLayoutEffect(() =>
+	{
+		if (toAnswer.current && !pending)
+		{
+			toAnswer.current = false;
+			page.current?.querySelector<HTMLElement>(".answer h2")?.focus();
+		}
+	}, [pending]);
+
 	function compared()
 	{
+		toAnswer.current = true;
 		setPending(false);
-		// The button is gone: the answer it opened takes the focus.
-		window.requestAnimationFrame(() => page.current?.querySelector<HTMLElement>(".answer h2")?.focus());
 	}
 
 	function stopReading()
