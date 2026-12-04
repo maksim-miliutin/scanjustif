@@ -21,7 +21,7 @@ dans la console. Un rechargement de la page efface le document.
 | `src/features/dental` | Écran du devis dentaire et ses textes |
 | `src/features/optical` | Écran du devis d’optique et ses textes |
 | `src/features/invoice` | Écran de la facture de soins et ses textes |
-| `src/features/form` | Champ de formulaire et ligne de résultat communs aux devis et à la facture |
+| `src/features/form` | Champ de formulaire, ligne de résultat, tête du résultat et groupes repliés communs aux devis et à la facture |
 | `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` |
 | `src/examples` | Documents inventés pour la démonstration |
@@ -65,6 +65,14 @@ Retour du navigateur laisse alors la page où elle est. Ainsi aucune caméra ni
 lecture ne reste en marche hors de la vue. À l’ouverture d’un document, le curseur
 va sur son titre, et au retour sur celui de la liste. Les écrans sont créés à leur
 première ouverture, puis seulement masqués : la saisie reste en place.
+
+## Résultats des documents de santé
+
+Un résultat commence par `Verdict` : le nombre de questions à poser, le compte de
+chaque issue et `Copier les questions`. Dans chaque groupe, `CheckGroup` montre
+d’abord ce qu’il faut demander et ce qui n’a pas pu être vérifié, puis replie les
+points cohérents sous une ligne qui s’ouvre. Les phrases de la tête sont dans
+`features/form/questions.ts`.
 
 ## Devis d’optique
 

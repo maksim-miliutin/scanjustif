@@ -60,8 +60,11 @@ const documentLink = (page: Page, title: string) => page.getByRole("link", { nam
 const allDocuments = (page: Page) => page.getByRole("link", { name: "Tous les documents", exact: true });
 
 /** The outcome of each check of the result, and whether a mark is drawn beside it. */
-function marks(page: Page)
+async function marks(page: Page)
 {
+	// What agrees is folded: opened first, so that its marks are drawn.
+	await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
+
 	return page.locator(".result li").evaluateAll((items) =>
 		items.map((item) =>
 		{
@@ -312,7 +315,8 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(await fits(), "the form scrolls sideways");
 
 			await button(page, "Vérifier le devis").click();
-			await page.locator(".checks li").first().waitFor();
+			await page.locator(".verdict").waitFor();
+			await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
@@ -358,7 +362,8 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(await fits(), "the form scrolls sideways");
 
 			await button(page, "Vérifier la facture").click();
-			await page.locator(".checks li").first().waitFor();
+			await page.locator(".verdict").waitFor();
+			await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
@@ -403,7 +408,8 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(await fits(), "the form scrolls sideways");
 
 			await button(page, "Vérifier le devis").click();
-			await page.locator(".checks li").first().waitFor();
+			await page.locator(".verdict").waitFor();
+			await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
@@ -475,12 +481,32 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await page.locator("#dental-totalRestCents").inputValue(), "724,00");
 
 			await button(page, "Vérifier le devis").click();
-			await page.locator(".checks li").first().waitFor();
+			await page.locator(".verdict").waitFor();
 		}));
 
-		// WebKit offers no test camera. On an iPhone this stays a check by hand.
+		// WebKit offers no test camera, nor a clipboard to read. On an iPhone these stay checks by hand.
 		if (target.engine === "chromium")
 		{
+			it("puts the questions first, folds what agrees, and copies all the questions at once", () => visit(async (page) =>
+			{
+				await documentLink(page, "Devis d’optique").click();
+				await button(page, "Remplir avec un exemple").click();
+				await button(page, "Vérifier le devis").click();
+				await page.locator(".verdict-line", { hasText: "Une question à poser" }).waitFor();
+
+				const agreed = page.locator(".agreed summary", { hasText: "4 points cohérents" });
+				assert.equal(await page.getByText("Prix dans la limite de la classe A.").first().isVisible(), false);
+				await agreed.click();
+				await page.getByText("Prix dans la limite de la classe A.").first().waitFor();
+
+				await button(page, "Copier les questions").click();
+				await page.getByText("Questions copiées.", { exact: false }).waitFor();
+				assert.equal(
+					await page.evaluate(() => navigator.clipboard.readText()),
+					"1. Verre gauche : Dans l’offre 100\u00a0% santé, ce prix dépasse le prix limite. Pouvez-vous le vérifier ?",
+				);
+			}, { permissions: ["clipboard-read", "clipboard-write"] }));
+
 			it("photographs a quote, and turns the camera off before reading", { timeout: 300_000 }, () => visit(async (page) =>
 			{
 				const live = () => page.waitForFunction(() =>

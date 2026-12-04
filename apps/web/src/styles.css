@@ -805,3 +805,164 @@ video
 		overflow: auto;
 	}
 }
+
+/*
+ * The head of a result answers first what the person came for: how many questions to
+ * ask, and to whom. The rest of the result is quieter.
+ */
+.verdict
+{
+	margin-block: 0 1rem;
+	padding: 0.85rem 1rem 0.35rem;
+	border: 1px solid var(--line);
+	border-inline-start: 5px solid var(--ok);
+	border-radius: var(--radius);
+	background: var(--paper);
+}
+
+.verdict.asking
+{
+	border-inline-start-color: var(--ask);
+}
+
+.verdict p
+{
+	margin-block: 0 0.6rem;
+}
+
+.verdict-line
+{
+	color: var(--heading);
+	font-family: "Bitter", Georgia, serif;
+	font-size: 1.5rem;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.verdict-line span
+{
+	display: block;
+	margin-block-start: 0.25rem;
+	color: var(--muted);
+	font-family: "Fira Sans", system-ui, sans-serif;
+	font-size: 1rem;
+	font-weight: 400;
+}
+
+.tally
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.1rem;
+	font-weight: 600;
+}
+
+.tally span
+{
+	display: inline-flex;
+	gap: 0.35rem;
+	align-items: center;
+}
+
+.tally span::before
+{
+	content: "";
+	box-sizing: border-box;
+	width: 1.1rem;
+	height: 1.1rem;
+	border-radius: 50%;
+	font-family: "Bitter", Georgia, serif;
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 0.85rem;
+	text-align: center;
+}
+
+.tally .needs-review
+{
+	color: var(--ask);
+}
+
+.tally .needs-review::before
+{
+	content: "?";
+	border: 1.5px solid var(--ask);
+}
+
+.tally .incomplete
+{
+	color: var(--skip);
+}
+
+.tally .incomplete::before
+{
+	content: "…";
+	border: 1.5px dotted var(--skip);
+}
+
+.tally .consistent
+{
+	color: var(--ok);
+}
+
+.tally .consistent::before,
+.agreed summary::before
+{
+	border-radius: 0;
+	background: var(--ok);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+}
+
+/* What agrees is folded under one line, which opens on demand. */
+.agreed
+{
+	margin-block: 0.25rem 0.5rem;
+}
+
+.agreed summary
+{
+	position: relative;
+	padding-inline-start: 2.25rem;
+	color: var(--ok);
+	font-weight: 600;
+	list-style: none;
+}
+
+.agreed summary::-webkit-details-marker
+{
+	display: none;
+}
+
+.agreed summary::before
+{
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	width: 1.5rem;
+}
+
+.agreed summary::after
+{
+	content: "";
+	display: inline-block;
+	width: 0.6rem;
+	height: 0.6rem;
+	margin-inline-start: 0.5rem;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	transition: rotate 0.15s;
+}
+
+.agreed[open] summary::after
+{
+	rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+	.agreed summary::after
+	{
+		transition: none;
+	}
+}

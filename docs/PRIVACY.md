@@ -40,6 +40,12 @@ Les dates et les lignes recopiées restent dans la page. Aucun nom ni numéro n�
 demandé. Les contrôles utilisent des montants inclus dans l’application, sans
 requête. `Copier la question` ne copie aucune valeur de la facture.
 
+## Questions copiées
+
+`Copier les questions` place dans le presse-papiers les questions à poser,
+numérotées, chacune avec le numéro de sa ligne ou le nom de la partie, et le nom
+du contrôle. Aucun montant, code, libellé ni date saisis n’y figurent.
+
 ## Caméra
 
 La caméra n’est demandée qu’après `Prendre une photo`, ou `Photographier le devis`

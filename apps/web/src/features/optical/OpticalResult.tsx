@@ -4,8 +4,8 @@ import { formatIsoDate, localDay } from "../../domain/documents/dates.ts";
 import { checkOpticalQuote, type OpticalCheck } from "../../domain/optical/check.ts";
 import { OPTICAL_LIMITS_CHECKED_ON } from "../../domain/optical/limits.ts";
 import type { OpticalQuote } from "../../domain/optical/types.ts";
-import { CheckItem, useQuestionCopy } from "../form/CheckItem.tsx";
-import { STATUS_LABELS, STATUS_ORDER } from "../form/status.ts";
+import { useQuestionCopy } from "../form/CheckItem.tsx";
+import { CheckGroup, Verdict } from "../form/Verdict.tsx";
 import { checkTitle, describeCheck, questionFor } from "./text.ts";
 
 /** The quote as a whole, then the lines and totals of the 100 % santé offer. */
@@ -24,7 +24,6 @@ export function OpticalResult({ quote }: { quote: OpticalQuote })
 	}, [quote]);
 
 	const checks = checkOpticalQuote(quote, localDay(new Date()));
-	const count = (status: OpticalCheck["status"]) => checks.filter((check) => check.status === status).length;
 	const key = (check: OpticalCheck) => `${check.ruleId}-${check.item ?? "quote"}`;
 
 	return (
@@ -32,27 +31,24 @@ export function OpticalResult({ quote }: { quote: OpticalQuote })
 			<h2 id="optical-result-title" ref={heading} tabIndex={-1}>
 				Points à vérifier
 			</h2>
-			<p>
-				{STATUS_ORDER.map((status) => `${STATUS_LABELS[status]} : ${count(status)}`).join(" · ")}
-			</p>
+			<Verdict
+				checks={checks.map((check) => ({ status: check.status, question: questionFor(check), context: checkTitle(check) }))}
+				who="à votre opticien, avant de commander."
+			/>
 			{GROUPS.filter((group) => checks.some(group.holds)).map((group) => (
-				<section key={group.title}>
-					<h3>{group.title}</h3>
-					<ul>
-						{checks.filter(group.holds).map((check) => (
-							<CheckItem
-								key={key(check)}
-								copyKey={key(check)}
-								status={check.status}
-								title={checkTitle(check)}
-								text={describeCheck(check)}
-								question={questionFor(check)}
-								copy={copy}
-								onCopy={(copied, question) => void copyQuestion(copied, question)}
-							/>
-						))}
-					</ul>
-				</section>
+				<CheckGroup
+					key={group.title}
+					title={group.title}
+					items={checks.filter(group.holds).map((check) => ({
+						copyKey: key(check),
+						status: check.status,
+						title: checkTitle(check),
+						text: describeCheck(check),
+						question: questionFor(check),
+						copy,
+						onCopy: (copied: string, question: string) => void copyQuestion(copied, question),
+					}))}
+				/>
 			))}
 			<p className="hint">
 				Ces contrôles comparent les valeurs que vous avez saisies à celles de l’offre 100 % santé. Ils ne jugent pas
