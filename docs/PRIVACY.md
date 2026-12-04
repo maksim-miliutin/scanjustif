@@ -28,6 +28,12 @@ Les contrôles utilisent une liste incluse dans l’application, sans requête.
 `Copier la question` place dans le presse-papiers une question toute faite, sans
 valeur du devis.
 
+## Devis d’optique
+
+Les dates, les prix et la correction recopiés restent dans la page. Aucun nom ni
+numéro n’est demandé. Les prix limites sont inclus dans l’application, sans
+requête. `Copier la question` ne copie aucune valeur du devis.
+
 ## Facture de soins
 
 Les dates et les lignes recopiées restent dans la page. Aucun nom ni numéro n’est

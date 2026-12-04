@@ -587,18 +587,21 @@ legend
 }
 
 .quote,
+.optical,
 .invoice
 {
 	max-width: 40rem;
 }
 
 .quote fieldset,
+.optical fieldset,
 .invoice fieldset
 {
 	margin-block-end: 1rem;
 }
 
 .quote select,
+.optical select,
 .invoice select
 {
 	width: 100%;
@@ -623,6 +626,7 @@ input[type="checkbox"]
 @media (min-width: 30rem)
 {
 	.quote .columns,
+	.optical .columns,
 	.invoice .columns
 	{
 		display: grid;

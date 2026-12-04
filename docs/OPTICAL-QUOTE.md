@@ -79,3 +79,15 @@ Prix limites vérifiés le 3 décembre 2026.
    daté demande de garder les anciens montants pour les devis plus anciens.
 2. Changer `OPTICAL_LIMITS_CHECKED_ON` et la date écrite ci-dessus.
 3. Adapter `tests/optical/limits.test.ts`, puis lancer `npm test`.
+
+## À vérifier à la main
+
+1. `Devis d’optique`, `Remplir avec un exemple`, `Vérifier le devis` : le verre
+   gauche `À demander` (105 € pour 95 €), tout le reste `Cohérent`.
+2. Effacer la sphère du verre gauche, puis vérifier : ce verre passe en
+   `Non vérifié` et demande la sphère.
+3. Cocher `Cette partie du devis est vide` : les champs de l’offre disparaissent et
+   l’offre reçoit sa question. Décocher : les valeurs reviennent.
+4. Écrire `+0,80` dans un cylindre : un message apparaît et le curseur va sur ce
+   champ.
+5. Sur un téléphone, à la verticale : rien ne déborde sur le côté.

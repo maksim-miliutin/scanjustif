@@ -9,9 +9,10 @@ Adresse : `https://scanjustif.org`, publiée par le workflow `deploy`.
 
 ## État actuel
 
-Version en cours de développement. Le premier écran liste trois documents : le
-devis dentaire et la facture de soins, côté santé, puis le ticket de caisse. Chacun
-a son adresse, par exemple `https://scanjustif.org/#devis-dentaire`.
+Version en cours de développement. Le premier écran liste quatre documents : le
+devis dentaire, le devis d’optique et la facture de soins, côté santé, puis le
+ticket de caisse. Chacun a son adresse, par exemple
+`https://scanjustif.org/#devis-dentaire`.
 
 Ticket de caisse :
 
@@ -34,6 +35,14 @@ Devis dentaire :
   honoraires limites et des bases de remboursement, puis propose des questions
   à poser au dentiste. Voir
   [Vérification d’un devis dentaire](docs/DENTAL-QUOTE.md).
+
+Devis d’optique :
+
+- La partie « Offre 100 % santé » du devis se saisit à la main, avec si possible
+  la correction de l’ordonnance pour chaque verre.
+- L’application vérifie la validité du devis, la présence de l’offre 100 % santé,
+  les prix limites de la classe A et les totaux. Voir
+  [Vérification d’un devis d’optique](docs/OPTICAL-QUOTE.md).
 
 Facture de soins :
 

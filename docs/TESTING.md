@@ -7,7 +7,7 @@
 | Commande | Ce qui est vérifié |
 | --- | --- |
 | `npm run typecheck` | Types de l’application, de la configuration et des tests |
-| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image |
+| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles du devis d’optique et prix limites de la classe A, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image |
 | `npm run build` | Build de production |
 | `npm run test:e2e` | Le site construit, dans de vrais navigateurs |
 
@@ -30,7 +30,7 @@ téléphone Android simulé avec Chromium.
 
 | Vérification | Cibles |
 | --- | --- |
-| À 320 px, les trois documents de la liste sont visibles sans défiler | Toutes |
+| À 320 px, les quatre documents de la liste sont visibles sans défiler | Toutes |
 | Un document s’ouvre depuis la liste et depuis son adresse, son titre reçoit le curseur, le bouton Retour revient à la liste | Toutes |
 | À 320 px, tous les moyens de commencer un ticket sont visibles sans défiler | Toutes |
 | Un PDF avec texte remplit le formulaire, un montant illisible reçoit le curseur, et le contrôle est cohérent | Toutes |
@@ -46,6 +46,8 @@ téléphone Android simulé avec Chromium.
 | `Choisir un fichier`, en français quelle que soit la langue de l’appareil, ouvre le choix du fichier au toucher et au clavier | Toutes |
 | Chaque contrôle d’un résultat, ticket ou devis, porte sa marque dans la marge | Toutes |
 | Devis : le PDF inventé remplit le formulaire | Toutes |
+| Devis d’optique : l’exemple donne sa question, un verre sans correction n’est pas vérifié, une offre cochée vide reçoit sa question et la saisie revient, une sphère illisible reçoit le curseur | Toutes |
+| À 320 px, le formulaire et le résultat du devis d’optique ne débordent pas | Toutes |
 | Facture : l’exemple donne ses questions, une ligne est lue par son libellé, une date de sortie avant l’entrée reçoit le curseur, la saisie reste après un passage par le devis | Toutes |
 | À 320 px, le formulaire et le résultat de la facture ne débordent pas | Toutes |
 
@@ -112,7 +114,9 @@ navigateur ne lisent qu’un ticket inventé et très net : la qualité sur de v
 documents se juge avec les essais 8 à 10.
 
 Les essais à la main du devis dentaire sont dans
-[Vérification d’un devis dentaire](DENTAL-QUOTE.md#à-vérifier-à-la-main), ceux de
+[Vérification d’un devis dentaire](DENTAL-QUOTE.md#à-vérifier-à-la-main), ceux du
+devis d’optique dans
+[Vérification d’un devis d’optique](OPTICAL-QUOTE.md#à-vérifier-à-la-main), ceux de
 la facture dans
 [Vérification d’une facture de soins](HEALTH-INVOICE.md#à-vérifier-à-la-main).
 

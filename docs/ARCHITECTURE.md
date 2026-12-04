@@ -13,13 +13,15 @@ dans la console. Un rechargement de la page efface le document.
 | `src/domain/documents` | Format d’un document lu, montants, dates, état d’un champ |
 | `src/domain/receipts` | Ticket de caisse : lecture, confirmation, contrôles |
 | `src/domain/dental` | Devis dentaire : confirmation, liste des limites, contrôles |
+| `src/domain/optical` | Devis d’optique : confirmation, prix limites de la classe A, contrôles |
 | `src/domain/invoice` | Facture de soins : confirmation, libellés, montants officiels, contrôles |
 | `src/features/capture` | Caméra, import d’un fichier et aperçu avant lecture |
 | `src/features/review` | Image de la page et cadre autour d’une ligne |
 | `src/features/receipt` | Écran du ticket de caisse et ses textes |
 | `src/features/dental` | Écran du devis dentaire et ses textes |
+| `src/features/optical` | Écran du devis d’optique et ses textes |
 | `src/features/invoice` | Écran de la facture de soins et ses textes |
-| `src/features/form` | Champ de formulaire et ligne de résultat communs au devis et à la facture |
+| `src/features/form` | Champ de formulaire et ligne de résultat communs aux devis et à la facture |
 | `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` |
 | `src/examples` | Documents inventés pour la démonstration |
@@ -47,13 +49,13 @@ lecteur prévu côté serveur (PaddleOCR) devra le produire aussi.
 3. `checkQuote` applique les [contrôles](DENTAL-QUOTE.md) avec la date du jour.
 4. `features/dental/text.ts` écrit les phrases et les questions.
 
-Les listes des honoraires limites et des bases de remboursement font partie du
-code de l’application. Les consulter ne demande aucune requête.
+Les listes des honoraires limites, des bases de remboursement et des prix limites
+de l’optique font partie du code de l’application. Les consulter ne demande aucune requête.
 
 Le premier écran, `DocumentList`, liste les documents par groupe : santé, puis
 achats. La liste est dans `features/choice/documents.ts`, un document y est une
 ligne. Chaque document a son adresse dans la page (`#devis-dentaire`,
-`#facture-de-soins`, `#ticket-de-caisse`) : un lien l’ouvre directement, et le
+`#devis-optique`, `#facture-de-soins`, `#ticket-de-caisse`) : un lien l’ouvre directement, et le
 bouton Retour du navigateur revient à la liste. L’adresse ne contient rien
 d’autre que le type de document.
 
@@ -63,6 +65,15 @@ Retour du navigateur laisse alors la page où elle est. Ainsi aucune caméra ni
 lecture ne reste en marche hors de la vue. À l’ouverture d’un document, le curseur
 va sur son titre, et au retour sur celui de la liste. Les écrans sont créés à leur
 première ouverture, puis seulement masqués : la saisie reste en place.
+
+## Devis d’optique
+
+1. Le formulaire garde du texte (`OpticalEntry`).
+2. `confirmOpticalQuote` en fait des valeurs, ou rien pour une case vide, et
+   signale celles qui sont illisibles. Une offre cochée vide n’est pas lue.
+3. `checkOpticalQuote` applique les [contrôles](OPTICAL-QUOTE.md). `lensLimit`
+   retrouve le prix limite d’un verre par son type et sa correction.
+4. `features/optical/text.ts` écrit les phrases et les questions.
 
 ## Facture de soins
 

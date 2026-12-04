@@ -155,7 +155,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("lists every document on the first screen of a small phone", () => visit(async (page) =>
 		{
-			for (const title of ["Devis dentaire", "Facture de soins", "Ticket de caisse"])
+			for (const title of ["Devis dentaire", "Devis d’optique", "Facture de soins", "Ticket de caisse"])
 			{
 				const box = await documentLink(page, title).boundingBox();
 				assert.ok(box !== null && box.y + box.height <= 640, `${title} is below the first screen`);
@@ -358,6 +358,51 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(await fits(), "the form scrolls sideways");
 
 			await button(page, "Vérifier la facture").click();
+			await page.locator(".checks li").first().waitFor();
+			assert.ok(await fits(), "the result scrolls sideways");
+		}, { viewport: { width: 320, height: 640 } }));
+
+		it("checks an optical quote typed by hand", () => visit(async (page) =>
+		{
+			await documentLink(page, "Devis d’optique").click();
+			assert.equal(new URL(page.url()).hash, "#devis-optique");
+			await button(page, "Remplir avec un exemple").click();
+			await button(page, "Vérifier le devis").click();
+			await page.getByText("Prix : 105,00\u00a0€. Prix limite de ce verre pour cette correction : 95,00\u00a0€.").waitFor();
+			assert.equal(await page.locator(".checks li.needs-review").count(), 1);
+
+			// Without its correction, a lens priced between the limits of its design is not checked.
+			await page.locator("#optical-left-sphere").fill("");
+			await page.locator(".checks").waitFor({ state: "detached" });
+			await button(page, "Vérifier le devis").click();
+			await page.getByText("Pour comparer, saisissez : Sphère.", { exact: false }).waitFor();
+			assert.equal(await page.locator(".checks li.needs-review").count(), 0);
+
+			// An empty offer is asked about, and what was typed in it comes back when unticked.
+			const empty = page.getByLabel("Cette partie du devis est vide");
+			await empty.check();
+			assert.equal(await page.locator("#optical-frameCents").count(), 0);
+			await button(page, "Vérifier le devis").click();
+			await page.getByText("Partie vide : l’opticien doit toujours proposer un équipement 100\u00a0% santé.").waitFor();
+			await empty.uncheck();
+			assert.equal(await page.locator("#optical-frameCents").inputValue(), "30,00");
+
+			// A power that cannot be read takes the focus.
+			await page.locator("#optical-right-cylinder").fill("+0,80");
+			await button(page, "Vérifier le devis").click();
+			await page.getByRole("alert").waitFor();
+			assert.equal(await page.evaluate(() => document.activeElement?.id), "optical-right-cylinder");
+		}));
+
+		it("keeps the optical form inside a small phone", () => visit(async (page) =>
+		{
+			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320);
+
+			await documentLink(page, "Devis d’optique").click();
+			await button(page, "Remplir avec un exemple").click();
+			assert.ok(await fits(), "the form scrolls sideways");
+
+			await button(page, "Vérifier le devis").click();
 			await page.locator(".checks li").first().waitFor();
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
