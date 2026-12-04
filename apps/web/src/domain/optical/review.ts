@@ -77,6 +77,26 @@ export function parsePowerInput(text: string): number | null
 	return sign === "" || sign === "+" ? size : -size;
 }
 
+/** Written as on a prescription, sign first: "+0,25", "-2,00", "0,00". */
+function formatPower(hundredths: number): string
+{
+	const size = Math.abs(hundredths);
+	const text = `${Math.floor(size / 100)},${String(size % 100).padStart(2, "0")}`;
+
+	return hundredths > 0 ? `+${text}` : hundredths < 0 ? `-${text}` : text;
+}
+
+/**
+ * The power a quarter of a dioptre up or down. An empty or unreadable value starts from
+ * zero; the power stays within ±30.
+ */
+export function stepPower(text: string, direction: -1 | 1): string
+{
+	const now = parsePowerInput(text) ?? 0;
+
+	return formatPower(Math.min(3000, Math.max(-3000, now + 25 * direction)));
+}
+
 const DESIGNS: readonly LensDesign[] = ["unifocal", "multifocal", "progressive"];
 
 type Parse<T> = (text: string) => T | null;

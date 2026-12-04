@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { confirmOpticalQuote, emptyOpticalEntry, parsePowerInput } from "../../src/domain/optical/review.ts";
+import { confirmOpticalQuote, emptyOpticalEntry, parsePowerInput, stepPower } from "../../src/domain/optical/review.ts";
 import { opticalFrom } from "../support/optical.ts";
 
 describe("a power typed from the prescription", () =>
@@ -22,6 +22,32 @@ describe("a power typed from the prescription", () =>
 		assert.equal(parsePowerInput("2,255"), null);
 		assert.equal(parsePowerInput("40"), null);
 		assert.equal(parsePowerInput("abc"), null);
+	});
+});
+
+describe("a power stepped with the buttons", () =>
+{
+	it("moves by a quarter of a dioptre, written as on a prescription", () =>
+	{
+		assert.equal(stepPower("-2,25", -1), "-2,50");
+		assert.equal(stepPower("+0,25", -1), "0,00");
+		assert.equal(stepPower("plan", 1), "+0,25");
+		assert.equal(stepPower("-0,25", 1), "0,00");
+		assert.equal(stepPower("+9,75", 1), "+10,00");
+	});
+
+	it("starts from zero when the field is empty or unreadable", () =>
+	{
+		assert.equal(stepPower("", 1), "+0,25");
+		assert.equal(stepPower("", -1), "-0,25");
+		assert.equal(stepPower("abc", 1), "+0,25");
+	});
+
+	it("stays within thirty dioptres, and gives what the form reads back", () =>
+	{
+		assert.equal(stepPower("+30,00", 1), "+30,00");
+		assert.equal(stepPower("-30,00", -1), "-30,00");
+		assert.equal(parsePowerInput(stepPower("-2,25", -1)), -250);
 	});
 });
 

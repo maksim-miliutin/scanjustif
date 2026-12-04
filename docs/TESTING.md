@@ -7,7 +7,7 @@
 | Commande | Ce qui est vérifié |
 | --- | --- |
 | `npm run typecheck` | Types de l’application, de la configuration et des tests |
-| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles du devis d’optique et prix limites de la classe A, tête des résultats et questions copiées, champs marqués par une question, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image |
+| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles du devis d’optique et prix limites de la classe A, tête des résultats et questions copiées, champs marqués par une question, sphère et cylindre réglés par quarts, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image |
 | `npm run build` | Build de production |
 | `npm run test:e2e` | Le site construit, dans de vrais navigateurs |
 
@@ -48,7 +48,7 @@ téléphone Android simulé avec Chromium.
 | Chaque contrôle d’un résultat, ticket ou devis, porte sa marque dans la marge | Toutes |
 | Devis : le PDF inventé remplit le formulaire ; le résultat n’apparaît qu’après `J’ai comparé les valeurs`, et le curseur va sur son titre | Toutes |
 | Devis d’optique : le résultat suit la saisie ; l’exemple donne sa question, un verre sans correction n’est pas vérifié, une offre cochée vide reçoit sa question et la saisie revient, un cylindre illisible n’est signalé qu’une fois le champ quitté | Toutes |
-| Devis d’optique : le prix du verre en question est marqué dans le formulaire, et ne l’est plus une fois corrigé | Toutes |
+| Devis d’optique : le prix du verre en question est marqué dans le formulaire, et ne l’est plus une fois corrigé ; trois `−` sur la sphère changent le prix limite du verre | Toutes |
 | Sur un téléphone, `Voir` ouvre le résultat en fenêtre, le curseur va sur son titre, Échap la ferme et rend le curseur à `Voir` ; sur un ordinateur, le résultat est à côté du formulaire | Toutes |
 | À 320 px, le formulaire et le résultat du devis d’optique ne débordent pas | Toutes |
 | Facture : le résultat suit la saisie ; l’exemple donne ses questions, une ligne est lue par son libellé, une date de sortie avant l’entrée est signalée et laissée de côté, la saisie reste après un passage par le devis | Toutes |

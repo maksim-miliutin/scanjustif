@@ -415,6 +415,19 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await page.locator(".field.asks #optical-subtotalCents").count(), 1);
 			await price.fill("105,00");
 
+			// The buttons move the sphere a quarter at a time: at -3,75 the limit of this lens is 105 euros.
+			const lower = button(page, "Diminuer la sphère du verre gauche");
+			for (let step = 0; step < 3; step += 1)
+			{
+				await lower.click();
+			}
+
+			assert.equal(await page.locator("#optical-left-sphere").inputValue(), "-3,75");
+			answer = await openAnswer(page);
+			assert.equal(await answer.locator("li.needs-review").count(), 0);
+			await closeAnswer(page);
+			await page.locator("#optical-left-sphere").fill("-3,00");
+
 			// Without its correction, a lens priced between the limits of its design is not checked.
 			await page.locator("#optical-left-sphere").fill("");
 			answer = await openAnswer(page);

@@ -25,7 +25,9 @@ Elle ne calcule ni le remboursement ni la part de la mutuelle, ne lit pas la par
 Une case vide veut dire « pas saisi ». Une ligne sans prix n’est pas comparée.
 Une date de validité antérieure à la date du devis est refusée. La sphère et le
 cylindre s’écrivent comme sur l’ordonnance, par quarts de dioptrie : `-2,25`,
-`+0,75`, `plan` pour zéro. Un cylindre sans valeur s’écrit `0`.
+`+0,75`, `plan` pour zéro. Un cylindre sans valeur s’écrit `0`. Les boutons `−` et
+`+` de chaque champ ôtent ou ajoutent un quart de dioptrie, à partir de zéro si le
+champ est vide, sans dépasser 30 dioptries.
 
 ## Contrôles
 
@@ -85,8 +87,9 @@ Prix limites vérifiés le 3 décembre 2026.
 1. `Devis d’optique`, `Remplir avec un exemple` : le résultat apparaît tout de
    suite, à droite sur un ordinateur, derrière `Voir` sur un téléphone. Le verre
    gauche `À demander` (105 € pour 95 €), tout le reste `Cohérent`.
-2. Effacer la sphère du verre gauche : ce verre passe en `Non vérifié` et demande
-   la sphère.
+2. Trois fois `−` sur la sphère du verre gauche : elle passe à `-3,75`, le prix
+   limite à 105 € et le verre n’est plus `À demander`. Effacer cette sphère : le
+   verre passe en `Non vérifié` et demande la sphère.
 3. Cocher `Cette partie du devis est vide` : les champs de l’offre disparaissent et
    l’offre reçoit sa question. Décocher : les valeurs reviennent.
 4. `Effacer ce devis`, écrire `+0,80` dans un cylindre, puis quitter le champ : un

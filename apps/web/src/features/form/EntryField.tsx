@@ -20,6 +20,8 @@ type Props = {
 	onLeave?: (() => void) | undefined;
 	/** A question of the result is about this value: the field is marked. */
 	asks?: boolean | undefined;
+	/** Buttons that move the value down and up, named for a screen reader. */
+	stepper?: { down: string; up: string; onStep: (direction: -1 | 1) => void } | undefined;
 };
 
 /** The value a list holds for "absent from the quote". */
@@ -27,7 +29,7 @@ const ABSENT = "absent";
 
 export function EntryField(props: Props)
 {
-	const { id, label, entry, invalid, error, type = "text", decimal, unit, options, canBeAbsent, onChange, onLeave, asks } = props;
+	const { id, label, entry, invalid, error, type = "text", decimal, unit, options, canBeAbsent, onChange, onLeave, asks, stepper } = props;
 	const described = [invalid ? `${id}-error` : "", asks ? `${id}-asks` : ""].filter((each) => each !== "").join(" ") || undefined;
 	const input = (
 		<input
@@ -54,7 +56,17 @@ export function EntryField(props: Props)
 				</span>
 			)}
 			{options === undefined ? (
-				unit === undefined ? (
+				stepper !== undefined ? (
+					<div className="stepper">
+						<button type="button" aria-label={stepper.down} onClick={() => stepper.onStep(-1)}>
+							−
+						</button>
+						{input}
+						<button type="button" aria-label={stepper.up} onClick={() => stepper.onStep(1)}>
+							+
+						</button>
+					</div>
+				) : unit === undefined ? (
 					input
 				) : (
 					<div className="unit">

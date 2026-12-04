@@ -1,5 +1,5 @@
 import type { Entry } from "../../domain/documents/entry.ts";
-import type { LensEntry, OpticalEntry, OpticalProblem } from "../../domain/optical/review.ts";
+import { stepPower, type LensEntry, type OpticalEntry, type OpticalProblem } from "../../domain/optical/review.ts";
 import type { DocumentFieldName, LensFieldName, Side } from "../../domain/optical/types.ts";
 import { EntryField } from "../form/EntryField.tsx";
 import { opticalFieldId } from "./marks.ts";
@@ -46,6 +46,9 @@ const LENS: readonly (readonly [LensFieldName, Control])[] = [
 
 const SIDES: Record<Side, string> = { right: "Verre droit", left: "Verre gauche" };
 
+/** How the buttons of a power name it: "Diminuer la sphère du verre droit". */
+const POWERS: Partial<Record<LensFieldName, string>> = { sphere: "la sphère", cylinder: "le cylindre" };
+
 export { opticalFieldId };
 
 type Props = {
@@ -89,7 +92,7 @@ export function OpticalFields({ entry, invalid, onChange, onLeave, asked }: Prop
 		return (
 			<fieldset key={side} className="lens">
 				<legend>{SIDES[side]}</legend>
-				<div className="trio">
+				<div className="lens-grid">
 					{LENS.map(([name, control]) => (
 						<EntryField
 							key={name}
@@ -101,6 +104,15 @@ export function OpticalFields({ entry, invalid, onChange, onLeave, asked }: Prop
 							onChange={(changed) => change(name, changed)}
 							onLeave={() => onLeave(opticalFieldId(side, name))}
 							asks={asked.has(opticalFieldId(side, name))}
+							stepper={
+								POWERS[name] === undefined
+									? undefined
+									: {
+										down: `Diminuer ${POWERS[name]} du ${SIDES[side].toLowerCase()}`,
+										up: `Augmenter ${POWERS[name]} du ${SIDES[side].toLowerCase()}`,
+										onStep: (direction) => change(name, { text: stepPower(entry[side][name].text, direction), absent: false }),
+									}
+							}
 						/>
 					))}
 				</div>

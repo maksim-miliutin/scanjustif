@@ -1083,29 +1083,13 @@ fieldset .lens legend
 	font-size: 1.05rem;
 }
 
-/* Short figures side by side, even on a small phone: a whole row for the first. */
-.trio,
+/* Short figures side by side, even on a small phone. */
 .pairs
 {
 	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	column-gap: 0.6rem;
 	align-items: end;
-}
-
-.trio
-{
-	clear: both;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.trio > .field:first-child
-{
-	grid-column: 1 / -1;
-}
-
-.pairs
-{
-	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /*
@@ -1311,4 +1295,62 @@ label.absent.asks
 	padding: 0.35rem 0.6rem;
 	border-radius: 0.6rem;
 	box-shadow: inset 0 0 0 2px var(--ask);
+}
+
+/*
+ * A lens: its design on a whole row, its sphere and cylinder side by side, each with
+ * buttons a quarter of a dioptre down and up, then its price.
+ */
+.lens-grid
+{
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: 0.6rem;
+	align-items: end;
+	clear: both;
+}
+
+.lens-grid > .field:first-child
+{
+	grid-column: 1 / -1;
+}
+
+.stepper
+{
+	display: grid;
+	grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+	border-block-end: 2px solid var(--line);
+	border-radius: var(--radius) var(--radius) 0.2rem 0.2rem;
+	background: var(--field);
+}
+
+.stepper:has([aria-invalid="true"])
+{
+	border-block-end-color: var(--error);
+}
+
+.stepper input:not([type="checkbox"])
+{
+	min-width: 0;
+	padding-inline: 0;
+	border: 0;
+	background: transparent;
+	text-align: center;
+}
+
+.stepper button
+{
+	min-height: 3rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius);
+	color: var(--heading);
+	background: transparent;
+	font-size: 1.4rem;
+	line-height: 1;
+}
+
+.stepper button:hover
+{
+	background: var(--rule);
 }
