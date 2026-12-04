@@ -49,6 +49,11 @@ lecteur prévu côté serveur (PaddleOCR) devra le produire aussi.
 3. `checkQuote` applique les [contrôles](DENTAL-QUOTE.md) avec la date du jour.
 4. `features/dental/text.ts` écrit les phrases et les questions.
 
+Après la lecture d’un PDF ou d’une photo, le résultat attend : la lecture peut se
+tromper, et aucun point ne doit être dit `Cohérent` sur une valeur que la
+personne n’a pas comparée au devis. Il apparaît après `J’ai comparé les valeurs`.
+Une valeur tapée à la main, ou l’exemple, ne demande pas cette étape.
+
 Les listes des honoraires limites, des bases de remboursement et des prix limites
 de l’optique font partie du code de l’application. Les consulter ne demande aucune requête.
 
@@ -74,7 +79,7 @@ d’abord ce qu’il faut demander et ce qui n’a pas pu être vérifié, puis 
 points cohérents sous une ligne qui s’ouvre. Les phrases de la tête sont dans
 `features/form/questions.ts`.
 
-Le devis d’optique et la facture n’ont pas de bouton pour vérifier : le résultat
+Les devis et la facture n’ont pas de bouton pour vérifier : le résultat
 est recalculé à chaque changement du formulaire. `Workspace` place le formulaire
 et le résultat côte à côte à partir de 64rem, le résultat restant en vue. Plus
 étroit, une barre en bas dit le résultat en une ligne, et `Voir` l’ouvre en

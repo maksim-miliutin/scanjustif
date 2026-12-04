@@ -355,6 +355,7 @@ button
 
 /* The main step of a screen: what sends the form, or opens the next view. */
 button[type="submit"],
+button.main,
 .sticky > button:first-child
 {
 	color: var(--on-action);

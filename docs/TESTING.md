@@ -39,14 +39,14 @@ téléphone Android simulé avec Chromium.
 | Changer de caméra, photographier, la caméra s’éteint | Chromium, caméras de test |
 | Résultat : la question vient d’abord, les points cohérents sont repliés et s’ouvrent, `Copier les questions` copie les questions numérotées | Chromium |
 | Devis : pendant la visée, le bouton Retour ne quitte pas la page ; la caméra s’éteint à la fermeture et à la prise de vue, puis l’image de test, sans tableau, donne un message | Chromium, caméras de test |
-| Devis : la saisie retire le résultat, un montant illisible reçoit le curseur, les valeurs restent après un passage par le ticket | Toutes |
+| Devis : le résultat suit la saisie, un montant illisible est signalé et laissé de côté, les valeurs restent après un passage par le ticket | Toutes |
 | À 320 px, le formulaire et le résultat du devis ne débordent pas | Toutes |
 | Les icônes et l’image d’aperçu des liens sont servies | Toutes |
 | Devis : une lecture annulée ne change rien, une image sans tableau donne un message, la photo inventée remplit le formulaire avec le vrai Tesseract.js | Toutes |
 | Devis : la photo inventée, tournée d’un quart de tour, est relue dans le bon sens | Toutes |
 | `Choisir un fichier`, en français quelle que soit la langue de l’appareil, ouvre le choix du fichier au toucher et au clavier | Toutes |
 | Chaque contrôle d’un résultat, ticket ou devis, porte sa marque dans la marge | Toutes |
-| Devis : le PDF inventé remplit le formulaire | Toutes |
+| Devis : le PDF inventé remplit le formulaire ; le résultat n’apparaît qu’après `J’ai comparé les valeurs`, et le curseur va sur son titre | Toutes |
 | Devis d’optique : le résultat suit la saisie ; l’exemple donne sa question, un verre sans correction n’est pas vérifié, une offre cochée vide reçoit sa question et la saisie revient, un cylindre illisible n’est signalé qu’une fois le champ quitté | Toutes |
 | Sur un téléphone, `Voir` ouvre le résultat en fenêtre, le curseur va sur son titre, Échap la ferme et rend le curseur à `Voir` ; sur un ordinateur, le résultat est à côté du formulaire | Toutes |
 | À 320 px, le formulaire et le résultat du devis d’optique ne débordent pas | Toutes |

@@ -77,13 +77,16 @@ export const fieldId = (line: number | null, name: LineFieldName | DocumentField
 
 type Props = {
 	entry: QuoteEntry;
+	/** Values to flag as unreadable. */
 	invalid: readonly EntryProblem[];
 	onChange: (entry: QuoteEntry) => void;
+	/** When the person leaves a field, by its id. */
+	onLeave: (id: string) => void;
 	onAddLine: () => void;
 	onRemoveLine: (index: number) => void;
 };
 
-export function QuoteFields({ entry, invalid, onChange, onAddLine, onRemoveLine }: Props)
+export function QuoteFields({ entry, invalid, onChange, onLeave, onAddLine, onRemoveLine }: Props)
 {
 	const isInvalid = (line: number | null, name: LineFieldName | DocumentFieldName) =>
 		invalid.some((problem) => problem.line === line && problem.name === name);
@@ -99,6 +102,7 @@ export function QuoteFields({ entry, invalid, onChange, onAddLine, onRemoveLine 
 				invalid={isInvalid(null, name)}
 				{...control}
 				onChange={(changed) => onChange({ ...entry, document: { ...entry.document, [name]: changed } })}
+				onLeave={() => onLeave(fieldId(null, name))}
 			/>
 		);
 	}
@@ -129,6 +133,7 @@ export function QuoteFields({ entry, invalid, onChange, onAddLine, onRemoveLine 
 								invalid={isInvalid(index + 1, name)}
 								{...control}
 								onChange={(changed) => changeLine(index, name, changed)}
+								onLeave={() => onLeave(fieldId(index + 1, name))}
 							/>
 						))}
 					</div>

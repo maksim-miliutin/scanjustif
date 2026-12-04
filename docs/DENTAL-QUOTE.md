@@ -216,27 +216,30 @@ Bases de remboursement :
 
 ## À vérifier à la main
 
-1. `Devis dentaire`, `Remplir avec un exemple`, `Vérifier le devis` : des points
-   `À demander` apparaissent, dont la base de 90,00 € de la ligne 2 (base
-   officielle 70,00 €), et la ligne 3, en panier 3 avec « Aucun », est `Cohérent`
-   pour la liste officielle.
-2. Changer une valeur : l’ancien résultat disparaît.
-3. Sous `Valable jusqu’au`, cocher `Absent du devis`, puis vérifier : la validité
-   est `À demander`.
-4. Écrire des lettres dans un montant : un message apparaît et le curseur va sur
-   ce champ.
+1. `Devis dentaire`, `Remplir avec un exemple` : le résultat apparaît tout de
+   suite (à droite sur un ordinateur, derrière `Voir` sur un téléphone). Des points
+   `À demander`, dont la base de 90,00 € de la ligne 2 (base officielle 70,00 €),
+   et la ligne 3, en panier 3 avec « Aucun », est `Cohérent` pour la liste
+   officielle.
+2. Changer une valeur : le résultat suit.
+3. Sous `Valable jusqu’au`, cocher `Absent du devis` : la validité est
+   `À demander`.
+4. Écrire des lettres dans un montant, puis quitter le champ : un message apparaît
+   sous le champ, et le résultat dit qu’une valeur illisible n’est pas prise en
+   compte.
 5. Passer à `Ticket de caisse` puis revenir : les valeurs sont encore là.
 6. `Copier la question`, puis coller dans une autre application. Si le navigateur
    refuse, un message invite à sélectionner le texte.
 7. `Effacer ce devis` : le formulaire est vide.
 8. Au clavier seul : tous les champs et boutons sont atteignables.
 9. Sur un téléphone et à 320 px de large : aucun défilement horizontal, et le
-   champ actif n’est pas caché par le bouton principal.
+   champ actif n’est pas caché par la barre du bas.
 10. `Lire un devis (PDF ou photo)` avec `fixtures/devis-fictif.pdf` : trois lignes
    et les totaux sont remplis, le message cite la page 2. Avec
    `fixtures/devis-fictif.png` : la barre de progression avance, puis les mêmes
    valeurs sont remplies et le message prévient des erreurs de lecture.
-   `Annuler` pendant la lecture laisse le formulaire vide.
+   `Annuler` pendant la lecture laisse le formulaire vide. Après une lecture, le
+   résultat demande `J’ai comparé les valeurs` avant de s’afficher.
 11. Avec un devis personnel, sans l’ajouter au dépôt : chaque rubrique utile a une
    place dans le formulaire, le montant non remboursé suit bien la formule de D4,
    et le PDF d’un logiciel de cabinet est lu valeur par valeur sans écart.

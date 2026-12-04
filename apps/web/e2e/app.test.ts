@@ -297,21 +297,22 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(pixels > 15_000_000 && pixels <= 16_000_000, `${pixels} pixels kept`);
 		}));
 
-		it("checks a dental quote typed by hand", () => visit(async (page) =>
+		it("answers a dental quote while it is typed", () => visit(async (page) =>
 		{
 			await documentLink(page, "Devis dentaire").click();
 			await button(page, "Remplir avec un exemple").click();
-			await button(page, "Vérifier le devis").click();
-			const above = page.getByText("Honoraires de 620,00 €, au-dessus de la limite indiquée de 566,50 €.");
+			let answer = await openAnswer(page);
+			const above = answer.getByText("Honoraires de 620,00 €, au-dessus de la limite indiquée de 566,50 €.");
 			await above.waitFor();
+			await closeAnswer(page);
 
-			// The result spoke of the earlier value, so typing removes it.
+			// A value that cannot be read is flagged and left out of the answer.
 			const fee = page.locator("#dental-1-feeCents");
 			await fee.fill("abc");
-			await page.locator(".checks").waitFor({ state: "detached" });
-			await button(page, "Vérifier le devis").click();
-			await page.getByRole("alert").waitFor();
-			assert.equal(await page.evaluate(() => document.activeElement?.id), "dental-1-feeCents");
+			await page.locator("#dental-1-feeCents-error").waitFor();
+			answer = await openAnswer(page);
+			await answer.getByText("Une valeur illisible n’est pas prise en compte", { exact: false }).waitFor();
+			await closeAnswer(page);
 
 			await fee.fill("550,00");
 			await allDocuments(page).click();
@@ -321,8 +322,8 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await documentLink(page, "Devis dentaire").click();
 			assert.equal(await fee.inputValue(), "550,00");
 
-			await button(page, "Vérifier le devis").click();
-			await page.locator(".checks li.needs-review").first().waitFor();
+			answer = await openAnswer(page);
+			await answer.locator("li.needs-review").first().waitFor();
 			assert.equal(await above.count(), 0);
 			// Each outcome has its mark beside it: a tick, a question mark or dots.
 			const outcomes = await marks(page);
@@ -338,8 +339,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await button(page, "Remplir avec un exemple").click();
 			assert.ok(await fits(), "the form scrolls sideways");
 
-			await button(page, "Vérifier le devis").click();
-			await page.locator(".verdict").waitFor();
+			await (await openAnswer(page)).locator(".verdict").waitFor();
 			await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
@@ -541,8 +541,13 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await page.locator("#dental-3-limitCents").inputValue(), "Aucun");
 			assert.equal(await page.locator("#dental-totalRestCents").inputValue(), "724,00");
 
-			await button(page, "Vérifier le devis").click();
-			await page.locator(".verdict").waitFor();
+			// Values read from a file give no result until the person has compared them.
+			const answer = await openAnswer(page);
+			await answer.getByText("Comparez les valeurs lues avec votre devis", { exact: false }).waitFor();
+			assert.equal(await answer.locator(".checks").count(), 0);
+			await answer.getByRole("button", { name: "J’ai comparé les valeurs", exact: true }).click();
+			await answer.locator(".verdict").waitFor();
+			assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Points à vérifier");
 		}));
 
 		// WebKit offers no test camera, nor a clipboard to read. On an iPhone these stay checks by hand.
