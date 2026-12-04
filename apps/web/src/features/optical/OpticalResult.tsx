@@ -1,9 +1,6 @@
-import { useEffect, useRef } from "react";
-
-import { formatIsoDate, localDay } from "../../domain/documents/dates.ts";
-import { checkOpticalQuote, type OpticalCheck } from "../../domain/optical/check.ts";
+import { formatIsoDate } from "../../domain/documents/dates.ts";
+import type { OpticalCheck } from "../../domain/optical/check.ts";
 import { OPTICAL_LIMITS_CHECKED_ON } from "../../domain/optical/limits.ts";
-import type { OpticalQuote } from "../../domain/optical/types.ts";
 import { useQuestionCopy } from "../form/CheckItem.tsx";
 import { CheckGroup, Verdict } from "../form/Verdict.tsx";
 import { checkTitle, describeCheck, questionFor } from "./text.ts";
@@ -14,23 +11,14 @@ const GROUPS: readonly { title: string; holds: (check: OpticalCheck) => boolean 
 	{ title: "Offre 100 % santé", holds: (check) => check.ruleId !== "O1" && check.ruleId !== "O2" },
 ];
 
-export function OpticalResult({ quote }: { quote: OpticalQuote })
+/** The answer for an optical quote as it is typed: its heading is the workspace's. */
+export function OpticalResult({ checks }: { checks: readonly OpticalCheck[] })
 {
-	const heading = useRef<HTMLHeadingElement>(null);
 	const { copy, copyQuestion } = useQuestionCopy();
-	useEffect(() =>
-	{
-		heading.current?.focus();
-	}, [quote]);
-
-	const checks = checkOpticalQuote(quote, localDay(new Date()));
 	const key = (check: OpticalCheck) => `${check.ruleId}-${check.item ?? "quote"}`;
 
 	return (
-		<section className="result checks" aria-labelledby="optical-result-title">
-			<h2 id="optical-result-title" ref={heading} tabIndex={-1}>
-				Points à vérifier
-			</h2>
+		<div className="result checks">
 			<Verdict
 				checks={checks.map((check) => ({ status: check.status, question: questionFor(check), context: checkTitle(check) }))}
 				who="à votre opticien, avant de commander."
@@ -55,6 +43,6 @@ export function OpticalResult({ quote }: { quote: OpticalQuote })
 				l’équipement : en cas de doute, demandez à votre opticien. Prix limites vérifiés le{" "}
 				{formatIsoDate(OPTICAL_LIMITS_CHECKED_ON)}.
 			</p>
-		</section>
+		</div>
 	);
 }

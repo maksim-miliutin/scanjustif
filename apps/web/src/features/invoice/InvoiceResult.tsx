@@ -1,23 +1,15 @@
-import { useEffect, useRef } from "react";
-
 import { formatIsoDate } from "../../domain/documents/dates.ts";
-import { checkInvoice, type InvoiceCheck } from "../../domain/invoice/check.ts";
+import type { InvoiceCheck } from "../../domain/invoice/check.ts";
 import { INVOICE_RATES_CHECKED_ON } from "../../domain/invoice/rates.ts";
 import type { Invoice } from "../../domain/invoice/types.ts";
 import { useQuestionCopy } from "../form/CheckItem.tsx";
 import { CheckGroup, Verdict } from "../form/Verdict.tsx";
 import { describeCheck, groupTitle, INVOICE_RULE_TITLES, questionFor, uncheckedNotice } from "./text.ts";
 
-export function InvoiceResult({ invoice }: { invoice: Invoice })
+/** The answer for an invoice as it is typed: its heading is the workspace's. */
+export function InvoiceResult({ invoice, checks }: { invoice: Invoice; checks: readonly InvoiceCheck[] })
 {
-	const heading = useRef<HTMLHeadingElement>(null);
 	const { copy, copyQuestion } = useQuestionCopy();
-	useEffect(() =>
-	{
-		heading.current?.focus();
-	}, [invoice]);
-
-	const checks = checkInvoice(invoice);
 	// Where a question is, without any value typed, so that copying all of them copies no amount or label.
 	const context = (check: InvoiceCheck) =>
 		`${check.line === null ? "Facture" : `Ligne ${check.line}`}, ${INVOICE_RULE_TITLES[check.ruleId].toLowerCase()}`;
@@ -26,10 +18,7 @@ export function InvoiceResult({ invoice }: { invoice: Invoice })
 	const unchecked = uncheckedNotice(invoice.lines.length - (groups.length - 1));
 
 	return (
-		<section className="result checks" aria-labelledby="invoice-result-title">
-			<h2 id="invoice-result-title" ref={heading} tabIndex={-1}>
-				Points à vérifier
-			</h2>
+		<div className="result checks">
 			<Verdict
 				checks={checks.map((check) => ({ status: check.status, question: questionFor(check), context: context(check) }))}
 				who="avant de payer."
@@ -57,6 +46,6 @@ export function InvoiceResult({ invoice }: { invoice: Invoice })
 				de doute, demandez au professionnel ou à l’établissement. Montants officiels vérifiés le{" "}
 				{formatIsoDate(INVOICE_RATES_CHECKED_ON)}.
 			</p>
-		</section>
+		</div>
 	);
 }

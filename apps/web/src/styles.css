@@ -74,6 +74,8 @@
 	--question: light-dark(#fffaf0, #2a2116);
 	/* A highlighter on paper: the questions to ask. */
 	--mark: light-dark(#ffe17a, #5c4a12);
+	/* The question sign on the bar, on --action. */
+	--bar-sign: light-dark(#ffe17a, #0e141c);
 	--radius: 0.75rem;
 
 	color: var(--text);
@@ -87,7 +89,7 @@ body
 
 main
 {
-	max-width: 62rem;
+	max-width: 74rem;
 	margin: 0 auto;
 	padding-block-end: 1rem;
 }
@@ -521,6 +523,7 @@ legend
 {
 	padding: 0;
 	border: 0;
+	background: none;
 	font-size: 0.85rem;
 	font-weight: 600;
 }
@@ -680,6 +683,164 @@ legend
 .invoice
 {
 	max-width: 40rem;
+}
+
+/*
+ * The form and its answer. On a wide screen they stand side by side and the answer
+ * stays in sight. On a phone a bar at the bottom tells the answer and opens it over
+ * the form, as a sheet.
+ */
+@media (min-width: 64rem)
+{
+	.quote,
+	.optical,
+	.invoice
+	{
+		max-width: none;
+	}
+
+	.workspace
+	{
+		display: grid;
+		grid-template-columns: minmax(0, 42rem) minmax(20rem, 1fr);
+		gap: 2.5rem;
+		align-items: start;
+	}
+
+	.answer
+	{
+		position: sticky;
+		top: 1rem;
+		max-height: calc(100vh - 2rem);
+		overflow: auto;
+		padding: 0.25rem 1.25rem 1rem;
+		border-radius: 1rem;
+		background: var(--tint);
+	}
+}
+
+.answer > h2
+{
+	margin-block-start: 0.75rem;
+	font-size: 1.1rem;
+}
+
+.answer .verdict-line
+{
+	margin-block: 0 0.75rem;
+}
+
+.answer.sheet
+{
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 3;
+	max-height: 88vh;
+	overflow: auto;
+	padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+	border-radius: 1.25rem 1.25rem 0 0;
+	background: var(--paper);
+	box-shadow: 0 -0.5rem 2rem rgb(16 22 31 / 0.3);
+	overscroll-behavior: contain;
+}
+
+.answer .close
+{
+	width: 100%;
+}
+
+.scrim
+{
+	position: fixed;
+	inset: 0;
+	z-index: 2;
+	background: rgb(16 22 31 / 0.45);
+}
+
+/* The answer in one line, under the thumb. */
+.live-bar
+{
+	position: sticky;
+	bottom: 0.75rem;
+	z-index: 1;
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	margin-block-start: 1rem;
+	padding: 0.6rem 0.6rem 0.6rem 1rem;
+	border-radius: 1rem;
+	color: var(--on-action);
+	background: var(--action);
+	box-shadow: 0 0.5rem 1.5rem rgb(16 22 31 / 0.25);
+}
+
+.live-bar p
+{
+	display: flex;
+	flex: 1;
+	gap: 0.6rem;
+	align-items: center;
+	margin: 0;
+	line-height: 1.3;
+}
+
+.live-bar p > span:last-child
+{
+	display: grid;
+}
+
+.live-bar p > span:last-child > span
+{
+	font-size: 0.875rem;
+	opacity: 0.85;
+}
+
+.live-bar .sign
+{
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+}
+
+.live-bar .sign.asking
+{
+	box-sizing: border-box;
+	border: 2px solid var(--bar-sign);
+	border-radius: 50%;
+	background: none;
+	mask: none;
+}
+
+.live-bar .sign.asking::before
+{
+	content: "?";
+	display: block;
+	color: var(--bar-sign);
+	font-family: "Bitter", Georgia, serif;
+	font-size: 0.8rem;
+	font-weight: 700;
+	line-height: 1rem;
+	text-align: center;
+}
+
+.live-bar button
+{
+	flex: none;
+	border-color: var(--mark);
+	color: var(--text);
+	background: var(--mark);
+}
+
+.visually-hidden
+{
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 .quote fieldset,

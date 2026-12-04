@@ -47,9 +47,10 @@ téléphone Android simulé avec Chromium.
 | `Choisir un fichier`, en français quelle que soit la langue de l’appareil, ouvre le choix du fichier au toucher et au clavier | Toutes |
 | Chaque contrôle d’un résultat, ticket ou devis, porte sa marque dans la marge | Toutes |
 | Devis : le PDF inventé remplit le formulaire | Toutes |
-| Devis d’optique : l’exemple donne sa question, un verre sans correction n’est pas vérifié, une offre cochée vide reçoit sa question et la saisie revient, une sphère illisible reçoit le curseur | Toutes |
+| Devis d’optique : le résultat suit la saisie ; l’exemple donne sa question, un verre sans correction n’est pas vérifié, une offre cochée vide reçoit sa question et la saisie revient, un cylindre illisible n’est signalé qu’une fois le champ quitté | Toutes |
+| Sur un téléphone, `Voir` ouvre le résultat en fenêtre, le curseur va sur son titre, Échap la ferme et rend le curseur à `Voir` ; sur un ordinateur, le résultat est à côté du formulaire | Toutes |
 | À 320 px, le formulaire et le résultat du devis d’optique ne débordent pas | Toutes |
-| Facture : l’exemple donne ses questions, une ligne est lue par son libellé, une date de sortie avant l’entrée reçoit le curseur, la saisie reste après un passage par le devis | Toutes |
+| Facture : le résultat suit la saisie ; l’exemple donne ses questions, une ligne est lue par son libellé, une date de sortie avant l’entrée est signalée et laissée de côté, la saisie reste après un passage par le devis | Toutes |
 | À 320 px, le formulaire et le résultat de la facture ne débordent pas | Toutes |
 
 Après chaque essai : aucune erreur dans la page, aucun fichier manquant, aucune

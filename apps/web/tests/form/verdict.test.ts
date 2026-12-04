@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { questionsText, tallyOf, verdictLine } from "../../src/features/form/questions.ts";
+import { typedAny } from "../../src/domain/documents/entry.ts";
+import { barOf, questionsText, tallyOf, verdictLine } from "../../src/features/form/questions.ts";
 
 describe("the head of a result", () =>
 {
@@ -33,5 +34,30 @@ describe("the head of a result", () =>
 			]),
 			"1. Verre gauche : Pouvez-vous le vérifier ?\n2. Validité du devis : Jusqu’à quelle date ?",
 		);
+	});
+
+	it("tells the answer in one line on the bar, and says what to do before anything is typed", () =>
+	{
+		assert.deepEqual(barOf([], false), {
+			summary: "Commencez la saisie",
+			detail: "Le résultat se met à jour pendant la saisie.",
+			asking: false,
+		});
+		assert.deepEqual(
+			barOf([{ status: "needs-review" }, { status: "consistent" }, { status: "consistent" }], true),
+			{ summary: "Une question à poser", detail: "2 cohérents", asking: true },
+		);
+		assert.deepEqual(barOf([{ status: "incomplete" }, { status: "consistent" }], true), {
+			summary: "Rien à demander pour l’instant",
+			detail: "1 non vérifié, 1 cohérent",
+			asking: false,
+		});
+	});
+
+	it("starts once anything is typed or marked absent", () =>
+	{
+		assert.equal(typedAny([{ text: "", absent: false }, { text: "  ", absent: false }]), false);
+		assert.equal(typedAny([{ text: "", absent: false }, { text: "3", absent: false }]), true);
+		assert.equal(typedAny([{ text: "", absent: true }]), true);
 	});
 });

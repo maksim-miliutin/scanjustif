@@ -30,13 +30,16 @@ export const invoiceFieldId = (line: number | null, name: LineFieldName | Docume
 
 type Props = {
 	entry: InvoiceEntry;
+	/** Values to flag as unreadable. */
 	invalid: readonly InvoiceProblem[];
 	onChange: (entry: InvoiceEntry) => void;
+	/** When the person leaves a field, by its id. */
+	onLeave: (id: string) => void;
 	onAddLine: () => void;
 	onRemoveLine: (index: number) => void;
 };
 
-export function InvoiceFields({ entry, invalid, onChange, onAddLine, onRemoveLine }: Props)
+export function InvoiceFields({ entry, invalid, onChange, onLeave, onAddLine, onRemoveLine }: Props)
 {
 	const isInvalid = (line: number | null, name: LineFieldName | DocumentFieldName) =>
 		invalid.some((problem) => problem.line === line && problem.name === name);
@@ -52,6 +55,7 @@ export function InvoiceFields({ entry, invalid, onChange, onAddLine, onRemoveLin
 				invalid={isInvalid(null, name)}
 				{...control}
 				onChange={(changed) => onChange({ ...entry, document: { ...entry.document, [name]: changed } })}
+				onLeave={() => onLeave(invoiceFieldId(null, name))}
 			/>
 		);
 	}
@@ -81,6 +85,7 @@ export function InvoiceFields({ entry, invalid, onChange, onAddLine, onRemoveLin
 								invalid={isInvalid(index + 1, name)}
 								{...control}
 								onChange={(changed) => changeLine(index, name, changed)}
+								onLeave={() => onLeave(invoiceFieldId(index + 1, name))}
 							/>
 						))}
 					</div>

@@ -16,6 +16,8 @@ type Props = {
 	/** Offers to mark the value as absent from the dental quote. A list offers it as a choice. */
 	canBeAbsent?: boolean;
 	onChange: (entry: Entry) => void;
+	/** When the person leaves the field. */
+	onLeave?: (() => void) | undefined;
 };
 
 /** The value a list holds for "absent from the quote". */
@@ -23,7 +25,7 @@ const ABSENT = "absent";
 
 export function EntryField(props: Props)
 {
-	const { id, label, entry, invalid, error, type = "text", decimal, unit, options, canBeAbsent, onChange } = props;
+	const { id, label, entry, invalid, error, type = "text", decimal, unit, options, canBeAbsent, onChange, onLeave } = props;
 	const described = invalid ? `${id}-error` : undefined;
 	const input = (
 		<input
@@ -36,6 +38,7 @@ export function EntryField(props: Props)
 			aria-invalid={invalid}
 			aria-describedby={described}
 			onChange={(event) => onChange({ text: event.target.value, absent: false })}
+			onBlur={onLeave}
 		/>
 	);
 
@@ -57,6 +60,7 @@ export function EntryField(props: Props)
 					value={entry.absent ? ABSENT : entry.text}
 					aria-invalid={invalid}
 					aria-describedby={described}
+					onBlur={onLeave}
 					onChange={(event) =>
 					{
 						const absent = event.target.value === ABSENT;

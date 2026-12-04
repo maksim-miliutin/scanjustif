@@ -60,6 +60,8 @@ describe("colours", () =>
 		check("text", "question", 4.5);
 		check("text", "mark", 4.5);
 		check("on-action", "action", 4.5);
+		// The sign of the bar is drawn, not read: 3 to 1 is enough.
+		check("bar-sign", "action", 3);
 	});
 
 	it("keep the edge of a field visible", () =>

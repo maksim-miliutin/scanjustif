@@ -82,12 +82,14 @@ Prix limites vérifiés le 3 décembre 2026.
 
 ## À vérifier à la main
 
-1. `Devis d’optique`, `Remplir avec un exemple`, `Vérifier le devis` : le verre
+1. `Devis d’optique`, `Remplir avec un exemple` : le résultat apparaît tout de
+   suite, à droite sur un ordinateur, derrière `Voir` sur un téléphone. Le verre
    gauche `À demander` (105 € pour 95 €), tout le reste `Cohérent`.
-2. Effacer la sphère du verre gauche, puis vérifier : ce verre passe en
-   `Non vérifié` et demande la sphère.
+2. Effacer la sphère du verre gauche : ce verre passe en `Non vérifié` et demande
+   la sphère.
 3. Cocher `Cette partie du devis est vide` : les champs de l’offre disparaissent et
    l’offre reçoit sa question. Décocher : les valeurs reviennent.
-4. Écrire `+0,80` dans un cylindre : un message apparaît et le curseur va sur ce
-   champ.
-5. Sur un téléphone, à la verticale : rien ne déborde sur le côté.
+4. `Effacer ce devis`, écrire `+0,80` dans un cylindre, puis quitter le champ : un
+   message apparaît sous le champ, pas avant.
+5. Sur un téléphone, à la verticale : rien ne déborde sur le côté ; `Voir` ouvre le
+   résultat par-dessus le formulaire, Échap ou `Revenir à la saisie` le referme.

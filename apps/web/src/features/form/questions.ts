@@ -34,3 +34,18 @@ export function questionsText(checks: readonly Asked[]): string
 		.map((check, index) => `${index + 1}. ${check.context} : ${check.question}`)
 		.join("\n");
 }
+
+/** The answer in one line and a quieter second one, for the bar of a phone. */
+export function barOf(checks: readonly { status: Outcome }[], started: boolean): { summary: string; detail: string; asking: boolean }
+{
+	if (!started)
+	{
+		return { summary: "Commencez la saisie", detail: "Le résultat se met à jour pendant la saisie.", asking: false };
+	}
+
+	const count = (status: Outcome) => checks.filter((check) => check.status === status).length;
+	const asked = count("needs-review");
+	const others = (["incomplete", "consistent"] as const).filter((status) => count(status) > 0).map((status) => tallyOf(status, count(status)));
+
+	return { summary: verdictLine(asked, count("incomplete")), detail: others.join(", "), asking: asked > 0 };
+}

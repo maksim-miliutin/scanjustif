@@ -1,105 +1,97 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
-import {
-	confirmInvoice,
-	emptyInvoiceEntry,
-	emptyInvoiceLine,
-	type InvoiceConfirmation,
-	type InvoiceEntry,
-} from "../../domain/invoice/review.ts";
+import { typedAny } from "../../domain/documents/entry.ts";
+import { checkInvoice } from "../../domain/invoice/check.ts";
+import { confirmInvoice, emptyInvoiceEntry, emptyInvoiceLine, type InvoiceEntry } from "../../domain/invoice/review.ts";
 import { exampleInvoice } from "../../examples/invoice.ts";
+import { barOf } from "../form/questions.ts";
+import { useLeftFields } from "../form/useLeftFields.ts";
+import { Unreadable, Waiting } from "../form/Waiting.tsx";
+import { Workspace } from "../form/Workspace.tsx";
 import { invoiceFieldId, InvoiceFields } from "./InvoiceFields.tsx";
 import { InvoiceResult } from "./InvoiceResult.tsx";
+
+function controls(entry: InvoiceEntry)
+{
+	return [...Object.values(entry.document), ...entry.lines.flatMap((line) => Object.values(line))];
+}
 
 export function InvoicePage()
 {
 	const [entry, setEntry] = useState(emptyInvoiceEntry);
-	// Something was typed, so the example must not replace it.
-	const [started, setStarted] = useState(false);
 	const [fictitious, setFictitious] = useState(false);
-	const [confirmation, setConfirmation] = useState<InvoiceConfirmation | null>(null);
+	const fields = useLeftFields();
 
-	const invalid = confirmation?.invalid ?? [];
-
-	// The form is long, so the first value that cannot be read is brought into view.
-	useEffect(() =>
-	{
-		const first = confirmation?.invalid[0];
-		if (first !== undefined)
-		{
-			document.getElementById(invoiceFieldId(first.line, first.name))?.focus();
-		}
-	}, [confirmation]);
-
-	// A result describes the values it was computed from, so any edit removes it.
-	function change(next: InvoiceEntry)
-	{
-		setEntry(next);
-		setStarted(true);
-		setConfirmation(null);
-	}
+	// The answer follows the form: computed again at each change, from the values as they are.
+	const confirmation = useMemo(() => confirmInvoice(entry), [entry]);
+	const checks = useMemo(() => checkInvoice(confirmation.invoice), [confirmation]);
+	const started = typedAny(controls(entry));
+	const unreadable = confirmation.invalid.filter((problem) => fields.shows(invoiceFieldId(problem.line, problem.name)));
 
 	function clear()
 	{
 		setEntry(emptyInvoiceEntry());
-		setStarted(false);
 		setFictitious(false);
-		setConfirmation(null);
+		fields.reset();
 	}
 
 	return (
 		<div className="invoice">
-			<form
-				noValidate
-				onSubmit={(event) =>
-				{
-					event.preventDefault();
-					setConfirmation(confirmInvoice(entry));
-				}}
+			<Workspace
+				{...barOf(checks, started)}
+				answer={
+					started ? (
+						<>
+							<Unreadable count={unreadable.length} />
+							<InvoiceResult invoice={confirmation.invoice} checks={checks} />
+						</>
+					) : (
+						<Waiting />
+					)
+				}
 			>
-				<h2>Facture de soins</h2>
-				<p>
-					Recopiez la facture d’un cabinet, d’une clinique ou d’un hôpital, ligne par ligne, puis vérifiez. Rien n’est
-					envoyé ni enregistré.
-				</p>
-				<p>Les lignes reconnues à leur libellé reçoivent une question à poser. L’application ne dit pas si une somme est due.</p>
-				{fictitious && (
+				<form noValidate onSubmit={(event) => event.preventDefault()}>
+					<h2>Facture de soins</h2>
 					<p>
-						<strong className="badge">Fictif</strong> Facture inventée pour la démonstration.
+						Recopiez la facture d’un cabinet, d’une clinique ou d’un hôpital, ligne par ligne : le résultat se met à jour
+						pendant la saisie. Rien n’est envoyé ni enregistré.
 					</p>
-				)}
-				{!started && (
+					<p>Les lignes reconnues à leur libellé reçoivent une question à poser. L’application ne dit pas si une somme est due.</p>
+					{fictitious && (
+						<p>
+							<strong className="badge">Fictif</strong> Facture inventée pour la démonstration.
+						</p>
+					)}
+					{!started && (
+						<div className="actions">
+							<button
+								type="button"
+								onClick={() =>
+								{
+									setEntry(exampleInvoice());
+									setFictitious(true);
+									fields.showAll();
+								}}
+							>
+								Remplir avec un exemple
+							</button>
+						</div>
+					)}
+					<InvoiceFields
+						entry={entry}
+						invalid={unreadable}
+						onChange={setEntry}
+						onLeave={fields.leave}
+						onAddLine={() => setEntry({ ...entry, lines: [...entry.lines, emptyInvoiceLine()] })}
+						onRemoveLine={(index) => setEntry({ ...entry, lines: entry.lines.filter((_, at) => at !== index) })}
+					/>
 					<div className="actions">
-						<button
-							type="button"
-							onClick={() =>
-							{
-								change(exampleInvoice());
-								setFictitious(true);
-							}}
-						>
-							Remplir avec un exemple
+						<button type="button" onClick={clear}>
+							Effacer cette facture
 						</button>
 					</div>
-				)}
-				<InvoiceFields
-					entry={entry}
-					invalid={invalid}
-					onChange={change}
-					onAddLine={() => change({ ...entry, lines: [...entry.lines, emptyInvoiceLine()] })}
-					onRemoveLine={(index) => change({ ...entry, lines: entry.lines.filter((_, at) => at !== index) })}
-				/>
-				{invalid.length > 0 && <p role="alert">Corrigez les champs signalés.</p>}
-				<div className="actions sticky">
-					<button type="submit">Vérifier la facture</button>
-				</div>
-				<div className="actions">
-					<button type="button" onClick={clear}>
-						Effacer cette facture
-					</button>
-				</div>
-			</form>
-			{confirmation !== null && invalid.length === 0 && <InvoiceResult invoice={confirmation.invoice} />}
+				</form>
+			</Workspace>
 		</div>
 	);
 }

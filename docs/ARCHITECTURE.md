@@ -74,6 +74,16 @@ d’abord ce qu’il faut demander et ce qui n’a pas pu être vérifié, puis 
 points cohérents sous une ligne qui s’ouvre. Les phrases de la tête sont dans
 `features/form/questions.ts`.
 
+Le devis d’optique et la facture n’ont pas de bouton pour vérifier : le résultat
+est recalculé à chaque changement du formulaire. `Workspace` place le formulaire
+et le résultat côte à côte à partir de 64rem, le résultat restant en vue. Plus
+étroit, une barre en bas dit le résultat en une ligne, et `Voir` l’ouvre en
+fenêtre par-dessus le formulaire (`role="dialog"`), refermée par Échap ou
+`Revenir à la saisie`. Un résumé est lu une fois à chaque changement de résultat
+(`aria-live="polite"`). Une valeur illisible n’est signalée qu’une fois son champ
+quitté (`useLeftFields`), tout de suite après l’exemple, et le résultat la laisse
+de côté.
+
 ## Devis d’optique
 
 1. Le formulaire garde du texte (`OpticalEntry`).

@@ -50,11 +50,14 @@ export const opticalFieldId = (side: Side | null, name: LensFieldName | Document
 
 type Props = {
 	entry: OpticalEntry;
+	/** Values to flag as unreadable. */
 	invalid: readonly OpticalProblem[];
 	onChange: (entry: OpticalEntry) => void;
+	/** When the person leaves a field, by its id. */
+	onLeave: (id: string) => void;
 };
 
-export function OpticalFields({ entry, invalid, onChange }: Props)
+export function OpticalFields({ entry, invalid, onChange, onLeave }: Props)
 {
 	const isInvalid = (side: Side | null, name: LensFieldName | DocumentFieldName) =>
 		invalid.some((problem) => problem.side === side && problem.name === name);
@@ -70,6 +73,7 @@ export function OpticalFields({ entry, invalid, onChange }: Props)
 				invalid={isInvalid(null, name)}
 				{...control}
 				onChange={(changed) => onChange({ ...entry, document: { ...entry.document, [name]: changed } })}
+				onLeave={() => onLeave(opticalFieldId(null, name))}
 			/>
 		);
 	}
@@ -92,6 +96,7 @@ export function OpticalFields({ entry, invalid, onChange }: Props)
 							invalid={isInvalid(side, name)}
 							{...control}
 							onChange={(changed) => change(name, changed)}
+							onLeave={() => onLeave(opticalFieldId(side, name))}
 						/>
 					))}
 				</div>

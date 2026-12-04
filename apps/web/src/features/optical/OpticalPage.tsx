@@ -1,97 +1,91 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
-import {
-	confirmOpticalQuote,
-	emptyOpticalEntry,
-	type OpticalConfirmation,
-	type OpticalEntry,
-} from "../../domain/optical/review.ts";
+import { localDay } from "../../domain/documents/dates.ts";
+import { typedAny } from "../../domain/documents/entry.ts";
+import { checkOpticalQuote } from "../../domain/optical/check.ts";
+import { confirmOpticalQuote, emptyOpticalEntry, type OpticalEntry } from "../../domain/optical/review.ts";
 import { exampleOpticalQuote } from "../../examples/optical.ts";
+import { barOf } from "../form/questions.ts";
+import { useLeftFields } from "../form/useLeftFields.ts";
+import { Unreadable, Waiting } from "../form/Waiting.tsx";
+import { Workspace } from "../form/Workspace.tsx";
 import { opticalFieldId, OpticalFields } from "./OpticalFields.tsx";
 import { OpticalResult } from "./OpticalResult.tsx";
+
+function controls(entry: OpticalEntry)
+{
+	return [...Object.values(entry.document), ...Object.values(entry.right), ...Object.values(entry.left)];
+}
 
 export function OpticalPage()
 {
 	const [entry, setEntry] = useState(emptyOpticalEntry);
-	// Something was typed, so the example must not replace it.
-	const [started, setStarted] = useState(false);
 	const [fictitious, setFictitious] = useState(false);
-	const [confirmation, setConfirmation] = useState<OpticalConfirmation | null>(null);
+	const fields = useLeftFields();
 
-	const invalid = confirmation?.invalid ?? [];
-
-	// The form is long, so the first value that cannot be read is brought into view.
-	useEffect(() =>
-	{
-		const first = confirmation?.invalid[0];
-		if (first !== undefined)
-		{
-			document.getElementById(opticalFieldId(first.side, first.name))?.focus();
-		}
-	}, [confirmation]);
-
-	// A result describes the values it was computed from, so any edit removes it.
-	function change(next: OpticalEntry)
-	{
-		setEntry(next);
-		setStarted(true);
-		setConfirmation(null);
-	}
+	// The answer follows the form: computed again at each change, from the values as they are.
+	const confirmation = useMemo(() => confirmOpticalQuote(entry), [entry]);
+	const today = localDay(new Date());
+	const checks = useMemo(() => checkOpticalQuote(confirmation.quote, today), [confirmation, today]);
+	const started = typedAny(controls(entry));
+	const unreadable = confirmation.invalid.filter((problem) => fields.shows(opticalFieldId(problem.side, problem.name)));
 
 	function clear()
 	{
 		setEntry(emptyOpticalEntry());
-		setStarted(false);
 		setFictitious(false);
-		setConfirmation(null);
+		fields.reset();
 	}
 
 	return (
 		<div className="optical">
-			<form
-				noValidate
-				onSubmit={(event) =>
-				{
-					event.preventDefault();
-					setConfirmation(confirmOpticalQuote(entry));
-				}}
+			<Workspace
+				{...barOf(checks, started)}
+				answer={
+					started ? (
+						<>
+							<Unreadable count={unreadable.length} />
+							<OpticalResult checks={checks} />
+						</>
+					) : (
+						<Waiting />
+					)
+				}
 			>
-				<h2>Devis d’optique</h2>
-				<p>
-					Recopiez la partie « Offre 100 % santé » du devis de votre opticien, puis vérifiez. Rien n’est envoyé ni
-					enregistré.
-				</p>
-				{fictitious && (
+				<form noValidate onSubmit={(event) => event.preventDefault()}>
+					<h2>Devis d’optique</h2>
 					<p>
-						<strong className="badge">Fictif</strong> Devis inventé pour la démonstration.
+						Recopiez la partie « Offre 100 % santé » du devis de votre opticien : le résultat se met à jour pendant la
+						saisie. Rien n’est envoyé ni enregistré.
 					</p>
-				)}
-				{!started && (
+					{fictitious && (
+						<p>
+							<strong className="badge">Fictif</strong> Devis inventé pour la démonstration.
+						</p>
+					)}
+					{!started && (
+						<div className="actions">
+							<button
+								type="button"
+								onClick={() =>
+								{
+									setEntry(exampleOpticalQuote());
+									setFictitious(true);
+									fields.showAll();
+								}}
+							>
+								Remplir avec un exemple
+							</button>
+						</div>
+					)}
+					<OpticalFields entry={entry} invalid={unreadable} onChange={setEntry} onLeave={fields.leave} />
 					<div className="actions">
-						<button
-							type="button"
-							onClick={() =>
-							{
-								change(exampleOpticalQuote());
-								setFictitious(true);
-							}}
-						>
-							Remplir avec un exemple
+						<button type="button" onClick={clear}>
+							Effacer ce devis
 						</button>
 					</div>
-				)}
-				<OpticalFields entry={entry} invalid={invalid} onChange={change} />
-				{invalid.length > 0 && <p role="alert">Corrigez les champs signalés.</p>}
-				<div className="actions sticky">
-					<button type="submit">Vérifier le devis</button>
-				</div>
-				<div className="actions">
-					<button type="button" onClick={clear}>
-						Effacer ce devis
-					</button>
-				</div>
-			</form>
-			{confirmation !== null && invalid.length === 0 && <OpticalResult quote={confirmation.quote} />}
+				</form>
+			</Workspace>
 		</div>
 	);
 }
