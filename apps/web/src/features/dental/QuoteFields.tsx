@@ -1,6 +1,7 @@
 import type { Entry, EntryProblem, LineEntry, QuoteEntry } from "../../domain/dental/review.ts";
 import type { DocumentFieldName, LineFieldName } from "../../domain/dental/types.ts";
 import { EntryField } from "../form/EntryField.tsx";
+import { fieldId } from "./marks.ts";
 import { FIELD_LABELS } from "./text.ts";
 
 type Choices = readonly (readonly [string, string])[];
@@ -72,8 +73,7 @@ const LINE_CONTROLS: readonly (readonly [LineFieldName, Control])[] = [
 	["restCents", ASKED_AMOUNT],
 ];
 
-export const fieldId = (line: number | null, name: LineFieldName | DocumentFieldName) =>
-	line === null ? `dental-${name}` : `dental-${line}-${name}`;
+export { fieldId };
 
 type Props = {
 	entry: QuoteEntry;
@@ -82,11 +82,13 @@ type Props = {
 	onChange: (entry: QuoteEntry) => void;
 	/** When the person leaves a field, by its id. */
 	onLeave: (id: string) => void;
+	/** Fields that a question of the result is about, by id. */
+	asked: ReadonlySet<string>;
 	onAddLine: () => void;
 	onRemoveLine: (index: number) => void;
 };
 
-export function QuoteFields({ entry, invalid, onChange, onLeave, onAddLine, onRemoveLine }: Props)
+export function QuoteFields({ entry, invalid, onChange, onLeave, asked, onAddLine, onRemoveLine }: Props)
 {
 	const isInvalid = (line: number | null, name: LineFieldName | DocumentFieldName) =>
 		invalid.some((problem) => problem.line === line && problem.name === name);
@@ -103,6 +105,7 @@ export function QuoteFields({ entry, invalid, onChange, onLeave, onAddLine, onRe
 				{...control}
 				onChange={(changed) => onChange({ ...entry, document: { ...entry.document, [name]: changed } })}
 				onLeave={() => onLeave(fieldId(null, name))}
+				asks={asked.has(fieldId(null, name))}
 			/>
 		);
 	}
@@ -134,6 +137,7 @@ export function QuoteFields({ entry, invalid, onChange, onLeave, onAddLine, onRe
 								{...control}
 								onChange={(changed) => changeLine(index, name, changed)}
 								onLeave={() => onLeave(fieldId(index + 1, name))}
+								asks={asked.has(fieldId(index + 1, name))}
 							/>
 						))}
 					</div>

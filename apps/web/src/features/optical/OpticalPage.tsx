@@ -9,7 +9,8 @@ import { barOf } from "../form/questions.ts";
 import { useLeftFields } from "../form/useLeftFields.ts";
 import { Unreadable, Waiting } from "../form/Waiting.tsx";
 import { Workspace } from "../form/Workspace.tsx";
-import { opticalFieldId, OpticalFields } from "./OpticalFields.tsx";
+import { askedFields, opticalFieldId } from "./marks.ts";
+import { OpticalFields } from "./OpticalFields.tsx";
 import { OpticalResult } from "./OpticalResult.tsx";
 
 function controls(entry: OpticalEntry)
@@ -28,6 +29,7 @@ export function OpticalPage()
 	const today = localDay(new Date());
 	const checks = useMemo(() => checkOpticalQuote(confirmation.quote, today), [confirmation, today]);
 	const started = typedAny(controls(entry));
+	const asked = useMemo(() => (started ? askedFields(checks) : new Set<string>()), [started, checks]);
 	const unreadable = confirmation.invalid.filter((problem) => fields.shows(opticalFieldId(problem.side, problem.name)));
 
 	function clear()
@@ -78,7 +80,7 @@ export function OpticalPage()
 							</button>
 						</div>
 					)}
-					<OpticalFields entry={entry} invalid={unreadable} onChange={setEntry} onLeave={fields.leave} />
+					<OpticalFields entry={entry} invalid={unreadable} onChange={setEntry} onLeave={fields.leave} asked={asked} />
 					<div className="actions">
 						<button type="button" onClick={clear}>
 							Effacer ce devis

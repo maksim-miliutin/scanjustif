@@ -1265,3 +1265,50 @@ fieldset .lens legend
 		transition: none;
 	}
 }
+
+/*
+ * A field that a question of the result is about: outlined in the colour of the
+ * question, with its sign beside the label, as a reader marks the margin.
+ */
+.field.asks
+{
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: 0.5rem;
+	align-items: end;
+}
+
+.field.asks > :not(label, .asks-sign)
+{
+	grid-column: 1 / -1;
+}
+
+.field.asks input:not([type="checkbox"]),
+.field.asks select
+{
+	border-block-end-color: var(--ask);
+	box-shadow: inset 0 0 0 2px var(--ask);
+}
+
+.asks-sign > span[aria-hidden]
+{
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: 1.35rem;
+	height: 1.35rem;
+	margin-block-end: 0.2rem;
+	border: 2px solid var(--ask);
+	border-radius: 50%;
+	color: var(--ask);
+	font-family: "Bitter", Georgia, serif;
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+label.absent.asks
+{
+	padding: 0.35rem 0.6rem;
+	border-radius: 0.6rem;
+	box-shadow: inset 0 0 0 2px var(--ask);
+}

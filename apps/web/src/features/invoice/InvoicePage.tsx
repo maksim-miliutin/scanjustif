@@ -8,7 +8,8 @@ import { barOf } from "../form/questions.ts";
 import { useLeftFields } from "../form/useLeftFields.ts";
 import { Unreadable, Waiting } from "../form/Waiting.tsx";
 import { Workspace } from "../form/Workspace.tsx";
-import { invoiceFieldId, InvoiceFields } from "./InvoiceFields.tsx";
+import { InvoiceFields } from "./InvoiceFields.tsx";
+import { askedFields, invoiceFieldId } from "./marks.ts";
 import { InvoiceResult } from "./InvoiceResult.tsx";
 
 function controls(entry: InvoiceEntry)
@@ -26,6 +27,7 @@ export function InvoicePage()
 	const confirmation = useMemo(() => confirmInvoice(entry), [entry]);
 	const checks = useMemo(() => checkInvoice(confirmation.invoice), [confirmation]);
 	const started = typedAny(controls(entry));
+	const asked = useMemo(() => (started ? askedFields(checks) : new Set<string>()), [started, checks]);
 	const unreadable = confirmation.invalid.filter((problem) => fields.shows(invoiceFieldId(problem.line, problem.name)));
 
 	function clear()
@@ -82,6 +84,7 @@ export function InvoicePage()
 						invalid={unreadable}
 						onChange={setEntry}
 						onLeave={fields.leave}
+						asked={asked}
 						onAddLine={() => setEntry({ ...entry, lines: [...entry.lines, emptyInvoiceLine()] })}
 						onRemoveLine={(index) => setEntry({ ...entry, lines: entry.lines.filter((_, at) => at !== index) })}
 					/>

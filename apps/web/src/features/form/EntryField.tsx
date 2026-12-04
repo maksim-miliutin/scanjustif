@@ -18,6 +18,8 @@ type Props = {
 	onChange: (entry: Entry) => void;
 	/** When the person leaves the field. */
 	onLeave?: (() => void) | undefined;
+	/** A question of the result is about this value: the field is marked. */
+	asks?: boolean | undefined;
 };
 
 /** The value a list holds for "absent from the quote". */
@@ -25,8 +27,8 @@ const ABSENT = "absent";
 
 export function EntryField(props: Props)
 {
-	const { id, label, entry, invalid, error, type = "text", decimal, unit, options, canBeAbsent, onChange, onLeave } = props;
-	const described = invalid ? `${id}-error` : undefined;
+	const { id, label, entry, invalid, error, type = "text", decimal, unit, options, canBeAbsent, onChange, onLeave, asks } = props;
+	const described = [invalid ? `${id}-error` : "", asks ? `${id}-asks` : ""].filter((each) => each !== "").join(" ") || undefined;
 	const input = (
 		<input
 			id={id}
@@ -43,8 +45,14 @@ export function EntryField(props: Props)
 	);
 
 	return (
-		<div className="field">
+		<div className={asks ? "field asks" : "field"}>
 			<label htmlFor={id}>{label}</label>
+			{asks && (
+				<span id={`${id}-asks`} className="asks-sign">
+					<span aria-hidden="true">?</span>
+					<span className="visually-hidden">À demander : voir le résultat.</span>
+				</span>
+			)}
 			{options === undefined ? (
 				unit === undefined ? (
 					input

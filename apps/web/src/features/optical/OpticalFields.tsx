@@ -2,6 +2,7 @@ import type { Entry } from "../../domain/documents/entry.ts";
 import type { LensEntry, OpticalEntry, OpticalProblem } from "../../domain/optical/review.ts";
 import type { DocumentFieldName, LensFieldName, Side } from "../../domain/optical/types.ts";
 import { EntryField } from "../form/EntryField.tsx";
+import { opticalFieldId } from "./marks.ts";
 import { OPTICAL_FIELD_LABELS } from "./text.ts";
 
 type Control = {
@@ -45,8 +46,7 @@ const LENS: readonly (readonly [LensFieldName, Control])[] = [
 
 const SIDES: Record<Side, string> = { right: "Verre droit", left: "Verre gauche" };
 
-export const opticalFieldId = (side: Side | null, name: LensFieldName | DocumentFieldName) =>
-	side === null ? `optical-${name}` : `optical-${side}-${name}`;
+export { opticalFieldId };
 
 type Props = {
 	entry: OpticalEntry;
@@ -55,9 +55,11 @@ type Props = {
 	onChange: (entry: OpticalEntry) => void;
 	/** When the person leaves a field, by its id. */
 	onLeave: (id: string) => void;
+	/** Fields that a question of the result is about, by id. */
+	asked: ReadonlySet<string>;
 };
 
-export function OpticalFields({ entry, invalid, onChange, onLeave }: Props)
+export function OpticalFields({ entry, invalid, onChange, onLeave, asked }: Props)
 {
 	const isInvalid = (side: Side | null, name: LensFieldName | DocumentFieldName) =>
 		invalid.some((problem) => problem.side === side && problem.name === name);
@@ -74,6 +76,7 @@ export function OpticalFields({ entry, invalid, onChange, onLeave }: Props)
 				{...control}
 				onChange={(changed) => onChange({ ...entry, document: { ...entry.document, [name]: changed } })}
 				onLeave={() => onLeave(opticalFieldId(null, name))}
+				asks={asked.has(opticalFieldId(null, name))}
 			/>
 		);
 	}
@@ -97,6 +100,7 @@ export function OpticalFields({ entry, invalid, onChange, onLeave }: Props)
 							{...control}
 							onChange={(changed) => change(name, changed)}
 							onLeave={() => onLeave(opticalFieldId(side, name))}
+							asks={asked.has(opticalFieldId(side, name))}
 						/>
 					))}
 				</div>
@@ -114,8 +118,9 @@ export function OpticalFields({ entry, invalid, onChange, onLeave }: Props)
 			</fieldset>
 			<fieldset>
 				<legend>Offre 100 % santé</legend>
-				<label className="absent">
+				<label className={asked.has(opticalFieldId(null, "offer")) ? "absent asks" : "absent"}>
 					<input
+						id={opticalFieldId(null, "offer")}
 						type="checkbox"
 						checked={empty}
 						// What was typed in the offer is kept, so that unticking brings it back.

@@ -405,6 +405,16 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await answer.locator("li.needs-review").count(), 1);
 			await closeAnswer(page);
 
+			// The field the question is about is marked in the form, and said to screen readers.
+			const price = page.locator("#optical-left-priceCents");
+			assert.equal(await page.locator(".field.asks input").evaluateAll((inputs) => inputs.map((input) => input.id)).then(String), "optical-left-priceCents");
+			assert.match(await price.getAttribute("aria-describedby") ?? "", /optical-left-priceCents-asks/);
+			// At the limit the price is no longer asked about; the subtotal now is.
+			await price.fill("95,00");
+			assert.equal(await page.locator(".field.asks #optical-left-priceCents").count(), 0);
+			assert.equal(await page.locator(".field.asks #optical-subtotalCents").count(), 1);
+			await price.fill("105,00");
+
 			// Without its correction, a lens priced between the limits of its design is not checked.
 			await page.locator("#optical-left-sphere").fill("");
 			answer = await openAnswer(page);

@@ -11,7 +11,8 @@ import { barOf } from "../form/questions.ts";
 import { useLeftFields } from "../form/useLeftFields.ts";
 import { Unreadable, Waiting } from "../form/Waiting.tsx";
 import { Workspace } from "../form/Workspace.tsx";
-import { fieldId, QuoteFields } from "./QuoteFields.tsx";
+import { askedFields, fieldId } from "./marks.ts";
+import { QuoteFields } from "./QuoteFields.tsx";
 import { QuoteResult } from "./QuoteResult.tsx";
 import { FILE_MESSAGES } from "./fileText.ts";
 import { readQuoteFile, readQuotePicture, type QuoteFileReading } from "./readQuoteFile.ts";
@@ -52,6 +53,8 @@ export function DentalPage({ onBusyChange }: Props)
 	const today = localDay(new Date());
 	const checks = useMemo(() => checkQuote(confirmation.quote, today), [confirmation, today]);
 	const started = typedAny(controls(entry));
+	// Values not yet compared give no answer, so no field is marked either.
+	const asked = useMemo(() => (started && !pending ? askedFields(checks) : new Set<string>()), [started, pending, checks]);
 	const unreadable = confirmation.invalid.filter((problem) => fields.shows(fieldId(problem.line, problem.name)));
 
 	const [camera, setCamera] = useState(false);
@@ -248,6 +251,7 @@ export function DentalPage({ onBusyChange }: Props)
 						invalid={unreadable}
 						onChange={change}
 						onLeave={fields.leave}
+						asked={asked}
 						onAddLine={() => change({ ...entry, lines: [...entry.lines, emptyLine()] })}
 						onRemoveLine={(index) => change({ ...entry, lines: entry.lines.filter((_, at) => at !== index) })}
 					/>

@@ -89,6 +89,12 @@ fenêtre par-dessus le formulaire (`role="dialog"`), refermée par Échap ou
 quitté (`useLeftFields`), tout de suite après l’exemple, et le résultat la laisse
 de côté.
 
+Le champ dont parle une question `À demander` est marqué dans le formulaire :
+contour de la couleur de la question et signe `?` à côté de son libellé, avec
+`À demander : voir le résultat.` pour un lecteur d’écran. `marks.ts`, dans le
+dossier de chaque document, relie chaque contrôle ou constat à son champ ; ce qui
+n’a pas de champ (le changement de remboursement en 2027) n’en marque aucun.
+
 ## Devis d’optique
 
 1. Le formulaire garde du texte (`OpticalEntry`).
