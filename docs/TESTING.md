@@ -7,7 +7,7 @@
 | Commande | Ce qui est vérifié |
 | --- | --- |
 | `npm run typecheck` | Types de l’application, de la configuration et des tests |
-| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image |
+| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles du devis d’optique et prix limites de la classe A, tête des résultats et questions copiées, champs marqués par une question, sphère et cylindre réglés par quarts, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image |
 | `npm run build` | Build de production |
 | `npm run test:e2e` | Le site construit, dans de vrais navigateurs |
 
@@ -25,28 +25,35 @@ npm run build
 npm run test:e2e
 ```
 
-Trois cibles : un ordinateur avec Chromium, un iPhone simulé avec WebKit et un
-téléphone Android simulé avec Chromium.
+Cinq cibles : un ordinateur avec Chromium, trois iPhone simulés avec WebKit (le
+plus petit encore vendu, l’iPhone SE de troisième génération, 375 px ; la taille
+la plus courante, l’iPhone 13, 390 px ; le plus grand, l’iPhone 16 Pro Max, 440 px)
+et un téléphone Android simulé avec Chromium. « Toutes » désigne les cinq.
 
 | Vérification | Cibles |
 | --- | --- |
-| À 320 px, les trois documents de la liste sont visibles sans défiler | Toutes |
+| À 320 px, les quatre documents de la liste sont visibles sans défiler | Toutes |
 | Un document s’ouvre depuis la liste et depuis son adresse, son titre reçoit le curseur, le bouton Retour revient à la liste | Toutes |
 | À 320 px, tous les moyens de commencer un ticket sont visibles sans défiler | Toutes |
 | Un PDF avec texte remplit le formulaire, un montant illisible reçoit le curseur, et le contrôle est cohérent | Toutes |
 | Une image est lue par le vrai Tesseract.js servi par le site | Toutes |
 | Une photo de 24 mégapixels s’ouvre, réduite à 16 | Toutes |
 | Changer de caméra, photographier, la caméra s’éteint | Chromium, caméras de test |
+| Résultat : la question vient d’abord, les points cohérents sont repliés et s’ouvrent, `Copier les questions` copie les questions numérotées | Chromium |
 | Devis : pendant la visée, le bouton Retour ne quitte pas la page ; la caméra s’éteint à la fermeture et à la prise de vue, puis l’image de test, sans tableau, donne un message | Chromium, caméras de test |
-| Devis : la saisie retire le résultat, un montant illisible reçoit le curseur, les valeurs restent après un passage par le ticket | Toutes |
+| Devis : le résultat suit la saisie, un montant illisible est signalé et laissé de côté, les valeurs restent après un passage par le ticket | Toutes |
 | À 320 px, le formulaire et le résultat du devis ne débordent pas | Toutes |
 | Les icônes et l’image d’aperçu des liens sont servies | Toutes |
 | Devis : une lecture annulée ne change rien, une image sans tableau donne un message, la photo inventée remplit le formulaire avec le vrai Tesseract.js | Toutes |
 | Devis : la photo inventée, tournée d’un quart de tour, est relue dans le bon sens | Toutes |
 | `Choisir un fichier`, en français quelle que soit la langue de l’appareil, ouvre le choix du fichier au toucher et au clavier | Toutes |
 | Chaque contrôle d’un résultat, ticket ou devis, porte sa marque dans la marge | Toutes |
-| Devis : le PDF inventé remplit le formulaire | Toutes |
-| Facture : l’exemple donne ses questions, une ligne est lue par son libellé, une date de sortie avant l’entrée reçoit le curseur, la saisie reste après un passage par le devis | Toutes |
+| Devis : le PDF inventé remplit le formulaire ; le résultat n’apparaît qu’après `J’ai comparé les valeurs`, et le curseur va sur son titre | Toutes |
+| Devis d’optique : le résultat suit la saisie ; l’exemple donne sa question, un verre sans correction n’est pas vérifié, une offre cochée vide reçoit sa question et la saisie revient, un cylindre illisible n’est signalé qu’une fois le champ quitté | Toutes |
+| Devis d’optique : le prix du verre en question est marqué dans le formulaire, et ne l’est plus une fois corrigé ; trois `−` sur la sphère changent le prix limite du verre | Toutes |
+| Sur un téléphone, `Voir` ouvre le résultat en fenêtre, le curseur va sur son titre, Échap la ferme et rend le curseur à `Voir` ; sur un ordinateur, le résultat est à côté du formulaire | Toutes |
+| À 320 px, le formulaire et le résultat du devis d’optique ne débordent pas | Toutes |
+| Facture : le résultat suit la saisie ; l’exemple donne ses questions, une ligne est lue par son libellé, une date de sortie avant l’entrée est signalée et laissée de côté, la saisie reste après un passage par le devis | Toutes |
 | À 320 px, le formulaire et le résultat de la facture ne débordent pas | Toutes |
 
 Après chaque essai : aucune erreur dans la page, aucun fichier manquant, aucune
@@ -112,7 +119,9 @@ navigateur ne lisent qu’un ticket inventé et très net : la qualité sur de v
 documents se juge avec les essais 8 à 10.
 
 Les essais à la main du devis dentaire sont dans
-[Vérification d’un devis dentaire](DENTAL-QUOTE.md#à-vérifier-à-la-main), ceux de
+[Vérification d’un devis dentaire](DENTAL-QUOTE.md#à-vérifier-à-la-main), ceux du
+devis d’optique dans
+[Vérification d’un devis d’optique](OPTICAL-QUOTE.md#à-vérifier-à-la-main), ceux de
 la facture dans
 [Vérification d’une facture de soins](HEALTH-INVOICE.md#à-vérifier-à-la-main).
 

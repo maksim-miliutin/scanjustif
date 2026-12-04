@@ -13,13 +13,15 @@ dans la console. Un rechargement de la page efface le document.
 | `src/domain/documents` | Format d’un document lu, montants, dates, état d’un champ |
 | `src/domain/receipts` | Ticket de caisse : lecture, confirmation, contrôles |
 | `src/domain/dental` | Devis dentaire : confirmation, liste des limites, contrôles |
+| `src/domain/optical` | Devis d’optique : confirmation, prix limites de la classe A, contrôles |
 | `src/domain/invoice` | Facture de soins : confirmation, libellés, montants officiels, contrôles |
 | `src/features/capture` | Caméra, import d’un fichier et aperçu avant lecture |
 | `src/features/review` | Image de la page et cadre autour d’une ligne |
 | `src/features/receipt` | Écran du ticket de caisse et ses textes |
 | `src/features/dental` | Écran du devis dentaire et ses textes |
+| `src/features/optical` | Écran du devis d’optique et ses textes |
 | `src/features/invoice` | Écran de la facture de soins et ses textes |
-| `src/features/form` | Champ de formulaire et ligne de résultat communs au devis et à la facture |
+| `src/features/form` | Champ de formulaire, ligne de résultat, tête du résultat et groupes repliés communs aux devis et à la facture |
 | `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` |
 | `src/examples` | Documents inventés pour la démonstration |
@@ -47,22 +49,60 @@ lecteur prévu côté serveur (PaddleOCR) devra le produire aussi.
 3. `checkQuote` applique les [contrôles](DENTAL-QUOTE.md) avec la date du jour.
 4. `features/dental/text.ts` écrit les phrases et les questions.
 
-Les listes des honoraires limites et des bases de remboursement font partie du
-code de l’application. Les consulter ne demande aucune requête.
+Après la lecture d’un PDF ou d’une photo, le résultat attend : la lecture peut se
+tromper, et aucun point ne doit être dit `Cohérent` sur une valeur que la
+personne n’a pas comparée au devis. Il apparaît après `J’ai comparé les valeurs`.
+Une valeur tapée à la main, ou l’exemple, ne demande pas cette étape.
+
+Les listes des honoraires limites, des bases de remboursement et des prix limites
+de l’optique font partie du code de l’application. Les consulter ne demande aucune requête.
 
 Le premier écran, `DocumentList`, liste les documents par groupe : santé, puis
 achats. La liste est dans `features/choice/documents.ts`, un document y est une
-ligne. Chaque document a son adresse dans la page (`#devis-dentaire`,
-`#facture-de-soins`, `#ticket-de-caisse`) : un lien l’ouvre directement, et le
+ligne, avec un dessin au trait pour le reconnaître d’un coup d’œil. Chaque document a son adresse dans la page (`#devis-dentaire`,
+`#devis-optique`, `#facture-de-soins`, `#ticket-de-caisse`) : un lien l’ouvre directement, et le
 bouton Retour du navigateur revient à la liste. L’adresse ne contient rien
 d’autre que le type de document.
 
-`Tous les documents`, dans la bande du haut, ramène à la liste. Ce lien est masqué
+`Tous les documents`, en haut de chaque document, ramène à la liste. Ce lien est masqué
 tant qu’un ticket est ouvert, ou qu’un devis est photographié ou lu ; le bouton
 Retour du navigateur laisse alors la page où elle est. Ainsi aucune caméra ni
 lecture ne reste en marche hors de la vue. À l’ouverture d’un document, le curseur
 va sur son titre, et au retour sur celui de la liste. Les écrans sont créés à leur
 première ouverture, puis seulement masqués : la saisie reste en place.
+
+## Résultats des documents de santé
+
+Un résultat commence par `Verdict` : le nombre de questions à poser, le compte de
+chaque issue et `Copier les questions`. Dans chaque groupe, `CheckGroup` montre
+d’abord ce qu’il faut demander et ce qui n’a pas pu être vérifié, puis replie les
+points cohérents sous une ligne qui s’ouvre. Les phrases de la tête sont dans
+`features/form/questions.ts`.
+
+Les devis et la facture n’ont pas de bouton pour vérifier : le résultat
+est recalculé à chaque changement du formulaire. `Workspace` place le formulaire
+et le résultat côte à côte à partir de 64rem, le résultat restant en vue. Plus
+étroit, une barre en bas dit le résultat en une ligne, et `Voir` l’ouvre en
+fenêtre par-dessus le formulaire (`role="dialog"`), refermée par Échap ou
+`Revenir à la saisie`. Un résumé est lu une fois à chaque changement de résultat
+(`aria-live="polite"`). Une valeur illisible n’est signalée qu’une fois son champ
+quitté (`useLeftFields`), tout de suite après l’exemple, et le résultat la laisse
+de côté.
+
+Le champ dont parle une question `À demander` est marqué dans le formulaire :
+contour de la couleur de la question et signe `?` à côté de son libellé, avec
+`À demander : voir le résultat.` pour un lecteur d’écran. `marks.ts`, dans le
+dossier de chaque document, relie chaque contrôle ou constat à son champ ; ce qui
+n’a pas de champ (le changement de remboursement en 2027) n’en marque aucun.
+
+## Devis d’optique
+
+1. Le formulaire garde du texte (`OpticalEntry`).
+2. `confirmOpticalQuote` en fait des valeurs, ou rien pour une case vide, et
+   signale celles qui sont illisibles. Une offre cochée vide n’est pas lue.
+3. `checkOpticalQuote` applique les [contrôles](OPTICAL-QUOTE.md). `lensLimit`
+   retrouve le prix limite d’un verre par son type et sa correction.
+4. `features/optical/text.ts` écrit les phrases et les questions.
 
 ## Facture de soins
 
@@ -98,17 +138,19 @@ Chaque nouvelle demande et chaque effacement augmentent un compteur. Une répons
 ## Apparence
 
 Toute l’apparence est dans `src/styles.css`. Les couleurs y sont des variables
-(`--brand`, `--text`, `--paper`…), chacune avec sa valeur claire puis sombre par
+(`--text`, `--paper`, `--field`…), chacune avec sa valeur claire puis sombre par
 `light-dark()` : le thème suit celui de l’appareil. `tests/config/colors.test.ts`
 vérifie leur contraste : 4,5 pour 1 au moins pour un texte, 3 pour 1 pour le bord
 d’un champ.
 
-La bande du haut, bleu `#002654` comme l’icône, porte le nom, la ligne qui dit ce
-que fait le site et, sur un document, le lien `Tous les documents`. Sur la liste,
-chaque document est une ligne entière cliquable, avec un chevron. Les parties d’un formulaire
-sont des feuilles blanches sur un fond gris clair. Le bouton principal d’un écran,
-qui envoie le formulaire ou ouvre l’étape suivante, est plein ; les autres sont
-bordés.
+La barre du haut, blanche et soulignée d’un trait, porte l’icône, le nom et la
+promesse `Tout reste sur votre appareil`. Sur la liste, chaque document est une
+ligne entière cliquable, avec un dessin et un chevron. Les parties d’un formulaire
+sont des sections titrées, sans cadre. Les champs sont remplis de gris clair et
+soulignés d’un trait (`--line`) ; un montant se lit à droite, `€` dans le champ.
+La question à poser est surlignée en jaune (`--mark`), comme au marqueur sur le
+papier. Le bouton principal d’un écran, qui envoie le formulaire ou ouvre l’étape
+suivante, est plein ; les autres sont bordés.
 
 ## Polices
 

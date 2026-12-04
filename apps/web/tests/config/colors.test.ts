@@ -52,18 +52,21 @@ describe("colours", () =>
 		{
 			check(text, "paper", 4.5);
 			check(text, "desk", 4.5);
+			check(text, "tint", 4.5);
 		}
 
 		check("text", "field", 4.5);
+		check("muted", "field", 4.5);
 		check("text", "question", 4.5);
+		check("text", "mark", 4.5);
 		check("on-action", "action", 4.5);
-		check("on-brand", "brand", 4.5);
-		check("brand-soft", "brand", 4.5);
+		// The sign of the bar is drawn, not read: 3 to 1 is enough.
+		check("bar-sign", "action", 3);
 	});
 
 	it("keep the edge of a field visible", () =>
 	{
-		for (const surface of ["paper", "desk", "field"])
+		for (const surface of ["paper", "desk", "tint", "field"])
 		{
 			check("line", surface, 3);
 		}

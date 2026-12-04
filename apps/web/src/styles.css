@@ -50,27 +50,33 @@
 	/* Keeps a focused field from hiding behind the sticky button. */
 	scroll-padding-bottom: 5rem;
 
-	/* The colours of the page, light then dark. tests/config/colors.test.ts checks their contrast. */
-	--brand: #002654;
-	--on-brand: #ffffff;
-	--brand-soft: #c9d6e8;
-	--brand-check: #3fc07a;
-	--text: light-dark(#18202c, #e6ebf2);
-	--heading: light-dark(#002654, #c7d6ee);
+	/*
+	 * The colours of the page, light then dark. tests/config/colors.test.ts checks their
+	 * contrast. Ink on white paper; fields filled rather than framed, their lower edge
+	 * drawn in --line; --rule only separates, and carries no meaning.
+	 */
+	--text: light-dark(#1d2533, #e6ebf2);
+	--heading: light-dark(#13294b, #c7d6ee);
 	--muted: light-dark(#4f5b6c, #a9b4c3);
-	--desk: light-dark(#f1f3f6, #0e141c);
+	--desk: light-dark(#ffffff, #0e141c);
 	--paper: light-dark(#ffffff, #17202b);
-	--field: light-dark(#f7f9fb, #1e2834);
+	--tint: light-dark(#f5f7fa, #121a24);
+	--field: light-dark(#eef1f5, #1e2834);
 	--line: light-dark(#7b8798, #6b7a8f);
-	--action: light-dark(#002654, #9db8e8);
+	--rule: light-dark(#dde2ea, #2a3644);
+	--action: light-dark(#13294b, #9db8e8);
 	--on-action: light-dark(#ffffff, #0e141c);
 	--focus: light-dark(#1d4ed8, #8ab4ff);
 	--ok: light-dark(#17733d, #5fd08f);
 	--ask: light-dark(#9a4d00, #f0a54a);
 	--skip: light-dark(#5b6676, #9aa6b6);
 	--error: light-dark(#a4001d, #ff9aa6);
-	--question: light-dark(#fff6e8, #2a2116);
-	--radius: 0.25rem;
+	--question: light-dark(#fffaf0, #2a2116);
+	/* A highlighter on paper: the questions to ask. */
+	--mark: light-dark(#ffe17a, #5c4a12);
+	/* The question sign on the bar, on --action. */
+	--bar-sign: light-dark(#ffe17a, #0e141c);
+	--radius: 0.75rem;
 
 	color: var(--text);
 	background: var(--desk);
@@ -83,7 +89,7 @@ body
 
 main
 {
-	max-width: 62rem;
+	max-width: 74rem;
 	margin: 0 auto;
 	padding-block-end: 1rem;
 }
@@ -93,40 +99,54 @@ main > :not(header)
 	padding-inline: 1rem;
 }
 
-/* The band of the site: its mark, what it does, and the choice of document. */
+/* The bar of the site: its mark, its name and its promise, ruled across the screen. */
 header
 {
+	position: relative;
 	margin-block-end: 0.75rem;
-	padding: 0.6rem 1rem 0.75rem;
-	color: var(--on-brand);
-	background: var(--brand);
+	padding: 0.65rem 1rem;
 }
 
-@media (min-width: 62rem)
+header::after
 {
-	header
-	{
-		border-radius: 0 0 var(--radius) var(--radius);
-	}
+	content: "";
+	position: absolute;
+	inset-block-end: 0;
+	inset-inline-start: 50%;
+	width: 100vw;
+	height: 1px;
+	translate: -50% 0;
+	background: var(--rule);
 }
 
 .brand
 {
 	display: flex;
-	gap: 0.5rem;
+	flex-wrap: wrap;
+	gap: 0.15rem 0.6rem;
 	align-items: center;
 }
 
-header p
+.brand img
 {
-	margin-block: 0.2rem 0.6rem;
-	color: var(--brand-soft);
-	line-height: 1.4;
+	width: 1.75rem;
+	height: 1.75rem;
 }
 
 .promise
 {
-	color: var(--on-brand);
+	color: var(--ok);
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+/* Beside the name when there is room; under it on a small phone. */
+@media (min-width: 30rem)
+{
+	.promise
+	{
+		margin-inline-start: auto;
+	}
 }
 
 .promise::before
@@ -135,21 +155,17 @@ header p
 	display: inline-block;
 	width: 0.9em;
 	height: 0.9em;
-	margin-inline-end: 0.25em;
+	margin-inline-end: 0.3em;
 	vertical-align: -0.1em;
-	background: var(--brand-check);
+	background: currentColor;
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-header :focus-visible
-{
-	outline-color: var(--on-brand);
 }
 
 h1
 {
 	margin: 0;
-	font-size: 1.6rem;
+	color: var(--heading);
+	font-size: 1.3rem;
 	line-height: 1.2;
 }
 
@@ -157,8 +173,8 @@ h2
 {
 	margin-block: 0.5rem 0.75rem;
 	color: var(--heading);
-	font-size: 1.35rem;
-	line-height: 1.25;
+	font-size: 1.5rem;
+	line-height: 1.2;
 }
 
 h3
@@ -221,17 +237,31 @@ select
 {
 	display: block;
 	max-width: 100%;
-	min-height: 2.75rem;
+	min-height: 3rem;
+	padding-inline: 0.6rem;
 }
 
+/* Filled, not framed: the lower edge is the line a field is written on. */
 input:not([type="checkbox"], [type="radio"], [type="range"]),
 textarea,
 select
 {
-	border: 1px solid var(--line);
-	border-radius: var(--radius);
+	border: 0;
+	border-block-end: 2px solid var(--line);
+	border-radius: var(--radius) var(--radius) 0.2rem 0.2rem;
 	color: inherit;
 	background: var(--field);
+}
+
+[aria-invalid="true"]
+{
+	border-block-end-color: var(--error);
+}
+
+input[type="checkbox"]
+{
+	width: 1.25rem;
+	height: 1.25rem;
 }
 
 .import
@@ -256,11 +286,11 @@ select
 	display: inline-flex;
 	align-items: center;
 	box-sizing: border-box;
-	min-height: 2.75rem;
+	min-height: 3rem;
 	margin-block: 0.25rem;
-	padding: 0.5rem 1rem;
-	border: 1.5px solid var(--action);
-	border-radius: var(--radius);
+	padding: 0.55rem 1.1rem;
+	border: 2px solid var(--action);
+	border-radius: 0.875rem;
 	color: var(--on-action);
 	background: var(--action);
 	font-weight: 600;
@@ -284,23 +314,48 @@ textarea
 {
 	box-sizing: border-box;
 	width: 100%;
-	padding: 0.5rem;
+	min-height: 3rem;
+	padding: 0.55rem 0.75rem;
+}
+
+/* An amount is read from the right, its currency inside the field. */
+.unit
+{
+	position: relative;
+}
+
+.unit input
+{
+	padding-inline-end: 2rem;
+	text-align: end;
+}
+
+.unit span
+{
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0.75rem;
+	display: flex;
+	align-items: center;
+	color: var(--muted);
+	pointer-events: none;
 }
 
 button
 {
-	min-height: 2.75rem;
-	padding: 0.5rem 1rem;
-	border: 1.5px solid var(--action);
-	border-radius: var(--radius);
+	min-height: 3rem;
+	padding: 0.55rem 1.1rem;
+	border: 2px solid var(--action);
+	border-radius: 0.875rem;
 	color: var(--heading);
-	background: var(--paper);
+	background: transparent;
 	font-weight: 600;
 	cursor: pointer;
 }
 
 /* The main step of a screen: what sends the form, or opens the next view. */
 button[type="submit"],
+button.main,
 .sticky > button:first-child
 {
 	color: var(--on-action);
@@ -319,22 +374,21 @@ button:disabled
 	outline-offset: 2px;
 }
 
-/* Each part of a form is a sheet of paper on the desk. */
+/* Each part of a form is a titled section of the page, with no frame of its own. */
 fieldset
 {
 	min-width: 0;
 	margin: 0;
-	padding: 0.75rem 1rem 1rem;
-	border: 1px solid var(--line);
-	border-block-start: 3px solid var(--heading);
-	border-radius: var(--radius);
-	background: var(--paper);
+	padding: 0;
+	border: 0;
 }
 
 legend
 {
-	padding-inline: 0.4rem;
+	margin-block-end: 0.6rem;
+	padding: 0;
 	color: var(--heading);
+	font-size: 1.2rem;
 	font-weight: 600;
 }
 
@@ -346,13 +400,24 @@ legend
 	margin-block: 0.75rem;
 }
 
+/* The main step stays within reach of the thumb: a bar across the screen, on paper. */
 .sticky
 {
 	position: sticky;
 	bottom: 0;
-	padding-block: 0.5rem;
-	border-block-start: 1px solid var(--line);
-	background: var(--desk);
+	z-index: 1;
+	margin-inline: -1rem;
+	padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+	border-block-start: 1px solid var(--rule);
+	background: var(--paper);
+}
+
+@media (max-width: 29.99rem)
+{
+	.sticky > button:first-child
+	{
+		flex: 1;
+	}
 }
 
 .field
@@ -385,9 +450,12 @@ legend
 
 .badge
 {
-	padding: 0 0.4rem;
-	border: 1px solid currentColor;
-	border-radius: 0.25rem;
+	padding: 0.05rem 0.45rem;
+	border-radius: 0.4rem;
+	color: var(--muted);
+	background: var(--field);
+	font-size: 0.875rem;
+	font-weight: 600;
 }
 
 .origin
@@ -456,6 +524,7 @@ legend
 {
 	padding: 0;
 	border: 0;
+	background: none;
 	font-size: 0.85rem;
 	font-weight: 600;
 }
@@ -475,14 +544,14 @@ legend
 	color: var(--skip);
 }
 
-/* Back to the list, on the band. */
+/* Back to the list, at the top of a document. */
 .back
 {
 	display: inline-flex;
 	gap: 0.3rem;
 	align-items: center;
 	min-height: 2.75rem;
-	color: var(--on-brand);
+	color: var(--heading);
 	font-weight: 600;
 	text-decoration: none;
 }
@@ -509,7 +578,7 @@ legend
 
 .choice h3
 {
-	margin-block: 1.25rem 0.4rem;
+	margin-block: 1rem 0.4rem;
 	color: var(--muted);
 	font-size: 1rem;
 }
@@ -518,22 +587,44 @@ legend
 {
 	margin: 0;
 	padding: 0;
+	overflow: hidden;
 	list-style: none;
-	border: 1px solid var(--line);
-	border-block-start: 3px solid var(--heading);
-	border-radius: var(--radius);
+	border: 1px solid var(--rule);
+	border-radius: 1rem;
 	background: var(--paper);
 }
 
 .choice li
 {
 	position: relative;
-	padding: 0.75rem 2.5rem 0.8rem 1rem;
+	display: grid;
+	grid-template-columns: 2rem minmax(0, 1fr);
+	column-gap: 0.85rem;
+	align-items: center;
+	padding: 0.6rem 2.5rem 0.65rem 0.85rem;
+}
+
+.choice svg
+{
+	grid-row: 1 / span 2;
+	width: 2rem;
+	height: 2rem;
+	fill: none;
+	stroke: var(--heading);
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.choice a,
+.choice li p
+{
+	grid-column: 2;
 }
 
 .choice li + li
 {
-	border-block-start: 1px solid var(--line);
+	border-block-start: 1px solid var(--rule);
 }
 
 /* A chevron at the end of each row says that it opens something. */
@@ -566,7 +657,7 @@ legend
 
 .choice li:hover
 {
-	background: var(--field);
+	background: var(--tint);
 }
 
 .choice a:focus-visible
@@ -582,23 +673,186 @@ legend
 
 .choice p
 {
-	margin: 0.15rem 0 0;
+	margin: 0.1rem 0 0;
 	color: var(--muted);
+	font-size: 0.94rem;
+	line-height: 1.35;
 }
 
 .quote,
+.optical,
 .invoice
 {
 	max-width: 40rem;
 }
 
+/*
+ * The form and its answer. On a wide screen they stand side by side and the answer
+ * stays in sight. On a phone a bar at the bottom tells the answer and opens it over
+ * the form, as a sheet.
+ */
+@media (min-width: 64rem)
+{
+	.quote,
+	.optical,
+	.invoice
+	{
+		max-width: none;
+	}
+
+	.workspace
+	{
+		display: grid;
+		grid-template-columns: minmax(0, 42rem) minmax(20rem, 1fr);
+		gap: 2.5rem;
+		align-items: start;
+	}
+
+	.answer
+	{
+		position: sticky;
+		top: 1rem;
+		max-height: calc(100vh - 2rem);
+		overflow: auto;
+		padding: 0.25rem 1.25rem 1rem;
+		border-radius: 1rem;
+		background: var(--tint);
+	}
+}
+
+.answer > h2
+{
+	margin-block-start: 0.75rem;
+	font-size: 1.1rem;
+}
+
+.answer .verdict-line
+{
+	margin-block: 0 0.75rem;
+}
+
+.answer.sheet
+{
+	position: fixed;
+	inset: auto 0 0;
+	z-index: 3;
+	max-height: 88vh;
+	overflow: auto;
+	padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+	border-radius: 1.25rem 1.25rem 0 0;
+	background: var(--paper);
+	box-shadow: 0 -0.5rem 2rem rgb(16 22 31 / 0.3);
+	overscroll-behavior: contain;
+}
+
+.answer .close
+{
+	width: 100%;
+}
+
+.scrim
+{
+	position: fixed;
+	inset: 0;
+	z-index: 2;
+	background: rgb(16 22 31 / 0.45);
+}
+
+/* The answer in one line, under the thumb. */
+.live-bar
+{
+	position: sticky;
+	bottom: 0.75rem;
+	z-index: 1;
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	margin-block-start: 1rem;
+	padding: 0.6rem 0.6rem 0.6rem 1rem;
+	border-radius: 1rem;
+	color: var(--on-action);
+	background: var(--action);
+	box-shadow: 0 0.5rem 1.5rem rgb(16 22 31 / 0.25);
+}
+
+.live-bar p
+{
+	display: flex;
+	flex: 1;
+	gap: 0.6rem;
+	align-items: center;
+	margin: 0;
+	line-height: 1.3;
+}
+
+.live-bar p > span:last-child
+{
+	display: grid;
+}
+
+.live-bar p > span:last-child > span
+{
+	font-size: 0.875rem;
+	opacity: 0.85;
+}
+
+.live-bar .sign
+{
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+}
+
+.live-bar .sign.asking
+{
+	box-sizing: border-box;
+	border: 2px solid var(--bar-sign);
+	border-radius: 50%;
+	background: none;
+	mask: none;
+}
+
+.live-bar .sign.asking::before
+{
+	content: "?";
+	display: block;
+	color: var(--bar-sign);
+	font-family: "Bitter", Georgia, serif;
+	font-size: 0.8rem;
+	font-weight: 700;
+	line-height: 1rem;
+	text-align: center;
+}
+
+.live-bar button
+{
+	flex: none;
+	border-color: var(--mark);
+	color: var(--text);
+	background: var(--mark);
+}
+
+.visually-hidden
+{
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .quote fieldset,
+.optical fieldset,
 .invoice fieldset
 {
-	margin-block-end: 1rem;
+	margin-block-end: 1.75rem;
 }
 
 .quote select,
+.optical select,
 .invoice select
 {
 	width: 100%;
@@ -623,6 +877,7 @@ input[type="checkbox"]
 @media (min-width: 30rem)
 {
 	.quote .columns,
+	.optical .columns,
 	.invoice .columns
 	{
 		display: grid;
@@ -632,20 +887,19 @@ input[type="checkbox"]
 	}
 }
 
-/* Each group of a result is a sheet, its title ruled as on a form. */
+/* Each group of a result is a card; the head of the result stands apart. */
 .checks section
 {
-	margin-block-end: 1rem;
-	padding: 0.1rem 1rem 0.25rem;
-	border: 1px solid var(--line);
-	border-radius: var(--radius);
+	margin-block-end: 0.85rem;
+	padding: 0.1rem 1rem 0.35rem;
+	border: 1px solid var(--rule);
+	border-radius: 1rem;
 	background: var(--paper);
 }
 
 .checks h3
 {
-	padding-block-end: 0.3rem;
-	border-block-end: 1px solid var(--line);
+	margin-block: 0.85rem 0.6rem;
 }
 
 .checks li p
@@ -653,13 +907,20 @@ input[type="checkbox"]
 	margin: 0.25rem 0;
 }
 
+/* The question is marked as with a highlighter: the one bright colour of the site. */
 .checks .question
 {
-	padding: 0.4rem 0.6rem;
-	border-inline-start: 3px solid var(--ask);
-	background: var(--question);
 	font-style: italic;
 	font-weight: normal;
+}
+
+.checks .question mark
+{
+	padding: 0.05rem 0.2rem;
+	color: inherit;
+	background: linear-gradient(176deg, transparent 6%, var(--mark) 9%, var(--mark) 90%, transparent 94%);
+	box-decoration-break: clone;
+	-webkit-box-decoration-break: clone;
 }
 
 .source
@@ -800,4 +1061,296 @@ video
 		max-height: calc(100vh - 2rem);
 		overflow: auto;
 	}
+}
+
+/* A lens is a part of the offer sheet, not a sheet of its own. */
+fieldset .lens
+{
+	margin-block: 0.25rem 0.75rem;
+	padding: 0.5rem 0 0;
+	border: 0;
+	border-block-start: 1px solid var(--line);
+	border-radius: 0;
+	background: none;
+}
+
+fieldset .lens legend
+{
+	float: left;
+	width: 100%;
+	margin-block-end: 0.25rem;
+	padding: 0;
+	font-size: 1.05rem;
+}
+
+/* Short figures side by side, even on a small phone. */
+.pairs
+{
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: 0.6rem;
+	align-items: end;
+}
+
+/*
+ * The head of a result answers first what the person came for: how many questions to
+ * ask, and to whom. The rest of the result is quieter.
+ */
+.verdict
+{
+	margin-block: 0 1rem;
+	padding: 0.25rem 0 0.25rem 1rem;
+	border-inline-start: 4px solid var(--ok);
+}
+
+.verdict.asking
+{
+	border-inline-start-color: var(--ask);
+}
+
+.verdict p
+{
+	margin-block: 0 0.6rem;
+}
+
+.verdict-line
+{
+	color: var(--heading);
+	font-family: "Bitter", Georgia, serif;
+	font-size: 1.5rem;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.verdict-line span
+{
+	display: block;
+	margin-block-start: 0.25rem;
+	color: var(--muted);
+	font-family: "Fira Sans", system-ui, sans-serif;
+	font-size: 1rem;
+	font-weight: 400;
+}
+
+.tally
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.1rem;
+	font-weight: 600;
+}
+
+.tally span
+{
+	display: inline-flex;
+	gap: 0.35rem;
+	align-items: center;
+}
+
+.tally span::before
+{
+	content: "";
+	box-sizing: border-box;
+	width: 1.1rem;
+	height: 1.1rem;
+	border-radius: 50%;
+	font-family: "Bitter", Georgia, serif;
+	font-size: 0.75rem;
+	font-weight: 700;
+	line-height: 0.85rem;
+	text-align: center;
+}
+
+.tally .needs-review
+{
+	color: var(--ask);
+}
+
+.tally .needs-review::before
+{
+	content: "?";
+	border: 1.5px solid var(--ask);
+}
+
+.tally .incomplete
+{
+	color: var(--skip);
+}
+
+.tally .incomplete::before
+{
+	content: "…";
+	border: 1.5px dotted var(--skip);
+}
+
+.tally .consistent
+{
+	color: var(--ok);
+}
+
+.tally .consistent::before,
+.agreed summary::before
+{
+	border-radius: 0;
+	background: var(--ok);
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+}
+
+/* What agrees is folded under one line, which opens on demand. */
+.agreed
+{
+	margin-block: 0.25rem 0.5rem;
+}
+
+.agreed summary
+{
+	position: relative;
+	padding-inline-start: 2.25rem;
+	color: var(--ok);
+	font-weight: 600;
+	list-style: none;
+}
+
+.agreed summary::-webkit-details-marker
+{
+	display: none;
+}
+
+.agreed summary::before
+{
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	width: 1.5rem;
+}
+
+.agreed summary::after
+{
+	content: "";
+	display: inline-block;
+	width: 0.6rem;
+	height: 0.6rem;
+	margin-inline-start: 0.5rem;
+	background: currentColor;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	transition: rotate 0.15s;
+}
+
+.agreed[open] summary::after
+{
+	rotate: 180deg;
+}
+
+@media (prefers-reduced-motion: reduce)
+{
+	.agreed summary::after
+	{
+		transition: none;
+	}
+}
+
+/*
+ * A field that a question of the result is about: outlined in the colour of the
+ * question, with its sign beside the label, as a reader marks the margin.
+ */
+.field.asks
+{
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	column-gap: 0.5rem;
+	align-items: end;
+}
+
+.field.asks > :not(label, .asks-sign)
+{
+	grid-column: 1 / -1;
+}
+
+.field.asks input:not([type="checkbox"]),
+.field.asks select
+{
+	border-block-end-color: var(--ask);
+	box-shadow: inset 0 0 0 2px var(--ask);
+}
+
+.asks-sign > span[aria-hidden]
+{
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: 1.35rem;
+	height: 1.35rem;
+	margin-block-end: 0.2rem;
+	border: 2px solid var(--ask);
+	border-radius: 50%;
+	color: var(--ask);
+	font-family: "Bitter", Georgia, serif;
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+label.absent.asks
+{
+	padding: 0.35rem 0.6rem;
+	border-radius: 0.6rem;
+	box-shadow: inset 0 0 0 2px var(--ask);
+}
+
+/*
+ * A lens: its design on a whole row, its sphere and cylinder side by side, each with
+ * buttons a quarter of a dioptre down and up, then its price.
+ */
+.lens-grid
+{
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: 0.6rem;
+	align-items: end;
+	clear: both;
+}
+
+.lens-grid > .field:first-child
+{
+	grid-column: 1 / -1;
+}
+
+.stepper
+{
+	display: grid;
+	grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+	border-block-end: 2px solid var(--line);
+	border-radius: var(--radius) var(--radius) 0.2rem 0.2rem;
+	background: var(--field);
+}
+
+.stepper:has([aria-invalid="true"])
+{
+	border-block-end-color: var(--error);
+}
+
+.stepper input:not([type="checkbox"])
+{
+	min-width: 0;
+	padding-inline: 0;
+	border: 0;
+	background: transparent;
+	text-align: center;
+}
+
+.stepper button
+{
+	min-height: 3rem;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius);
+	color: var(--heading);
+	background: transparent;
+	font-size: 1.4rem;
+	line-height: 1;
+}
+
+.stepper button:hover
+{
+	background: var(--rule);
 }

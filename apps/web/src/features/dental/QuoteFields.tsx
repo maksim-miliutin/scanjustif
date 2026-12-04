@@ -1,6 +1,7 @@
 import type { Entry, EntryProblem, LineEntry, QuoteEntry } from "../../domain/dental/review.ts";
 import type { DocumentFieldName, LineFieldName } from "../../domain/dental/types.ts";
 import { EntryField } from "../form/EntryField.tsx";
+import { fieldId } from "./marks.ts";
 import { FIELD_LABELS } from "./text.ts";
 
 type Choices = readonly (readonly [string, string])[];
@@ -8,12 +9,13 @@ type Choices = readonly (readonly [string, string])[];
 type Control = {
 	type?: "date";
 	decimal?: boolean;
+	unit?: string;
 	options?: Choices;
 	canBeAbsent?: boolean;
 	error?: string;
 };
 
-const AMOUNT: Control = { decimal: true, error: "Montant illisible. Exemple : 24,90" };
+const AMOUNT: Control = { decimal: true, unit: "€", error: "Montant illisible. Exemple : 24,90" };
 
 const ASKED_AMOUNT: Control = { ...AMOUNT, canBeAbsent: true };
 
@@ -62,7 +64,8 @@ const LINE_CONTROLS: readonly (readonly [LineFieldName, Control])[] = [
 			["absent", "Absent du devis"],
 		],
 	}],
-	["limitCents", { ...ASKED_AMOUNT, error: "Indiquez un montant ou Aucun." }],
+	// "Aucun" is a value here, so the field carries no currency.
+	["limitCents", { decimal: true, canBeAbsent: true, error: "Indiquez un montant ou Aucun." }],
 	["feeCents", ASKED_AMOUNT],
 	["deviceCents", AMOUNT],
 	["base", { canBeAbsent: true, error: "Indiquez un montant ou NR." }],
@@ -70,18 +73,22 @@ const LINE_CONTROLS: readonly (readonly [LineFieldName, Control])[] = [
 	["restCents", ASKED_AMOUNT],
 ];
 
-export const fieldId = (line: number | null, name: LineFieldName | DocumentFieldName) =>
-	line === null ? `dental-${name}` : `dental-${line}-${name}`;
+export { fieldId };
 
 type Props = {
 	entry: QuoteEntry;
+	/** Values to flag as unreadable. */
 	invalid: readonly EntryProblem[];
 	onChange: (entry: QuoteEntry) => void;
+	/** When the person leaves a field, by its id. */
+	onLeave: (id: string) => void;
+	/** Fields that a question of the result is about, by id. */
+	asked: ReadonlySet<string>;
 	onAddLine: () => void;
 	onRemoveLine: (index: number) => void;
 };
 
-export function QuoteFields({ entry, invalid, onChange, onAddLine, onRemoveLine }: Props)
+export function QuoteFields({ entry, invalid, onChange, onLeave, asked, onAddLine, onRemoveLine }: Props)
 {
 	const isInvalid = (line: number | null, name: LineFieldName | DocumentFieldName) =>
 		invalid.some((problem) => problem.line === line && problem.name === name);
@@ -97,6 +104,8 @@ export function QuoteFields({ entry, invalid, onChange, onAddLine, onRemoveLine 
 				invalid={isInvalid(null, name)}
 				{...control}
 				onChange={(changed) => onChange({ ...entry, document: { ...entry.document, [name]: changed } })}
+				onLeave={() => onLeave(fieldId(null, name))}
+				asks={asked.has(fieldId(null, name))}
 			/>
 		);
 	}
@@ -127,6 +136,8 @@ export function QuoteFields({ entry, invalid, onChange, onAddLine, onRemoveLine 
 								invalid={isInvalid(index + 1, name)}
 								{...control}
 								onChange={(changed) => changeLine(index, name, changed)}
+								onLeave={() => onLeave(fieldId(index + 1, name))}
+								asks={asked.has(fieldId(index + 1, name))}
 							/>
 						))}
 					</div>

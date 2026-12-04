@@ -1,4 +1,4 @@
-export type Kind = "dental" | "invoice" | "receipt";
+export type Kind = "dental" | "optical" | "invoice" | "receipt";
 
 export type DocumentChoice = {
 	kind: Kind;
@@ -17,13 +17,19 @@ export const GROUPS: readonly { name: string; documents: readonly DocumentChoice
 				kind: "dental",
 				hash: "#devis-dentaire",
 				title: "Devis dentaire",
-				about: "Avant de signer : honoraires limites, bases de remboursement et questions au dentiste.",
+				about: "Honoraires limites et remboursements, avant de signer.",
+			},
+			{
+				kind: "optical",
+				hash: "#devis-optique",
+				title: "Devis d’optique",
+				about: "Offre 100 % santé et prix limites des lunettes.",
 			},
 			{
 				kind: "invoice",
 				hash: "#facture-de-soins",
 				title: "Facture de soins",
-				about: "Cabinet, clinique ou hôpital : forfaits et frais à vérifier avant de payer.",
+				about: "Cabinet, clinique ou hôpital : forfaits et frais.",
 			},
 		],
 	},

@@ -5,6 +5,7 @@ import { DocumentList } from "./features/choice/DocumentList.tsx";
 import { choiceOf, kindOfHash, type Kind } from "./features/choice/documents.ts";
 import { DentalPage } from "./features/dental/DentalPage.tsx";
 import { InvoicePage } from "./features/invoice/InvoicePage.tsx";
+import { OpticalPage } from "./features/optical/OpticalPage.tsx";
 import { ReceiptPage } from "./features/receipt/ReceiptPage.tsx";
 
 export function App()
@@ -15,7 +16,7 @@ export function App()
 	const [dentalBusy, setDentalBusy] = useState(false);
 	// Mounted when first opened, then only hidden, so that what was typed stays.
 	const [opened, setOpened] = useState<ReadonlySet<Kind>>(() => new Set(kind === null ? [] : [kind]));
-	// The invoice is only typed: nothing runs while it is open.
+	// The invoice and the optical quote are only typed: nothing runs while they are open.
 	const busy = kind === "receipt" ? receiptBusy : kind === "dental" ? dentalBusy : false;
 
 	const listHeading = useRef<HTMLHeadingElement>(null);
@@ -82,35 +83,37 @@ export function App()
 		<main>
 			<header>
 				<div className="brand">
-					<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={32} height={32} />
+					<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />
 					<h1>{brand.name}</h1>
+					<span className="promise">{brand.promise}</span>
 				</div>
-				{/* One paragraph: every way to start a receipt has to fit the first screen of a small phone. */}
-				<p>
-					{brand.lead} <span className="promise">{brand.promise}</span>
-				</p>
-				{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}
-				{kind !== null && !busy && (
-					<a
-						className="back"
-						href="#"
-						onClick={(event) =>
-						{
-							if (fromList.current)
-							{
-								event.preventDefault();
-								window.history.back();
-							}
-						}}
-					>
-						Tous les documents
-					</a>
-				)}
 			</header>
+			{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}
+			{kind !== null && !busy && (
+				<a
+					className="back"
+					href="#"
+					onClick={(event) =>
+					{
+						if (fromList.current)
+						{
+							event.preventDefault();
+							window.history.back();
+						}
+					}}
+				>
+					Tous les documents
+				</a>
+			)}
 			{kind === null && <DocumentList heading={listHeading} />}
 			{opened.has("dental") && (
 				<div ref={page("dental")} hidden={kind !== "dental"}>
 					<DentalPage onBusyChange={setDentalBusy} />
+				</div>
+			)}
+			{opened.has("optical") && (
+				<div ref={page("optical")} hidden={kind !== "optical"}>
+					<OpticalPage />
 				</div>
 			)}
 			{opened.has("invoice") && (

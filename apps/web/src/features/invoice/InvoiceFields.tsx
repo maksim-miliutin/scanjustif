@@ -2,16 +2,18 @@ import type { Entry } from "../../domain/documents/entry.ts";
 import type { InvoiceEntry, InvoiceLineEntry, InvoiceProblem } from "../../domain/invoice/review.ts";
 import type { DocumentFieldName, LineFieldName } from "../../domain/invoice/types.ts";
 import { EntryField } from "../form/EntryField.tsx";
+import { invoiceFieldId } from "./marks.ts";
 import { INVOICE_FIELD_LABELS } from "./text.ts";
 
 type Control = {
 	type?: "date";
 	decimal?: boolean;
+	unit?: string;
 	options?: readonly (readonly [string, string])[];
 	error?: string;
 };
 
-const AMOUNT: Control = { decimal: true, error: "Montant illisible. Exemple : 24,90" };
+const AMOUNT: Control = { decimal: true, unit: "€", error: "Montant illisible. Exemple : 24,90" };
 
 const STAY_CONTROLS: readonly (readonly [Exclude<DocumentFieldName, "totalCents">, Control])[] = [
 	["admission", { type: "date", error: "Date invalide." }],
@@ -24,18 +26,22 @@ const LINE_CONTROLS: readonly (readonly [LineFieldName, Control])[] = [
 	["amountCents", AMOUNT],
 ];
 
-export const invoiceFieldId = (line: number | null, name: LineFieldName | DocumentFieldName) =>
-	line === null ? `invoice-${name}` : `invoice-${line}-${name}`;
+export { invoiceFieldId };
 
 type Props = {
 	entry: InvoiceEntry;
+	/** Values to flag as unreadable. */
 	invalid: readonly InvoiceProblem[];
 	onChange: (entry: InvoiceEntry) => void;
+	/** When the person leaves a field, by its id. */
+	onLeave: (id: string) => void;
+	/** Fields that a question of the result is about, by id. */
+	asked: ReadonlySet<string>;
 	onAddLine: () => void;
 	onRemoveLine: (index: number) => void;
 };
 
-export function InvoiceFields({ entry, invalid, onChange, onAddLine, onRemoveLine }: Props)
+export function InvoiceFields({ entry, invalid, onChange, onLeave, asked, onAddLine, onRemoveLine }: Props)
 {
 	const isInvalid = (line: number | null, name: LineFieldName | DocumentFieldName) =>
 		invalid.some((problem) => problem.line === line && problem.name === name);
@@ -51,6 +57,8 @@ export function InvoiceFields({ entry, invalid, onChange, onAddLine, onRemoveLin
 				invalid={isInvalid(null, name)}
 				{...control}
 				onChange={(changed) => onChange({ ...entry, document: { ...entry.document, [name]: changed } })}
+				onLeave={() => onLeave(invoiceFieldId(null, name))}
+				asks={asked.has(invoiceFieldId(null, name))}
 			/>
 		);
 	}
@@ -80,6 +88,8 @@ export function InvoiceFields({ entry, invalid, onChange, onAddLine, onRemoveLin
 								invalid={isInvalid(index + 1, name)}
 								{...control}
 								onChange={(changed) => changeLine(index, name, changed)}
+								onLeave={() => onLeave(invoiceFieldId(index + 1, name))}
+								asks={asked.has(invoiceFieldId(index + 1, name))}
 							/>
 						))}
 					</div>

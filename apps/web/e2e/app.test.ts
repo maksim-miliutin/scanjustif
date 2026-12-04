@@ -9,9 +9,12 @@ import { greyPng, startSite, type Site } from "./support.ts";
 
 const ENGINES = { chromium, webkit };
 
+// Three iPhones: the smallest still sold, the most common size, and the largest.
 const TARGETS: readonly { name: string; engine: keyof typeof ENGINES; options: BrowserContextOptions }[] = [
 	{ name: "computer, Chromium", engine: "chromium", options: { viewport: { width: 1280, height: 800 } } },
+	{ name: "small iPhone (SE), WebKit", engine: "webkit", options: devices["iPhone SE (3rd gen)"] },
 	{ name: "iPhone, WebKit", engine: "webkit", options: devices["iPhone 13"] },
+	{ name: "large iPhone (16 Pro Max), WebKit", engine: "webkit", options: devices["iPhone 16 Pro Max"] },
 	{ name: "Android phone, Chromium", engine: "chromium", options: devices["Pixel 7"] },
 ];
 
@@ -53,6 +56,43 @@ function storedItems(page: Page)
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
+/** Waits until the focus is on an element with this text: a slow machine draws later. */
+async function focusOn(page: Page, text: string)
+{
+	try
+	{
+		await page.waitForFunction((wanted) => document.activeElement?.textContent === wanted, text, { timeout: 5000 });
+	}
+	catch
+	{
+		assert.fail(`the focus is not on "${text}" but on <${await page.evaluate(() => document.activeElement?.tagName.toLowerCase())}>`);
+	}
+}
+
+/** The answer beside the form; on a phone, opened from the bar first. */
+async function openAnswer(page: Page)
+{
+	// The document is drawn first: until then there is neither a bar nor an answer.
+	await page.locator(".workspace:visible").waitFor();
+	const see = button(page, "Voir");
+	if (await see.isVisible())
+	{
+		await see.click();
+	}
+
+	return page.locator(".answer:visible");
+}
+
+/** Back to the form: on a phone the answer covers it. */
+async function closeAnswer(page: Page)
+{
+	const back = button(page, "Revenir à la saisie");
+	if (await back.isVisible())
+	{
+		await back.click();
+	}
+}
+
 /** A document of the first screen. The line under its title is not part of its name. */
 const documentLink = (page: Page, title: string) => page.getByRole("link", { name: title, exact: true });
 
@@ -60,8 +100,11 @@ const documentLink = (page: Page, title: string) => page.getByRole("link", { nam
 const allDocuments = (page: Page) => page.getByRole("link", { name: "Tous les documents", exact: true });
 
 /** The outcome of each check of the result, and whether a mark is drawn beside it. */
-function marks(page: Page)
+async function marks(page: Page)
 {
+	// What agrees is folded: opened first, so that its marks are drawn.
+	await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
+
 	return page.locator(".result li").evaluateAll((items) =>
 		items.map((item) =>
 		{
@@ -155,7 +198,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("lists every document on the first screen of a small phone", () => visit(async (page) =>
 		{
-			for (const title of ["Devis dentaire", "Facture de soins", "Ticket de caisse"])
+			for (const title of ["Devis dentaire", "Devis d’optique", "Facture de soins", "Ticket de caisse"])
 			{
 				const box = await documentLink(page, title).boundingBox();
 				assert.ok(box !== null && box.y + box.height <= 640, `${title} is below the first screen`);
@@ -176,7 +219,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 			await page.goBack();
 			await page.getByRole("heading", { name: "Que voulez-vous vérifier ?" }).waitFor();
-			assert.equal(await focused(), "Que voulez-vous vérifier ?");
+			assert.equal(await focused(), "Que voulez-vous vérifier\u00a0?");
 			assert.equal(await page.title(), "ScanJustif");
 
 			// A shared address opens its document at once.
@@ -270,21 +313,22 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(pixels > 15_000_000 && pixels <= 16_000_000, `${pixels} pixels kept`);
 		}));
 
-		it("checks a dental quote typed by hand", () => visit(async (page) =>
+		it("answers a dental quote while it is typed", () => visit(async (page) =>
 		{
 			await documentLink(page, "Devis dentaire").click();
 			await button(page, "Remplir avec un exemple").click();
-			await button(page, "Vérifier le devis").click();
-			const above = page.getByText("Honoraires de 620,00 €, au-dessus de la limite indiquée de 566,50 €.");
+			let answer = await openAnswer(page);
+			const above = answer.getByText("Honoraires de 620,00 €, au-dessus de la limite indiquée de 566,50 €.");
 			await above.waitFor();
+			await closeAnswer(page);
 
-			// The result spoke of the earlier value, so typing removes it.
+			// A value that cannot be read is flagged and left out of the answer.
 			const fee = page.locator("#dental-1-feeCents");
 			await fee.fill("abc");
-			await page.locator(".checks").waitFor({ state: "detached" });
-			await button(page, "Vérifier le devis").click();
-			await page.getByRole("alert").waitFor();
-			assert.equal(await page.evaluate(() => document.activeElement?.id), "dental-1-feeCents");
+			await page.locator("#dental-1-feeCents-error").waitFor();
+			answer = await openAnswer(page);
+			await answer.getByText("Une valeur illisible n’est pas prise en compte", { exact: false }).waitFor();
+			await closeAnswer(page);
 
 			await fee.fill("550,00");
 			await allDocuments(page).click();
@@ -294,8 +338,8 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await documentLink(page, "Devis dentaire").click();
 			assert.equal(await fee.inputValue(), "550,00");
 
-			await button(page, "Vérifier le devis").click();
-			await page.locator(".checks li.needs-review").first().waitFor();
+			answer = await openAnswer(page);
+			await answer.locator("li.needs-review").first().waitFor();
 			assert.equal(await above.count(), 0);
 			// Each outcome has its mark beside it: a tick, a question mark or dots.
 			const outcomes = await marks(page);
@@ -311,35 +355,37 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await button(page, "Remplir avec un exemple").click();
 			assert.ok(await fits(), "the form scrolls sideways");
 
-			await button(page, "Vérifier le devis").click();
-			await page.locator(".checks li").first().waitFor();
+			await (await openAnswer(page)).locator(".verdict").waitFor();
+			await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
-		it("checks a health invoice typed by hand", () => visit(async (page) =>
+		it("answers a health invoice while it is typed", () => visit(async (page) =>
 		{
 			await documentLink(page, "Facture de soins").click();
 			await button(page, "Remplir avec un exemple").click();
-			await button(page, "Vérifier la facture").click();
-			await page.getByText(
+			let answer = await openAnswer(page);
+			await answer.getByText(
 				"Forfait journalier de 115,00\u00a0€, pour un séjour de 4 jours : 92,00\u00a0€ au plus, jour de sortie compris.",
 			).waitFor();
-			assert.equal(await page.locator(".checks li.needs-review").count(), 4);
-			await page.getByText("1 ligne n’est reconnue par aucun contrôle", { exact: false }).waitFor();
+			assert.equal(await answer.locator("li.needs-review").count(), 4);
+			await answer.getByText("1 ligne n’est reconnue par aucun contrôle", { exact: false }).waitFor();
+			await closeAnswer(page);
 
-			// A line is read by its label, and typing removes the result of the earlier values.
+			// A line is read by its label, and the answer follows the typing.
 			const label = page.locator("#invoice-6-label");
 			await label.fill("Frais d’archivage");
-			await page.locator(".checks").waitFor({ state: "detached" });
-			await button(page, "Vérifier la facture").click();
-			await page.getByText("non facturables en plus des soins : frais d’archivage.", { exact: false }).waitFor();
-			assert.equal(await page.locator(".checks li.needs-review").count(), 5);
+			answer = await openAnswer(page);
+			await answer.getByText("non facturables en plus des soins : frais d’archivage.", { exact: false }).waitFor();
+			assert.equal(await answer.locator("li.needs-review").count(), 5);
+			await closeAnswer(page);
 
-			// A value that cannot be read takes the focus.
+			// A value that cannot be read is flagged and left out of the answer.
 			await page.locator("#invoice-discharge").fill("2026-11-01");
-			await button(page, "Vérifier la facture").click();
-			await page.getByRole("alert").waitFor();
-			assert.equal(await page.evaluate(() => document.activeElement?.id), "invoice-discharge");
+			await page.locator("#invoice-discharge-error").waitFor();
+			answer = await openAnswer(page);
+			await answer.getByText("Une valeur illisible n’est pas prise en compte", { exact: false }).waitFor();
+			await closeAnswer(page);
 
 			// What was typed stays while another document is open.
 			await allDocuments(page).click();
@@ -357,8 +403,111 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await button(page, "Remplir avec un exemple").click();
 			assert.ok(await fits(), "the form scrolls sideways");
 
-			await button(page, "Vérifier la facture").click();
-			await page.locator(".checks li").first().waitFor();
+			await (await openAnswer(page)).locator(".verdict").waitFor();
+			await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
+			assert.ok(await fits(), "the result scrolls sideways");
+		}, { viewport: { width: 320, height: 640 } }));
+
+		it("answers an optical quote while it is typed", () => visit(async (page) =>
+		{
+			await documentLink(page, "Devis d’optique").click();
+			assert.equal(new URL(page.url()).hash, "#devis-optique");
+			await (await openAnswer(page)).getByText("Commencez la saisie", { exact: false }).waitFor();
+			await closeAnswer(page);
+
+			await button(page, "Remplir avec un exemple").click();
+			let answer = await openAnswer(page);
+			await answer.getByText("Prix : 105,00\u00a0€. Prix limite de ce verre pour cette correction : 95,00\u00a0€.").waitFor();
+			assert.equal(await answer.locator("li.needs-review").count(), 1);
+			await closeAnswer(page);
+
+			// The field the question is about is marked in the form, and said to screen readers.
+			const price = page.locator("#optical-left-priceCents");
+			assert.equal(await page.locator(".field.asks input").evaluateAll((inputs) => inputs.map((input) => input.id)).then(String), "optical-left-priceCents");
+			assert.match(await price.getAttribute("aria-describedby") ?? "", /optical-left-priceCents-asks/);
+			// At the limit the price is no longer asked about; the subtotal now is.
+			await price.fill("95,00");
+			assert.equal(await page.locator(".field.asks #optical-left-priceCents").count(), 0);
+			assert.equal(await page.locator(".field.asks #optical-subtotalCents").count(), 1);
+			await price.fill("105,00");
+
+			// The buttons move the sphere a quarter at a time: at -3,75 the limit of this lens is 105 euros.
+			const lower = button(page, "Diminuer la sphère du verre gauche");
+			for (let step = 0; step < 3; step += 1)
+			{
+				await lower.click();
+			}
+
+			assert.equal(await page.locator("#optical-left-sphere").inputValue(), "-3,75");
+			answer = await openAnswer(page);
+			assert.equal(await answer.locator("li.needs-review").count(), 0);
+			await closeAnswer(page);
+			await page.locator("#optical-left-sphere").fill("-3,00");
+
+			// Without its correction, a lens priced between the limits of its design is not checked.
+			await page.locator("#optical-left-sphere").fill("");
+			answer = await openAnswer(page);
+			await answer.getByText("Pour comparer, saisissez : Sphère.", { exact: false }).waitFor();
+			assert.equal(await answer.locator("li.needs-review").count(), 0);
+			await closeAnswer(page);
+
+			// An empty offer is asked about, and what was typed in it comes back when unticked.
+			const empty = page.getByLabel("Cette partie du devis est vide");
+			await empty.check();
+			assert.equal(await page.locator("#optical-frameCents").count(), 0);
+			answer = await openAnswer(page);
+			await answer.getByText("Partie vide : l’opticien doit toujours proposer un équipement 100\u00a0% santé.").waitFor();
+			await closeAnswer(page);
+			await empty.uncheck();
+			assert.equal(await page.locator("#optical-frameCents").inputValue(), "30,00");
+
+			// A power that cannot be read is flagged once its field is left.
+			await button(page, "Effacer ce devis").click();
+			const cylinder = page.locator("#optical-right-cylinder");
+			await cylinder.fill("+0,80");
+			assert.equal(await page.locator("#optical-right-cylinder-error").count(), 0);
+			await cylinder.press("Tab");
+			await page.locator("#optical-right-cylinder-error").waitFor();
+			answer = await openAnswer(page);
+			await answer.getByText("Une valeur illisible n’est pas prise en compte", { exact: false }).waitFor();
+		}));
+
+		it("opens the answer over the form on a phone, and closes it with Escape", () => visit(async (page) =>
+		{
+			await documentLink(page, "Devis d’optique").click();
+			await button(page, "Remplir avec un exemple").click();
+			await page.locator(".live-bar", { hasText: "Une question à poser" }).waitFor();
+			await button(page, "Voir").click();
+			const sheet = page.getByRole("dialog", { name: "Points à vérifier" });
+			await sheet.waitFor();
+			await focusOn(page, "Points à vérifier");
+
+			await page.keyboard.press("Escape");
+			await sheet.waitFor({ state: "hidden" });
+			await focusOn(page, "Voir");
+		}, { viewport: { width: 390, height: 844 } }));
+
+		it("keeps the answer beside the form on a computer", () => visit(async (page) =>
+		{
+			await documentLink(page, "Devis d’optique").click();
+			await button(page, "Remplir avec un exemple").click();
+			await page.locator(".answer .verdict-line", { hasText: "Une question à poser" }).waitFor();
+			assert.equal(await page.locator(".live-bar").count(), 0);
+
+			const [form, answer] = await Promise.all([page.locator(".optical form").boundingBox(), page.locator(".answer").boundingBox()]);
+			assert.ok(form !== null && answer !== null && answer.x >= form.x + form.width, "the answer is not beside the form");
+		}, { viewport: { width: 1280, height: 800 } }));
+
+		it("keeps the optical form inside a small phone", () => visit(async (page) =>
+		{
+			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320);
+
+			await documentLink(page, "Devis d’optique").click();
+			await button(page, "Remplir avec un exemple").click();
+			assert.ok(await fits(), "the form scrolls sideways");
+
+			await (await openAnswer(page)).locator(".verdict").waitFor();
+			await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
 			assert.ok(await fits(), "the result scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
@@ -429,13 +578,37 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await page.locator("#dental-3-limitCents").inputValue(), "Aucun");
 			assert.equal(await page.locator("#dental-totalRestCents").inputValue(), "724,00");
 
-			await button(page, "Vérifier le devis").click();
-			await page.locator(".checks li").first().waitFor();
+			// Values read from a file give no result until the person has compared them.
+			const answer = await openAnswer(page);
+			await answer.getByText("Comparez les valeurs lues avec votre devis", { exact: false }).waitFor();
+			assert.equal(await answer.locator(".checks").count(), 0);
+			await answer.getByRole("button", { name: "J’ai comparé les valeurs", exact: true }).click();
+			await answer.locator(".verdict").waitFor();
+			await focusOn(page, "Points à vérifier");
 		}));
 
-		// WebKit offers no test camera. On an iPhone this stays a check by hand.
+		// WebKit offers no test camera, nor a clipboard to read. On an iPhone these stay checks by hand.
 		if (target.engine === "chromium")
 		{
+			it("puts the questions first, folds what agrees, and copies all the questions at once", () => visit(async (page) =>
+			{
+				await documentLink(page, "Devis d’optique").click();
+				await button(page, "Remplir avec un exemple").click();
+				await (await openAnswer(page)).locator(".verdict-line", { hasText: "Une question à poser" }).waitFor();
+
+				const agreed = page.locator(".agreed summary", { hasText: "4 points cohérents" });
+				assert.equal(await page.getByText("Prix dans la limite de la classe A.").first().isVisible(), false);
+				await agreed.click();
+				await page.getByText("Prix dans la limite de la classe A.").first().waitFor();
+
+				await button(page, "Copier les questions").click();
+				await page.getByText("Questions copiées.", { exact: false }).waitFor();
+				assert.equal(
+					await page.evaluate(() => navigator.clipboard.readText()),
+					"1. Verre gauche : Dans l’offre 100\u00a0% santé, ce prix dépasse le prix limite. Pouvez-vous le vérifier ?",
+				);
+			}, { permissions: ["clipboard-read", "clipboard-write"] }));
+
 			it("photographs a quote, and turns the camera off before reading", { timeout: 300_000 }, () => visit(async (page) =>
 			{
 				const live = () => page.waitForFunction(() =>

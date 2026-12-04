@@ -87,10 +87,12 @@ Montants vérifiés le 2 décembre 2026.
 
 ## À vérifier à la main
 
-1. `Facture de soins`, `Remplir avec un exemple`, `Vérifier la facture` : quatre
+1. `Facture de soins`, `Remplir avec un exemple` : le résultat apparaît tout de
+   suite, à droite sur un ordinateur, derrière `Voir` sur un téléphone. Quatre
    points `À demander` (forfait journalier, chambre, télévision, frais de dossier),
    la participation forfaitaire et le total `Cohérent`, une ligne non comparée.
-2. Changer un libellé en `Frais d’archivage`, puis vérifier : un point de plus.
-3. Mettre une date de sortie avant l’entrée : un message apparaît et le curseur va
-   sur ce champ.
-4. Sur un téléphone, à la verticale : rien ne déborde sur le côté.
+2. Changer un libellé en `Frais d’archivage` : le résultat compte un point de plus.
+3. Mettre une date de sortie avant l’entrée : un message apparaît sous le champ et
+   le résultat dit qu’une valeur illisible n’est pas prise en compte.
+4. Sur un téléphone, à la verticale : rien ne déborde sur le côté ; `Voir` ouvre le
+   résultat par-dessus le formulaire, `Revenir à la saisie` le referme.
