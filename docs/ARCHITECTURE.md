@@ -54,12 +54,12 @@ de l’optique font partie du code de l’application. Les consulter ne demande 
 
 Le premier écran, `DocumentList`, liste les documents par groupe : santé, puis
 achats. La liste est dans `features/choice/documents.ts`, un document y est une
-ligne. Chaque document a son adresse dans la page (`#devis-dentaire`,
+ligne, avec un dessin au trait pour le reconnaître d’un coup d’œil. Chaque document a son adresse dans la page (`#devis-dentaire`,
 `#devis-optique`, `#facture-de-soins`, `#ticket-de-caisse`) : un lien l’ouvre directement, et le
 bouton Retour du navigateur revient à la liste. L’adresse ne contient rien
 d’autre que le type de document.
 
-`Tous les documents`, dans la bande du haut, ramène à la liste. Ce lien est masqué
+`Tous les documents`, en haut de chaque document, ramène à la liste. Ce lien est masqué
 tant qu’un ticket est ouvert, ou qu’un devis est photographié ou lu ; le bouton
 Retour du navigateur laisse alors la page où elle est. Ainsi aucune caméra ni
 lecture ne reste en marche hors de la vue. À l’ouverture d’un document, le curseur
@@ -117,17 +117,19 @@ Chaque nouvelle demande et chaque effacement augmentent un compteur. Une répons
 ## Apparence
 
 Toute l’apparence est dans `src/styles.css`. Les couleurs y sont des variables
-(`--brand`, `--text`, `--paper`…), chacune avec sa valeur claire puis sombre par
+(`--text`, `--paper`, `--field`…), chacune avec sa valeur claire puis sombre par
 `light-dark()` : le thème suit celui de l’appareil. `tests/config/colors.test.ts`
 vérifie leur contraste : 4,5 pour 1 au moins pour un texte, 3 pour 1 pour le bord
 d’un champ.
 
-La bande du haut, bleu `#002654` comme l’icône, porte le nom, la ligne qui dit ce
-que fait le site et, sur un document, le lien `Tous les documents`. Sur la liste,
-chaque document est une ligne entière cliquable, avec un chevron. Les parties d’un formulaire
-sont des feuilles blanches sur un fond gris clair. Le bouton principal d’un écran,
-qui envoie le formulaire ou ouvre l’étape suivante, est plein ; les autres sont
-bordés.
+La barre du haut, blanche et soulignée d’un trait, porte l’icône, le nom et la
+promesse `Tout reste sur votre appareil`. Sur la liste, chaque document est une
+ligne entière cliquable, avec un dessin et un chevron. Les parties d’un formulaire
+sont des sections titrées, sans cadre. Les champs sont remplis de gris clair et
+soulignés d’un trait (`--line`) ; un montant se lit à droite, `€` dans le champ.
+La question à poser est surlignée en jaune (`--mark`), comme au marqueur sur le
+papier. Le bouton principal d’un écran, qui envoie le formulaire ou ouvre l’étape
+suivante, est plein ; les autres sont bordés.
 
 ## Polices
 

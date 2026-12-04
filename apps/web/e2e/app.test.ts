@@ -179,7 +179,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 			await page.goBack();
 			await page.getByRole("heading", { name: "Que voulez-vous vérifier ?" }).waitFor();
-			assert.equal(await focused(), "Que voulez-vous vérifier ?");
+			assert.equal(await focused(), "Que voulez-vous vérifier\u00a0?");
 			assert.equal(await page.title(), "ScanJustif");
 
 			// A shared address opens its document at once.

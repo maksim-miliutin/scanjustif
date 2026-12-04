@@ -7,12 +7,13 @@ import { OPTICAL_FIELD_LABELS } from "./text.ts";
 type Control = {
 	type?: "date";
 	decimal?: boolean;
+	unit?: string;
 	options?: readonly (readonly [string, string])[];
 	canBeAbsent?: boolean;
 	error?: string;
 };
 
-const AMOUNT: Control = { decimal: true, error: "Montant illisible. Exemple : 24,90" };
+const AMOUNT: Control = { decimal: true, unit: "€", error: "Montant illisible. Exemple : 24,90" };
 
 const POWER: Control = { error: "Valeur illisible. Exemple : -2,25 ou plan" };
 
@@ -37,9 +38,9 @@ const LENS: readonly (readonly [LensFieldName, Control])[] = [
 			],
 		},
 	],
-	["priceCents", AMOUNT],
 	["sphere", POWER],
 	["cylinder", POWER],
+	["priceCents", AMOUNT],
 ];
 
 const SIDES: Record<Side, string> = { right: "Verre droit", left: "Verre gauche" };
@@ -81,7 +82,7 @@ export function OpticalFields({ entry, invalid, onChange }: Props)
 		return (
 			<fieldset key={side} className="lens">
 				<legend>{SIDES[side]}</legend>
-				<div className="columns">
+				<div className="trio">
 					{LENS.map(([name, control]) => (
 						<EntryField
 							key={name}
@@ -120,20 +121,20 @@ export function OpticalFields({ entry, invalid, onChange }: Props)
 				{!empty && (
 					<>
 						<p className="hint">
-							Recopiez les prix TTC. La sphère et le cylindre sont sur l’ordonnance, par exemple -2,25 et +0,75 ; écrivez
-							0 s’il n’y a pas de cylindre. Avec eux, chaque verre est comparé à son prix limite exact.
+							Recopiez les prix TTC. La sphère et le cylindre sont sur l’ordonnance, par exemple -2,25 et +0,75 ;
+							écrivez 0 s’il n’y a pas de cylindre. Avec eux, chaque verre est comparé à son prix limite exact.
 						</p>
 						{documentField("frameCents")}
 						{lens("right")}
 						{lens("left")}
-						<div className="columns">{OFFER.slice(1).map((name) => documentField(name))}</div>
+						<div className="pairs">{OFFER.slice(1).map((name) => documentField(name))}</div>
 					</>
 				)}
 			</fieldset>
 			{!empty && (
 				<fieldset>
 					<legend>Totaux de l’offre 100 % santé</legend>
-					<div className="columns">{TOTALS.map((name) => documentField(name))}</div>
+					<div className="pairs">{TOTALS.map((name) => documentField(name))}</div>
 				</fieldset>
 			)}
 		</>

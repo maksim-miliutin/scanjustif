@@ -7,11 +7,12 @@ import { INVOICE_FIELD_LABELS } from "./text.ts";
 type Control = {
 	type?: "date";
 	decimal?: boolean;
+	unit?: string;
 	options?: readonly (readonly [string, string])[];
 	error?: string;
 };
 
-const AMOUNT: Control = { decimal: true, error: "Montant illisible. Exemple : 24,90" };
+const AMOUNT: Control = { decimal: true, unit: "€", error: "Montant illisible. Exemple : 24,90" };
 
 const STAY_CONTROLS: readonly (readonly [Exclude<DocumentFieldName, "totalCents">, Control])[] = [
 	["admission", { type: "date", error: "Date invalide." }],

@@ -8,12 +8,13 @@ type Choices = readonly (readonly [string, string])[];
 type Control = {
 	type?: "date";
 	decimal?: boolean;
+	unit?: string;
 	options?: Choices;
 	canBeAbsent?: boolean;
 	error?: string;
 };
 
-const AMOUNT: Control = { decimal: true, error: "Montant illisible. Exemple : 24,90" };
+const AMOUNT: Control = { decimal: true, unit: "€", error: "Montant illisible. Exemple : 24,90" };
 
 const ASKED_AMOUNT: Control = { ...AMOUNT, canBeAbsent: true };
 
@@ -62,7 +63,8 @@ const LINE_CONTROLS: readonly (readonly [LineFieldName, Control])[] = [
 			["absent", "Absent du devis"],
 		],
 	}],
-	["limitCents", { ...ASKED_AMOUNT, error: "Indiquez un montant ou Aucun." }],
+	// "Aucun" is a value here, so the field carries no currency.
+	["limitCents", { decimal: true, canBeAbsent: true, error: "Indiquez un montant ou Aucun." }],
 	["feeCents", ASKED_AMOUNT],
 	["deviceCents", AMOUNT],
 	["base", { canBeAbsent: true, error: "Indiquez un montant ou NR." }],

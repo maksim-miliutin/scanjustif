@@ -83,31 +83,28 @@ export function App()
 		<main>
 			<header>
 				<div className="brand">
-					<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={32} height={32} />
+					<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />
 					<h1>{brand.name}</h1>
+					<span className="promise">{brand.promise}</span>
 				</div>
-				{/* One paragraph: every way to start a receipt has to fit the first screen of a small phone. */}
-				<p>
-					{brand.lead} <span className="promise">{brand.promise}</span>
-				</p>
-				{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}
-				{kind !== null && !busy && (
-					<a
-						className="back"
-						href="#"
-						onClick={(event) =>
-						{
-							if (fromList.current)
-							{
-								event.preventDefault();
-								window.history.back();
-							}
-						}}
-					>
-						Tous les documents
-					</a>
-				)}
 			</header>
+			{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}
+			{kind !== null && !busy && (
+				<a
+					className="back"
+					href="#"
+					onClick={(event) =>
+					{
+						if (fromList.current)
+						{
+							event.preventDefault();
+							window.history.back();
+						}
+					}}
+				>
+					Tous les documents
+				</a>
+			)}
 			{kind === null && <DocumentList heading={listHeading} />}
 			{opened.has("dental") && (
 				<div ref={page("dental")} hidden={kind !== "dental"}>

@@ -29,7 +29,7 @@ export const GROUPS: readonly { name: string; documents: readonly DocumentChoice
 				kind: "invoice",
 				hash: "#facture-de-soins",
 				title: "Facture de soins",
-				about: "Forfaits et frais d’un cabinet, d’une clinique ou d’un hôpital.",
+				about: "Cabinet, clinique ou hôpital : forfaits et frais.",
 			},
 		],
 	},

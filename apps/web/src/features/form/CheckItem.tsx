@@ -47,7 +47,9 @@ export function CheckItem({ copyKey, status, title, text, question, copy, onCopy
 			<p>{text}</p>
 			{question !== null && (
 				<>
-					<p className="question">«&nbsp;{question}&nbsp;»</p>
+					<p className="question">
+						<mark>«&nbsp;{question}&nbsp;»</mark>
+					</p>
 					<button type="button" onClick={() => onCopy(copyKey, question)}>
 						Copier la question
 					</button>

@@ -9,6 +9,8 @@ type Props = {
 	error?: string | undefined;
 	type?: "text" | "date";
 	decimal?: boolean;
+	/** Shown inside the field, after the value: an amount is then read from the right. */
+	unit?: string | undefined;
 	/** Choices of a list, as value and text. Replaces the text field. */
 	options?: readonly (readonly [string, string])[];
 	/** Offers to mark the value as absent from the dental quote. A list offers it as a choice. */
@@ -21,24 +23,34 @@ const ABSENT = "absent";
 
 export function EntryField(props: Props)
 {
-	const { id, label, entry, invalid, error, type = "text", decimal, options, canBeAbsent, onChange } = props;
+	const { id, label, entry, invalid, error, type = "text", decimal, unit, options, canBeAbsent, onChange } = props;
 	const described = invalid ? `${id}-error` : undefined;
+	const input = (
+		<input
+			id={id}
+			type={type}
+			inputMode={decimal ? "decimal" : undefined}
+			autoComplete="off"
+			value={entry.absent ? "" : entry.text}
+			disabled={entry.absent}
+			aria-invalid={invalid}
+			aria-describedby={described}
+			onChange={(event) => onChange({ text: event.target.value, absent: false })}
+		/>
+	);
 
 	return (
 		<div className="field">
 			<label htmlFor={id}>{label}</label>
 			{options === undefined ? (
-				<input
-					id={id}
-					type={type}
-					inputMode={decimal ? "decimal" : undefined}
-					autoComplete="off"
-					value={entry.absent ? "" : entry.text}
-					disabled={entry.absent}
-					aria-invalid={invalid}
-					aria-describedby={described}
-					onChange={(event) => onChange({ text: event.target.value, absent: false })}
-				/>
+				unit === undefined ? (
+					input
+				) : (
+					<div className="unit">
+						{input}
+						<span aria-hidden="true">{unit}</span>
+					</div>
+				)
 			) : (
 				<select
 					id={id}
