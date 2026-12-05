@@ -30,11 +30,13 @@ const ADULT: HearingValues = { ...DATES, group: "adult" };
 
 describe("a hearing aid quote", () =>
 {
-	it("checks the quote, then each ear of the offer", () =>
+	it("checks the quote, then each ear of the offer, then its totals", () =>
 	{
 		assert.deepEqual(
-			checks(ADULT, { right: first("950"), left: { fitting: "renewal", previous: "2022-11-03", priceCents: "950" } })
-				.map((each) => [each.ruleId, each.item, each.status]),
+			checks(
+				{ ...ADULT, suppliesCents: "10", totalCents: "1 910", amoCents: "480", amcCents: "1 430", remainingCents: "0" },
+				{ right: first("950"), left: { fitting: "renewal", previous: "2022-11-03", priceCents: "950" } },
+			).map((each) => [each.ruleId, each.item, each.status]),
 			[
 				["A1", null, "consistent"],
 				["A2", null, "consistent"],
@@ -43,6 +45,8 @@ describe("a hearing aid quote", () =>
 				["A5", "right", "consistent"],
 				["A4", "left", "consistent"],
 				["A5", "left", "consistent"],
+				["A6", null, "consistent"],
+				["A7", null, "consistent"],
 			],
 		);
 	});
@@ -53,6 +57,8 @@ describe("a hearing aid quote", () =>
 			["A1", "incomplete"],
 			["A2", "incomplete"],
 			["A3", "incomplete"],
+			["A6", "incomplete"],
+			["A7", "incomplete"],
 		]);
 	});
 
@@ -203,5 +209,36 @@ describe("A5, renewal after four years", () =>
 		assert.deepEqual(rule("A5", ADULT, { right: { priceCents: "950" } }), unknown("A5", "right", "fitting"));
 		assert.deepEqual(rule("A5", ADULT, { right: { fitting: "renewal" } }), unknown("A5", "right", "previous"));
 		assert.deepEqual(rule("A5", {}, { right: renewal("2022-11-20") }), unknown("A5", "right", "issued"));
+	});
+});
+
+describe("A6, total of the offer", () =>
+{
+	it("adds both ears and the supplies", () =>
+	{
+		const both = { right: first("950"), left: first("950") };
+		assert.deepEqual(rule("A6", { ...ADULT, suppliesCents: "10", totalCents: "1 910" }, both), consistent("A6", null));
+		assert.deepEqual(rule("A6", { ...ADULT, totalCents: "1 950" }, both), asked("A6", null, { kind: "total-differs", expectedCents: 190000, foundCents: 195000 }));
+	});
+
+	it("needs a line and the total", () =>
+	{
+		assert.deepEqual(rule("A6", { ...ADULT, totalCents: "950" }), [{ ...unknown("A6", null)[0], reason: "no-line" }]);
+		assert.deepEqual(rule("A6", ADULT, { right: first("950") }), unknown("A6", null, "totalCents"));
+	});
+});
+
+describe("A7, what is left to pay", () =>
+{
+	it("is the total less both reimbursements", () =>
+	{
+		const totals = { totalCents: "950", amoCents: "240", amcCents: "710" };
+		assert.deepEqual(rule("A7", { ...ADULT, ...totals, remainingCents: "0" }), consistent("A7", null));
+		assert.deepEqual(rule("A7", { ...ADULT, ...totals, remainingCents: "10" }), asked("A7", null, { kind: "remaining-differs", expectedCents: 0, foundCents: 1000 }));
+	});
+
+	it("names each amount that is missing", () =>
+	{
+		assert.deepEqual(rule("A7", { ...ADULT, totalCents: "950" }), unknown("A7", null, "amoCents", "amcCents", "remainingCents"));
 	});
 });

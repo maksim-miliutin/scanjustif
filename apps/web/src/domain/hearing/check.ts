@@ -3,7 +3,7 @@ import type { CheckStatus } from "../documents/types.ts";
 import { ADULT_LIMIT_CENTS, aidLimit, HEARING_LIMITS_FROM, RENEWAL_MONTHS, YOUNG_LIMIT_CENTS } from "./limits.ts";
 import type { AidFieldName, DocumentFieldName, Ear, HearingQuote, OfferItem } from "./types.ts";
 
-export type HearingRuleId = "A1" | "A2" | "A3" | "A4" | "A5";
+export type HearingRuleId = "A1" | "A2" | "A3" | "A4" | "A5" | "A6" | "A7";
 
 export type HearingFinding =
 	| { kind: "expired"; validUntil: string }
@@ -14,7 +14,9 @@ export type HearingFinding =
 	| { kind: "no-offer" }
 	| { kind: "above-limit"; priceCents: number; limitCents: number }
 	| { kind: "above-highest-limit"; priceCents: number; limitCents: number }
-	| { kind: "early-renewal"; previous: string; allowedFrom: string };
+	| { kind: "early-renewal"; previous: string; allowedFrom: string }
+	| { kind: "total-differs"; expectedCents: number; foundCents: number }
+	| { kind: "remaining-differs"; expectedCents: number; foundCents: number };
 
 export type HearingCheck = {
 	ruleId: HearingRuleId;
@@ -188,10 +190,47 @@ function ears(quote: HearingQuote): HearingCheck[]
 	});
 }
 
+function total(quote: HearingQuote): HearingCheck
+{
+	const prices = pricedItems(quote);
+	if (prices.length === 0)
+	{
+		return result("A6", null, [], [], "no-line");
+	}
+
+	if (quote.totalCents === null)
+	{
+		return result("A6", null, [], ["totalCents"]);
+	}
+
+	const expectedCents = prices.reduce((sum, [, cents]) => sum + cents, 0);
+	const foundCents = quote.totalCents;
+
+	return result("A6", null, expectedCents === foundCents ? [] : [{ kind: "total-differs", expectedCents, foundCents }]);
+}
+
+function remaining(quote: HearingQuote): HearingCheck
+{
+	const { totalCents, amoCents, amcCents, remainingCents } = quote;
+	if (totalCents === null || amoCents === null || amcCents === null || remainingCents === null)
+	{
+		return result("A7", null, [], [
+			...(totalCents === null ? (["totalCents"] as const) : []),
+			...(amoCents === null ? (["amoCents"] as const) : []),
+			...(amcCents === null ? (["amcCents"] as const) : []),
+			...(remainingCents === null ? (["remainingCents"] as const) : []),
+		]);
+	}
+
+	const expectedCents = totalCents - amoCents - amcCents;
+
+	return result("A7", null, expectedCents === remainingCents ? [] : [{ kind: "remaining-differs", expectedCents, foundCents: remainingCents }]);
+}
+
 /**
- * The quote first, then each ear of the 100 % santé offer. An offer marked empty is asked
- * about and nothing in it is compared. Batteries and accessories are not compared: their sale
- * price is limited only for some patients.
+ * The quote first, then each ear of the 100 % santé offer, then its totals. An offer marked
+ * empty is asked about and nothing in it is compared. Batteries and accessories count in the
+ * total but are not compared: their sale price is limited only for some patients.
  */
 export function checkHearingQuote(quote: HearingQuote, today: string): HearingCheck[]
 {
@@ -201,5 +240,5 @@ export function checkHearingQuote(quote: HearingQuote, today: string): HearingCh
 		return head;
 	}
 
-	return [...head, ...ears(quote)];
+	return [...head, ...ears(quote), total(quote), remaining(quote)];
 }
