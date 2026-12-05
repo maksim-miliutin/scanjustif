@@ -107,6 +107,17 @@ export function localDay(moment: Date): string
 	return `${moment.getFullYear()}-${month}-${day}`;
 }
 
+/** The same day some months later, or the last day of that month when it is shorter. */
+export function monthsAfter(iso: string, months: number): string
+{
+	const [year = 0, month = 0, day = 0] = iso.split("-").map(Number);
+	const target = new Date(Date.UTC(year, month - 1 + months, 1));
+	const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+	target.setUTCDate(Math.min(day, last));
+
+	return target.toISOString().slice(0, 10);
+}
+
 export function formatIsoDate(iso: string): string
 {
 	return iso.split("-").reverse().join("/");

@@ -34,6 +34,13 @@ Les dates, les prix et la correction recopiés restent dans la page. Aucun nom n
 numéro n’est demandé. Les prix limites sont inclus dans l’application, sans
 requête. `Copier la question` ne copie aucune valeur du devis.
 
+## Devis d’aides auditives
+
+Les dates, les prix et l’âge recopiés restent dans la page, comme le choix
+« moins de 20 ans, ou cécité ». Aucun nom ni numéro n’est demandé. Les prix
+limites sont inclus dans l’application, sans requête. `Copier la question` ne
+copie aucune valeur du devis.
+
 ## Facture de soins
 
 Les dates et les lignes recopiées restent dans la page. Aucun nom ni numéro n’est

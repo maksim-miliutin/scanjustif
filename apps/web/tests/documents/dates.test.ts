@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { findDates, formatIsoDate, isIsoDate, localDay } from "../../src/domain/documents/dates.ts";
+import { findDates, formatIsoDate, isIsoDate, localDay, monthsAfter } from "../../src/domain/documents/dates.ts";
 
 function days(text: string): string[]
 {
@@ -79,5 +79,22 @@ describe("localDay", () =>
 		// Built from local parts, so the answer does not depend on the time zone of the test.
 		assert.equal(localDay(new Date(2026, 0, 5, 0, 30)), "2026-01-05");
 		assert.equal(localDay(new Date(2026, 11, 31, 23, 59)), "2026-12-31");
+	});
+});
+
+describe("monthsAfter", () =>
+{
+	it("gives the same day some months later", () =>
+	{
+		assert.equal(monthsAfter("2026-11-20", 2), "2027-01-20");
+		assert.equal(monthsAfter("2022-12-05", 48), "2026-12-05");
+	});
+
+	it("stops at the last day of a shorter month", () =>
+	{
+		assert.equal(monthsAfter("2026-12-31", 2), "2027-02-28");
+		assert.equal(monthsAfter("2027-12-31", 2), "2028-02-29");
+		assert.equal(monthsAfter("2028-02-29", 12), "2029-02-28");
+		assert.equal(monthsAfter("2024-02-29", 48), "2028-02-29");
 	});
 });

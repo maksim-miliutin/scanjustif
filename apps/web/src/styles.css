@@ -76,10 +76,24 @@
 	--mark: light-dark(#ffe17a, #5c4a12);
 	/* The question sign on the bar, on --action. */
 	--bar-sign: light-dark(#ffe17a, #0e141c);
+	/* The drawings of the list: lines in --heading over a soft blue, on a blue tile. */
+	--icon-tile: light-dark(#edf3fb, #1b273a);
+	--icon-fill: light-dark(#c9dcf4, #33517f);
 	--radius: 0.75rem;
 
 	color: var(--text);
 	background: var(--desk);
+}
+
+/*
+ * The three signs of a result, drawn once and coloured where they are used: a question,
+ * a point not checked, and agreement. Each is a mask, so it takes the colour behind it.
+ */
+:root
+{
+	--sign-ask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.9' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M6.1 6.25a1.95 1.95 0 1 1 2.75 1.8c-.55.25-.85.7-.85 1.3v.4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='11.55' r='1'/%3E%3C/svg%3E");
+	--sign-skip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.9' fill='none' stroke='black' stroke-width='1.4' stroke-dasharray='1.7 1.9'/%3E%3Ccircle cx='5.2' cy='8' r='.95'/%3E%3Ccircle cx='8' cy='8' r='.95'/%3E%3Ccircle cx='10.8' cy='8' r='.95'/%3E%3C/svg%3E");
+	--sign-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 body
@@ -158,7 +172,7 @@ header::after
 	margin-inline-end: 0.3em;
 	vertical-align: -0.1em;
 	background: currentColor;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: var(--sign-ok) center / contain no-repeat;
 }
 
 h1
@@ -489,35 +503,26 @@ legend
 	position: absolute;
 	inset-block-start: 0.05rem;
 	inset-inline-start: 0;
-	box-sizing: border-box;
 	width: 1.5rem;
 	height: 1.5rem;
-	border-radius: 50%;
-	font-family: "Bitter", Georgia, serif;
-	font-weight: 700;
-	line-height: 1.25rem;
-	text-align: center;
 }
 
 .result li.consistent::before
 {
-	border-radius: 0;
 	background: var(--ok);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+	mask: var(--sign-ok) center / 85% no-repeat;
 }
 
 .result li.needs-review::before
 {
-	content: "?";
-	border: 2px solid var(--ask);
-	color: var(--ask);
+	background: var(--ask);
+	mask: var(--sign-ask) center / contain no-repeat;
 }
 
 .result li.incomplete::before
 {
-	content: "…";
-	border: 2px dotted var(--skip);
-	color: var(--skip);
+	background: var(--skip);
+	mask: var(--sign-skip) center / contain no-repeat;
 }
 
 .result li .badge
@@ -598,22 +603,33 @@ legend
 {
 	position: relative;
 	display: grid;
-	grid-template-columns: 2rem minmax(0, 1fr);
+	grid-template-columns: 2.75rem minmax(0, 1fr);
 	column-gap: 0.85rem;
 	align-items: center;
 	padding: 0.6rem 2.5rem 0.65rem 0.85rem;
 }
 
+/* Each drawing sits on a blue tile, its main shape filled with a softer blue. */
 .choice svg
 {
 	grid-row: 1 / span 2;
-	width: 2rem;
-	height: 2rem;
+	box-sizing: border-box;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0.45rem;
+	border-radius: 0.8rem;
+	background: var(--icon-tile);
 	fill: none;
 	stroke: var(--heading);
 	stroke-width: 1.5;
 	stroke-linecap: round;
 	stroke-linejoin: round;
+}
+
+.choice svg .fill
+{
+	fill: var(--icon-fill);
+	stroke: none;
 }
 
 .choice a,
@@ -679,8 +695,23 @@ legend
 	line-height: 1.35;
 }
 
+/* Under 360 pixels, five documents fit on the first screen only without their line. */
+@media (max-width: 22.49rem)
+{
+	.choice li p
+	{
+		display: none;
+	}
+
+	.choice svg
+	{
+		grid-row: auto;
+	}
+}
+
 .quote,
 .optical,
+.hearing,
 .invoice
 {
 	max-width: 40rem;
@@ -695,6 +726,7 @@ legend
 {
 	.quote,
 	.optical,
+	.hearing,
 	.invoice
 	{
 		max-width: none;
@@ -802,28 +834,13 @@ legend
 	width: 1.25rem;
 	height: 1.25rem;
 	background: currentColor;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+	mask: var(--sign-ok) center / 85% no-repeat;
 }
 
 .live-bar .sign.asking
 {
-	box-sizing: border-box;
-	border: 2px solid var(--bar-sign);
-	border-radius: 50%;
-	background: none;
-	mask: none;
-}
-
-.live-bar .sign.asking::before
-{
-	content: "?";
-	display: block;
-	color: var(--bar-sign);
-	font-family: "Bitter", Georgia, serif;
-	font-size: 0.8rem;
-	font-weight: 700;
-	line-height: 1rem;
-	text-align: center;
+	background: var(--bar-sign);
+	mask: var(--sign-ask) center / contain no-repeat;
 }
 
 .live-bar button
@@ -846,6 +863,7 @@ legend
 
 .quote fieldset,
 .optical fieldset,
+.hearing fieldset,
 .invoice fieldset
 {
 	margin-block-end: 1.75rem;
@@ -853,6 +871,7 @@ legend
 
 .quote select,
 .optical select,
+.hearing select,
 .invoice select
 {
 	width: 100%;
@@ -878,6 +897,7 @@ input[type="checkbox"]
 {
 	.quote .columns,
 	.optical .columns,
+	.hearing .columns,
 	.invoice .columns
 	{
 		display: grid;
@@ -1063,8 +1083,9 @@ video
 	}
 }
 
-/* A lens is a part of the offer sheet, not a sheet of its own. */
-fieldset .lens
+/* A lens or an ear is a part of the offer sheet, not a sheet of its own. */
+fieldset .lens,
+fieldset .ear
 {
 	margin-block: 0.25rem 0.75rem;
 	padding: 0.5rem 0 0;
@@ -1074,7 +1095,8 @@ fieldset .lens
 	background: none;
 }
 
-fieldset .lens legend
+fieldset .lens legend,
+fieldset .ear legend
 {
 	float: left;
 	width: 100%;
@@ -1150,15 +1172,8 @@ fieldset .lens legend
 .tally span::before
 {
 	content: "";
-	box-sizing: border-box;
 	width: 1.1rem;
 	height: 1.1rem;
-	border-radius: 50%;
-	font-family: "Bitter", Georgia, serif;
-	font-size: 0.75rem;
-	font-weight: 700;
-	line-height: 0.85rem;
-	text-align: center;
 }
 
 .tally .needs-review
@@ -1168,8 +1183,8 @@ fieldset .lens legend
 
 .tally .needs-review::before
 {
-	content: "?";
-	border: 1.5px solid var(--ask);
+	background: var(--ask);
+	mask: var(--sign-ask) center / contain no-repeat;
 }
 
 .tally .incomplete
@@ -1179,8 +1194,8 @@ fieldset .lens legend
 
 .tally .incomplete::before
 {
-	content: "…";
-	border: 1.5px dotted var(--skip);
+	background: var(--skip);
+	mask: var(--sign-skip) center / contain no-repeat;
 }
 
 .tally .consistent
@@ -1191,9 +1206,8 @@ fieldset .lens legend
 .tally .consistent::before,
 .agreed summary::before
 {
-	border-radius: 0;
 	background: var(--ok);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+	mask: var(--sign-ok) center / 85% no-repeat;
 }
 
 /* What agrees is folded under one line, which opens on demand. */
@@ -1276,18 +1290,12 @@ fieldset .lens legend
 
 .asks-sign > span[aria-hidden]
 {
-	display: grid;
-	place-items: center;
-	box-sizing: border-box;
+	display: block;
 	width: 1.35rem;
 	height: 1.35rem;
 	margin-block-end: 0.2rem;
-	border: 2px solid var(--ask);
-	border-radius: 50%;
-	color: var(--ask);
-	font-family: "Bitter", Georgia, serif;
-	font-size: 0.8rem;
-	font-weight: 700;
+	background: var(--ask);
+	mask: var(--sign-ask) center / contain no-repeat;
 }
 
 label.absent.asks
@@ -1301,7 +1309,8 @@ label.absent.asks
  * A lens: its design on a whole row, its sphere and cylinder side by side, each with
  * buttons a quarter of a dioptre down and up, then its price.
  */
-.lens-grid
+.lens-grid,
+.ear-grid
 {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1310,7 +1319,8 @@ label.absent.asks
 	clear: both;
 }
 
-.lens-grid > .field:first-child
+.lens-grid > .field:first-child,
+.ear-grid > .field:first-child
 {
 	grid-column: 1 / -1;
 }
@@ -1353,4 +1363,30 @@ label.absent.asks
 .stepper button:hover
 {
 	background: var(--rule);
+}
+
+/*
+ * In a high contrast mode the system paints backgrounds, which would hide every drawing
+ * made with a mask: they take the colour of the text instead.
+ */
+@media (forced-colors: active)
+{
+	.promise::before,
+	.result li.consistent::before,
+	.result li.needs-review::before,
+	.result li.incomplete::before,
+	.back::before,
+	.choice li::after,
+	.live-bar .sign,
+	.live-bar .sign.asking,
+	.tally .needs-review::before,
+	.tally .incomplete::before,
+	.tally .consistent::before,
+	.agreed summary::before,
+	.agreed summary::after,
+	.asks-sign > span[aria-hidden]
+	{
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
 }

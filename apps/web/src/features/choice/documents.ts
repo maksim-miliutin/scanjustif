@@ -1,4 +1,4 @@
-export type Kind = "dental" | "optical" | "invoice" | "receipt";
+export type Kind = "dental" | "optical" | "hearing" | "invoice" | "receipt";
 
 export type DocumentChoice = {
 	kind: Kind;
@@ -24,6 +24,12 @@ export const GROUPS: readonly { name: string; documents: readonly DocumentChoice
 				hash: "#devis-optique",
 				title: "Devis d’optique",
 				about: "Offre 100 % santé et prix limites des lunettes.",
+			},
+			{
+				kind: "hearing",
+				hash: "#devis-auditif",
+				title: "Devis d’aides auditives",
+				about: "Prix limites et renouvellement, oreille par oreille.",
 			},
 			{
 				kind: "invoice",
