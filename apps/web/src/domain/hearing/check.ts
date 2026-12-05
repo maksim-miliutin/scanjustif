@@ -1,8 +1,9 @@
 import { monthsAfter } from "../documents/dates.ts";
 import type { CheckStatus } from "../documents/types.ts";
-import type { AidFieldName, DocumentFieldName, HearingQuote, OfferItem } from "./types.ts";
+import { ADULT_LIMIT_CENTS, aidLimit, HEARING_LIMITS_FROM, RENEWAL_MONTHS, YOUNG_LIMIT_CENTS } from "./limits.ts";
+import type { AidFieldName, DocumentFieldName, Ear, HearingQuote, OfferItem } from "./types.ts";
 
-export type HearingRuleId = "A1" | "A2" | "A3";
+export type HearingRuleId = "A1" | "A2" | "A3" | "A4" | "A5";
 
 export type HearingFinding =
 	| { kind: "expired"; validUntil: string }
@@ -10,7 +11,10 @@ export type HearingFinding =
 	| { kind: "no-validity" }
 	| { kind: "no-prescription" }
 	| { kind: "prescription-after"; prescribed: string }
-	| { kind: "no-offer" };
+	| { kind: "no-offer" }
+	| { kind: "above-limit"; priceCents: number; limitCents: number }
+	| { kind: "above-highest-limit"; priceCents: number; limitCents: number }
+	| { kind: "early-renewal"; previous: string; allowedFrom: string };
 
 export type HearingCheck = {
 	ruleId: HearingRuleId;
@@ -21,7 +25,7 @@ export type HearingCheck = {
 	/** Values that were needed and were not typed. For an ear, they are those of its side. */
 	missing: readonly (DocumentFieldName | AidFieldName)[];
 	/** Why nothing could be compared although no named value is missing. */
-	reason?: "no-line";
+	reason?: "no-line" | "before-table";
 };
 
 /** A finding wins over a gap, and a gap wins over agreement. */
@@ -108,8 +112,94 @@ function offer(quote: HearingQuote): HearingCheck
 	return pricedItems(quote).length > 0 ? result("A3", null, []) : result("A3", null, [], [], "no-line");
 }
 
-/** The quote: its validity, its prescription and whether the 100 % santé offer is filled. */
+/**
+ * With the age, the limit itself. Without it, a price above the higher limit is asked about
+ * and one under the lower agrees; between them nothing is known.
+ */
+function limit(quote: HearingQuote, ear: Ear, priceCents: number): HearingCheck
+{
+	if (quote.issued === null)
+	{
+		return result("A4", ear, [], ["issued"]);
+	}
+
+	if (quote.issued < HEARING_LIMITS_FROM)
+	{
+		return result("A4", ear, [], [], "before-table");
+	}
+
+	if (quote.group !== null)
+	{
+		const limitCents = aidLimit(quote.group);
+
+		return result("A4", ear, priceCents > limitCents ? [{ kind: "above-limit", priceCents, limitCents }] : []);
+	}
+
+	if (priceCents > YOUNG_LIMIT_CENTS)
+	{
+		return result("A4", ear, [{ kind: "above-highest-limit", priceCents, limitCents: YOUNG_LIMIT_CENTS }]);
+	}
+
+	return priceCents <= ADULT_LIMIT_CENTS ? result("A4", ear, []) : result("A4", ear, [], ["group"]);
+}
+
+/** A renewal is paid for four years after the previous aid of the same ear. */
+function renewal(quote: HearingQuote, ear: Ear): HearingCheck
+{
+	const { fitting, previous } = quote[ear];
+	if (fitting === null)
+	{
+		return result("A5", ear, [], ["fitting"]);
+	}
+
+	if (fitting === "first")
+	{
+		return result("A5", ear, []);
+	}
+
+	if (previous === null)
+	{
+		return result("A5", ear, [], ["previous"]);
+	}
+
+	if (quote.issued === null)
+	{
+		return result("A5", ear, [], ["issued"]);
+	}
+
+	// The new aid is billed on the day of the quote at the earliest, so an earlier quote is asked about.
+	const allowedFrom = monthsAfter(previous, RENEWAL_MONTHS);
+
+	return result("A5", ear, quote.issued < allowedFrom ? [{ kind: "early-renewal", previous, allowedFrom }] : []);
+}
+
+/** An ear is checked once it has a price or a kind of fitting: only one ear may need an aid. */
+function ears(quote: HearingQuote): HearingCheck[]
+{
+	return (["right", "left"] as const).flatMap((ear): HearingCheck[] =>
+	{
+		const { fitting, priceCents } = quote[ear];
+		if (fitting === null && priceCents === null)
+		{
+			return [];
+		}
+
+		return [...(priceCents === null ? [] : [limit(quote, ear, priceCents)]), renewal(quote, ear)];
+	});
+}
+
+/**
+ * The quote first, then each ear of the 100 % santé offer. An offer marked empty is asked
+ * about and nothing in it is compared. Batteries and accessories are not compared: their sale
+ * price is limited only for some patients.
+ */
 export function checkHearingQuote(quote: HearingQuote, today: string): HearingCheck[]
 {
-	return [validity(quote, today), prescription(quote), offer(quote)];
+	const head = [validity(quote, today), prescription(quote), offer(quote)];
+	if (quote.offerAbsent)
+	{
+		return head;
+	}
+
+	return [...head, ...ears(quote)];
 }

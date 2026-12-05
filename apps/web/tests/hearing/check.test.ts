@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { checkHearingQuote, type HearingRuleId } from "../../src/domain/hearing/check.ts";
 import type { OfferItem } from "../../src/domain/hearing/types.ts";
-import { DATES, hearingFrom, TODAY, type HearingValues } from "../support/hearing.ts";
+import { DATES, hearingFrom, TODAY, type AidValues, type HearingValues } from "../support/hearing.ts";
 
 type Extra = Parameters<typeof hearingFrom>[1];
 
@@ -25,15 +25,26 @@ const consistent = (ruleId: HearingRuleId, item: OfferItem | null) =>
 const unknown = (ruleId: HearingRuleId, item: OfferItem | null, ...missing: string[]) =>
 	[{ ruleId, status: "incomplete", item, findings: [], missing }];
 
+const first = (priceCents: string): AidValues => ({ fitting: "first", priceCents });
+const ADULT: HearingValues = { ...DATES, group: "adult" };
+
 describe("a hearing aid quote", () =>
 {
-	it("checks the dates of the quote, then its offer", () =>
+	it("checks the quote, then each ear of the offer", () =>
 	{
-		assert.deepEqual(checks({ ...DATES, suppliesCents: "10" }).map((each) => [each.ruleId, each.item, each.status]), [
-			["A1", null, "consistent"],
-			["A2", null, "consistent"],
-			["A3", null, "consistent"],
-		]);
+		assert.deepEqual(
+			checks(ADULT, { right: first("950"), left: { fitting: "renewal", previous: "2022-11-03", priceCents: "950" } })
+				.map((each) => [each.ruleId, each.item, each.status]),
+			[
+				["A1", null, "consistent"],
+				["A2", null, "consistent"],
+				["A3", null, "consistent"],
+				["A4", "right", "consistent"],
+				["A5", "right", "consistent"],
+				["A4", "left", "consistent"],
+				["A5", "left", "consistent"],
+			],
+		);
 	});
 
 	it("never reports consistent for an empty quote", () =>
@@ -43,6 +54,14 @@ describe("a hearing aid quote", () =>
 			["A2", "incomplete"],
 			["A3", "incomplete"],
 		]);
+	});
+
+	it("checks nothing in an ear with neither price nor fitting: one ear may be enough", () =>
+	{
+		assert.deepEqual(
+			checks(ADULT, { right: first("950") }).map((each) => [each.ruleId, each.item]).filter(([, item]) => item !== null),
+			[["A4", "right"], ["A5", "right"]],
+		);
 	});
 });
 
@@ -93,7 +112,7 @@ describe("A3, the 100 % santé offer", () =>
 {
 	it("asks when the person marked it empty, and then checks nothing else in it", () =>
 	{
-		assert.deepEqual(checks(DATES, { right: { priceCents: "1 200" }, absent: ["offer"] }).map((each) => each.ruleId), ["A1", "A2", "A3"]);
+		assert.deepEqual(checks(ADULT, { right: first("1 200"), absent: ["offer"] }).map((each) => each.ruleId), ["A1", "A2", "A3"]);
 		assert.deepEqual(rule("A3", DATES, { absent: ["offer"] }), asked("A3", null, { kind: "no-offer" }));
 	});
 
@@ -101,5 +120,88 @@ describe("A3, the 100 % santé offer", () =>
 	{
 		assert.deepEqual(rule("A3", DATES), [{ ...unknown("A3", null)[0], reason: "no-line" }]);
 		assert.deepEqual(rule("A3", { ...DATES, suppliesCents: "10" }), consistent("A3", null));
+	});
+});
+
+describe("A4, price limit of each ear", () =>
+{
+	it("is 950 euros from 20", () =>
+	{
+		assert.deepEqual(rule("A4", ADULT, { right: first("950") }), consistent("A4", "right"));
+		assert.deepEqual(rule("A4", ADULT, { left: first("950,01") }), asked("A4", "left", { kind: "above-limit", priceCents: 95001, limitCents: 95000 }));
+	});
+
+	it("is 1 400 euros before 20 or for a blind person", () =>
+	{
+		const young = { ...DATES, group: "young" };
+		assert.deepEqual(rule("A4", young, { right: first("1 400") }), consistent("A4", "right"));
+		assert.deepEqual(rule("A4", young, { right: first("1 450") }), asked("A4", "right", { kind: "above-limit", priceCents: 145000, limitCents: 140000 }));
+	});
+
+	it("without the age, asks only above the higher limit", () =>
+	{
+		assert.deepEqual(rule("A4", DATES, { right: first("950") }), consistent("A4", "right"));
+		assert.deepEqual(rule("A4", DATES, { right: first("1 000") }), unknown("A4", "right", "group"));
+		assert.deepEqual(rule("A4", DATES, { right: first("1 400") }), unknown("A4", "right", "group"));
+		assert.deepEqual(rule("A4", DATES, { right: first("1 400,01") }), asked("A4", "right", {
+			kind: "above-highest-limit",
+			priceCents: 140001,
+			limitCents: 140000,
+		}));
+	});
+
+	it("needs the date of the quote, and compares none before 2021", () =>
+	{
+		assert.deepEqual(rule("A4", { group: "adult" }, { right: first("950") }), unknown("A4", "right", "issued"));
+		assert.deepEqual(rule("A4", { issued: "2020-12-31", group: "adult" }, { right: first("1 000") }), [
+			{ ...unknown("A4", "right")[0], reason: "before-table" },
+		]);
+		assert.deepEqual(rule("A4", { issued: "2021-01-01", group: "adult" }, { right: first("1 000") }), asked("A4", "right", {
+			kind: "above-limit",
+			priceCents: 100000,
+			limitCents: 95000,
+		}));
+	});
+
+	it("leaves the supplies out: batteries and accessories have no limit for everyone", () =>
+	{
+		assert.deepEqual(rule("A4", { ...ADULT, suppliesCents: "2 000" }), []);
+	});
+});
+
+describe("A5, renewal after four years", () =>
+{
+	const renewal = (previous: string): AidValues => ({ fitting: "renewal", previous, priceCents: "950" });
+
+	it("agrees from four years after the previous aid of that ear", () =>
+	{
+		assert.deepEqual(rule("A5", ADULT, { right: renewal("2022-11-20") }), consistent("A5", "right"));
+		assert.deepEqual(rule("A5", ADULT, { right: renewal("2022-11-21") }), asked("A5", "right", {
+			kind: "early-renewal",
+			previous: "2022-11-21",
+			allowedFrom: "2026-11-21",
+		}));
+	});
+
+	it("counts four years from the 29th of February to the next 29th", () =>
+	{
+		assert.deepEqual(rule("A5", { issued: "2028-02-29" }, { left: renewal("2024-02-29") }), consistent("A5", "left"));
+		assert.deepEqual(rule("A5", { issued: "2028-02-28" }, { left: renewal("2024-02-29") }), asked("A5", "left", {
+			kind: "early-renewal",
+			previous: "2024-02-29",
+			allowedFrom: "2028-02-29",
+		}));
+	});
+
+	it("has no delay for a first fitting", () =>
+	{
+		assert.deepEqual(rule("A5", ADULT, { right: first("950") }), consistent("A5", "right"));
+	});
+
+	it("needs the kind of fitting, the date of the previous aid and that of the quote", () =>
+	{
+		assert.deepEqual(rule("A5", ADULT, { right: { priceCents: "950" } }), unknown("A5", "right", "fitting"));
+		assert.deepEqual(rule("A5", ADULT, { right: { fitting: "renewal" } }), unknown("A5", "right", "previous"));
+		assert.deepEqual(rule("A5", {}, { right: renewal("2022-11-20") }), unknown("A5", "right", "issued"));
 	});
 });
