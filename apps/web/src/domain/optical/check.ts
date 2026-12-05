@@ -1,3 +1,4 @@
+import { monthsAfter } from "../documents/dates.ts";
 import type { CheckStatus } from "../documents/types.ts";
 import {
 	ADAPTATION_LIMIT_CENTS,
@@ -48,17 +49,6 @@ function result(
 	return { ruleId, status, item, findings, missing, ...(reason === undefined ? {} : { reason }) };
 }
 
-/** The same day two months later, or the last day of that month when it is shorter. */
-export function twoMonthsAfter(iso: string): string
-{
-	const [year = 0, month = 0, day = 0] = iso.split("-").map(Number);
-	const target = new Date(Date.UTC(year, month + 1, 1));
-	const last = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
-	target.setUTCDate(Math.min(day, last));
-
-	return target.toISOString().slice(0, 10);
-}
-
 /** The blank of the quote asks for a validity of at least two months. */
 function validity(quote: OpticalQuote, today: string): OpticalCheck
 {
@@ -79,7 +69,7 @@ function validity(quote: OpticalQuote, today: string): OpticalCheck
 		return result("O1", null, findings, ["issued"]);
 	}
 
-	const minimum = twoMonthsAfter(issued);
+	const minimum = monthsAfter(issued, 2);
 	if (validUntil < minimum)
 	{
 		findings.push({ kind: "short-validity", minimum });
