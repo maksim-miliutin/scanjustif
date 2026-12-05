@@ -76,6 +76,9 @@
 	--mark: light-dark(#ffe17a, #5c4a12);
 	/* The question sign on the bar, on --action. */
 	--bar-sign: light-dark(#ffe17a, #0e141c);
+	/* The drawings of the list: lines in --heading over a soft blue, on a blue tile. */
+	--icon-tile: light-dark(#edf3fb, #1b273a);
+	--icon-fill: light-dark(#c9dcf4, #33517f);
 	--radius: 0.75rem;
 
 	color: var(--text);
@@ -598,22 +601,33 @@ legend
 {
 	position: relative;
 	display: grid;
-	grid-template-columns: 2rem minmax(0, 1fr);
+	grid-template-columns: 2.75rem minmax(0, 1fr);
 	column-gap: 0.85rem;
 	align-items: center;
 	padding: 0.6rem 2.5rem 0.65rem 0.85rem;
 }
 
+/* Each drawing sits on a blue tile, its main shape filled with a softer blue. */
 .choice svg
 {
 	grid-row: 1 / span 2;
-	width: 2rem;
-	height: 2rem;
+	box-sizing: border-box;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0.45rem;
+	border-radius: 0.8rem;
+	background: var(--icon-tile);
 	fill: none;
 	stroke: var(--heading);
 	stroke-width: 1.5;
 	stroke-linecap: round;
 	stroke-linejoin: round;
+}
+
+.choice svg .fill
+{
+	fill: var(--icon-fill);
+	stroke: none;
 }
 
 .choice a,

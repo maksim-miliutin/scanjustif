@@ -62,6 +62,9 @@ describe("colours", () =>
 		check("on-action", "action", 4.5);
 		// The sign of the bar is drawn, not read: 3 to 1 is enough.
 		check("bar-sign", "action", 3);
+		// So are the drawings of the list, over their tile and their filled shapes.
+		check("heading", "icon-tile", 3);
+		check("heading", "icon-fill", 3);
 	});
 
 	it("keep the edge of a field visible", () =>
