@@ -198,7 +198,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("lists every document on the first screen of a small phone", () => visit(async (page) =>
 		{
-			for (const title of ["Devis dentaire", "Devis d’optique", "Facture de soins", "Ticket de caisse"])
+			for (const title of ["Devis dentaire", "Devis d’optique", "Devis d’aides auditives", "Facture de soins", "Ticket de caisse"])
 			{
 				const box = await documentLink(page, title).boundingBox();
 				assert.ok(box !== null && box.y + box.height <= 640, `${title} is below the first screen`);
@@ -475,6 +475,80 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			answer = await openAnswer(page);
 			await answer.getByText("Une valeur illisible n’est pas prise en compte", { exact: false }).waitFor();
 		}));
+
+		it("answers a hearing aid quote while it is typed", () => visit(async (page) =>
+		{
+			await documentLink(page, "Devis d’aides auditives").click();
+			assert.equal(new URL(page.url()).hash, "#devis-auditif");
+			await page.getByRole("heading", { name: "Devis d’aides auditives", exact: true }).waitFor();
+
+			await button(page, "Remplir avec un exemple").click();
+			let answer = await openAnswer(page);
+			await answer.getByText("Prix : 990,00\u00a0€. Prix limite par oreille à partir de 20 ans : 950,00\u00a0€.").waitFor();
+			assert.equal(await answer.locator("li.needs-review").count(), 1);
+			await closeAnswer(page);
+
+			// The field the question is about is marked in the form; at the limit the total is asked about instead.
+			const price = page.locator("#hearing-left-priceCents");
+			assert.equal(await page.locator(".field.asks input").evaluateAll((inputs) => inputs.map((input) => input.id)).then(String), "hearing-left-priceCents");
+			await price.fill("950,00");
+			assert.equal(await page.locator(".field.asks #hearing-left-priceCents").count(), 0);
+			assert.equal(await page.locator(".field.asks #hearing-totalCents").count(), 1);
+			await price.fill("990,00");
+
+			// Without the age, a price between both limits is not checked.
+			const group = page.locator("#hearing-group");
+			await group.selectOption("");
+			answer = await openAnswer(page);
+			await answer.getByText("Pour comparer, saisissez : Âge du patient.", { exact: false }).waitFor();
+			assert.equal(await answer.locator("li.needs-review").count(), 0);
+			await closeAnswer(page);
+			await group.selectOption("adult");
+
+			// The date of the previous aid is asked for a renewal only, and kept when the choice comes back.
+			const fitting = page.locator("#hearing-right-fitting");
+			const previous = page.locator("#hearing-right-previous");
+			await fitting.selectOption("first");
+			assert.equal(await previous.count(), 0);
+			await fitting.selectOption("renewal");
+			assert.equal(await previous.inputValue(), "2022-10-12");
+			await previous.fill("2023-01-10");
+			answer = await openAnswer(page);
+			await answer.getByText("Précédent appareil le 10/01/2023 : un renouvellement est pris en charge à partir du 10/01/2027.").waitFor();
+			await closeAnswer(page);
+			assert.equal(await page.locator(".field.asks #hearing-right-previous").count(), 1);
+
+			// An empty offer is asked about, and what was typed in it comes back when unticked.
+			const empty = page.getByLabel("Cette partie du devis est vide");
+			await empty.check();
+			assert.equal(await page.locator("#hearing-right-priceCents").count(), 0);
+			answer = await openAnswer(page);
+			await answer.getByText("Partie vide : l’audioprothésiste doit toujours proposer une aide auditive 100\u00a0% santé.").waitFor();
+			await closeAnswer(page);
+			await empty.uncheck();
+			assert.equal(await page.locator("#hearing-right-priceCents").inputValue(), "950,00");
+
+			// A price that cannot be read is flagged once its field is left.
+			await button(page, "Effacer ce devis").click();
+			const right = page.locator("#hearing-right-priceCents");
+			await right.fill("neuf cents");
+			assert.equal(await page.locator("#hearing-right-priceCents-error").count(), 0);
+			await right.press("Tab");
+			await page.locator("#hearing-right-priceCents-error").waitFor();
+		}));
+
+		it("keeps the hearing aid form inside a small phone", () => visit(async (page) =>
+		{
+			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320);
+
+			await documentLink(page, "Devis d’aides auditives").click();
+			await button(page, "Remplir avec un exemple").click();
+			assert.ok(await fits(), "the form scrolls sideways");
+
+			await (await openAnswer(page)).locator(".verdict").waitFor();
+			await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
+			assert.ok(await fits(), "the result scrolls sideways");
+		}, { viewport: { width: 320, height: 640 } }));
 
 		it("opens the answer over the form on a phone, and closes it with Escape", () => visit(async (page) =>
 		{

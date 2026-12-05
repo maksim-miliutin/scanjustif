@@ -695,6 +695,7 @@ legend
 
 .quote,
 .optical,
+.hearing,
 .invoice
 {
 	max-width: 40rem;
@@ -709,6 +710,7 @@ legend
 {
 	.quote,
 	.optical,
+	.hearing,
 	.invoice
 	{
 		max-width: none;
@@ -860,6 +862,7 @@ legend
 
 .quote fieldset,
 .optical fieldset,
+.hearing fieldset,
 .invoice fieldset
 {
 	margin-block-end: 1.75rem;
@@ -867,6 +870,7 @@ legend
 
 .quote select,
 .optical select,
+.hearing select,
 .invoice select
 {
 	width: 100%;
@@ -892,6 +896,7 @@ input[type="checkbox"]
 {
 	.quote .columns,
 	.optical .columns,
+	.hearing .columns,
 	.invoice .columns
 	{
 		display: grid;
@@ -1077,8 +1082,9 @@ video
 	}
 }
 
-/* A lens is a part of the offer sheet, not a sheet of its own. */
-fieldset .lens
+/* A lens or an ear is a part of the offer sheet, not a sheet of its own. */
+fieldset .lens,
+fieldset .ear
 {
 	margin-block: 0.25rem 0.75rem;
 	padding: 0.5rem 0 0;
@@ -1088,7 +1094,8 @@ fieldset .lens
 	background: none;
 }
 
-fieldset .lens legend
+fieldset .lens legend,
+fieldset .ear legend
 {
 	float: left;
 	width: 100%;
@@ -1315,7 +1322,8 @@ label.absent.asks
  * A lens: its design on a whole row, its sphere and cylinder side by side, each with
  * buttons a quarter of a dioptre down and up, then its price.
  */
-.lens-grid
+.lens-grid,
+.ear-grid
 {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1324,7 +1332,8 @@ label.absent.asks
 	clear: both;
 }
 
-.lens-grid > .field:first-child
+.lens-grid > .field:first-child,
+.ear-grid > .field:first-child
 {
 	grid-column: 1 / -1;
 }

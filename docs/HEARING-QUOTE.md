@@ -93,3 +93,18 @@ Prix limites vérifiés le 5 décembre 2026.
 2. Changer `HEARING_LIMITS_CHECKED_ON` et la date écrite ci-dessus.
 3. Adapter `tests/hearing/limits.test.ts`, puis lancer `npm test`.
 
+## À vérifier à la main
+
+1. `Devis d’aides auditives`, `Remplir avec un exemple` : le résultat apparaît
+   tout de suite, à droite sur un ordinateur, derrière `Voir` sur un téléphone.
+   L’oreille gauche `À demander` (990 € pour 950 €), tout le reste `Cohérent`.
+2. `Âge du patient` sur `Non saisi` : l’oreille gauche passe en `Non vérifié` et
+   demande l’âge. Revenir à `20 ans et plus`.
+3. Oreille droite, `Premier appareillage` : la date du précédent appareillage
+   disparaît. `Renouvellement` : elle revient. La changer pour une date de moins
+   de quatre ans avant le devis : l’oreille droite reçoit sa question et le champ
+   est marqué.
+4. Cocher `Cette partie du devis est vide` : les champs de l’offre disparaissent et
+   l’offre reçoit sa question. Décocher : les valeurs reviennent.
+5. Sur un téléphone de 320 pixels de large : la liste montre les cinq documents
+   sans leur ligne de description, et rien ne déborde sur le côté du formulaire.

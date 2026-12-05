@@ -14,12 +14,14 @@ dans la console. Un rechargement de la page efface le document.
 | `src/domain/receipts` | Ticket de caisse : lecture, confirmation, contrôles |
 | `src/domain/dental` | Devis dentaire : confirmation, liste des limites, contrôles |
 | `src/domain/optical` | Devis d’optique : confirmation, prix limites de la classe A, contrôles |
+| `src/domain/hearing` | Devis d’aides auditives : confirmation, prix limites de la classe I, contrôles |
 | `src/domain/invoice` | Facture de soins : confirmation, libellés, montants officiels, contrôles |
 | `src/features/capture` | Caméra, import d’un fichier et aperçu avant lecture |
 | `src/features/review` | Image de la page et cadre autour d’une ligne |
 | `src/features/receipt` | Écran du ticket de caisse et ses textes |
 | `src/features/dental` | Écran du devis dentaire et ses textes |
 | `src/features/optical` | Écran du devis d’optique et ses textes |
+| `src/features/hearing` | Écran du devis d’aides auditives et ses textes |
 | `src/features/invoice` | Écran de la facture de soins et ses textes |
 | `src/features/form` | Champ de formulaire, ligne de résultat, tête du résultat et groupes repliés communs aux devis et à la facture |
 | `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
@@ -55,16 +57,16 @@ personne n’a pas comparée au devis. Il apparaît après `J’ai comparé les 
 Une valeur tapée à la main, ou l’exemple, ne demande pas cette étape.
 
 Les listes des honoraires limites, des bases de remboursement et des prix limites
-de l’optique font partie du code de l’application. Les consulter ne demande aucune requête.
+de l’optique et des aides auditives font partie du code de l’application. Les consulter ne demande aucune requête.
 
 Le premier écran, `DocumentList`, liste les documents par groupe : santé, puis achats.
 La liste est dans `features/choice/documents.ts`, un document y est une ligne, avec un
 dessin au trait pour le reconnaître d’un coup d’œil. Chaque document a son adresse dans
-la page (`#devis-dentaire`, `#devis-optique`, `#facture-de-soins`, `#ticket-de-caisse`)
-: un lien l’ouvre directement, et le bouton Retour du navigateur revient à la liste.
-L’adresse ne contient rien d’autre que le type de document. Sous 360 pixels de large, la
-ligne qui décrit chaque document est masquée pour que tous tiennent sur le premier écran
-; le lien la garde comme description pour un lecteur d’écran.
+la page (`#devis-dentaire`, `#devis-optique`, `#devis-auditif`, `#facture-de-soins`,
+`#ticket-de-caisse`) : un lien l’ouvre directement, et le bouton Retour du navigateur
+revient à la liste. L’adresse ne contient rien d’autre que le type de document. Sous 360
+pixels de large, la ligne qui décrit chaque document est masquée pour que tous tiennent
+sur le premier écran ; le lien la garde comme description pour un lecteur d’écran.
 
 `Tous les documents`, en haut de chaque document, ramène à la liste. Ce lien est masqué
 tant qu’un ticket est ouvert, ou qu’un devis est photographié ou lu ; le bouton
@@ -105,6 +107,17 @@ n’a pas de champ (le changement de remboursement en 2027) n’en marque aucun.
 3. `checkOpticalQuote` applique les [contrôles](OPTICAL-QUOTE.md). `lensLimit`
    retrouve le prix limite d’un verre par son type et sa correction.
 4. `features/optical/text.ts` écrit les phrases et les questions.
+
+## Devis d’aides auditives
+
+1. Le formulaire garde du texte (`HearingEntry`).
+2. `confirmHearingQuote` en fait des valeurs, ou rien pour une case vide, et
+   signale celles qui sont illisibles. Une offre cochée vide n’est pas lue ; la
+   date du précédent appareillage n’est lue que pour un renouvellement.
+3. `checkHearingQuote` applique les [contrôles](HEARING-QUOTE.md), oreille par
+   oreille. `monthsAfter` compte les deux mois de validité et les quatre ans du
+   renouvellement.
+4. `features/hearing/text.ts` écrit les phrases et les questions.
 
 ## Facture de soins
 
