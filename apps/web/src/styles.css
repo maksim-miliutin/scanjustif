@@ -85,6 +85,17 @@
 	background: var(--desk);
 }
 
+/*
+ * The three signs of a result, drawn once and coloured where they are used: a question,
+ * a point not checked, and agreement. Each is a mask, so it takes the colour behind it.
+ */
+:root
+{
+	--sign-ask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.9' fill='none' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M6.1 6.25a1.95 1.95 0 1 1 2.75 1.8c-.55.25-.85.7-.85 1.3v.4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='11.55' r='1'/%3E%3C/svg%3E");
+	--sign-skip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.9' fill='none' stroke='black' stroke-width='1.4' stroke-dasharray='1.7 1.9'/%3E%3Ccircle cx='5.2' cy='8' r='.95'/%3E%3Ccircle cx='8' cy='8' r='.95'/%3E%3Ccircle cx='10.8' cy='8' r='.95'/%3E%3C/svg%3E");
+	--sign-ok: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
 body
 {
 	margin: 0;
@@ -161,7 +172,7 @@ header::after
 	margin-inline-end: 0.3em;
 	vertical-align: -0.1em;
 	background: currentColor;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: var(--sign-ok) center / contain no-repeat;
 }
 
 h1
@@ -492,35 +503,26 @@ legend
 	position: absolute;
 	inset-block-start: 0.05rem;
 	inset-inline-start: 0;
-	box-sizing: border-box;
 	width: 1.5rem;
 	height: 1.5rem;
-	border-radius: 50%;
-	font-family: "Bitter", Georgia, serif;
-	font-weight: 700;
-	line-height: 1.25rem;
-	text-align: center;
 }
 
 .result li.consistent::before
 {
-	border-radius: 0;
 	background: var(--ok);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+	mask: var(--sign-ok) center / 85% no-repeat;
 }
 
 .result li.needs-review::before
 {
-	content: "?";
-	border: 2px solid var(--ask);
-	color: var(--ask);
+	background: var(--ask);
+	mask: var(--sign-ask) center / contain no-repeat;
 }
 
 .result li.incomplete::before
 {
-	content: "…";
-	border: 2px dotted var(--skip);
-	color: var(--skip);
+	background: var(--skip);
+	mask: var(--sign-skip) center / contain no-repeat;
 }
 
 .result li .badge
@@ -832,28 +834,13 @@ legend
 	width: 1.25rem;
 	height: 1.25rem;
 	background: currentColor;
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+	mask: var(--sign-ok) center / 85% no-repeat;
 }
 
 .live-bar .sign.asking
 {
-	box-sizing: border-box;
-	border: 2px solid var(--bar-sign);
-	border-radius: 50%;
-	background: none;
-	mask: none;
-}
-
-.live-bar .sign.asking::before
-{
-	content: "?";
-	display: block;
-	color: var(--bar-sign);
-	font-family: "Bitter", Georgia, serif;
-	font-size: 0.8rem;
-	font-weight: 700;
-	line-height: 1rem;
-	text-align: center;
+	background: var(--bar-sign);
+	mask: var(--sign-ask) center / contain no-repeat;
 }
 
 .live-bar button
@@ -1185,15 +1172,8 @@ fieldset .ear legend
 .tally span::before
 {
 	content: "";
-	box-sizing: border-box;
 	width: 1.1rem;
 	height: 1.1rem;
-	border-radius: 50%;
-	font-family: "Bitter", Georgia, serif;
-	font-size: 0.75rem;
-	font-weight: 700;
-	line-height: 0.85rem;
-	text-align: center;
 }
 
 .tally .needs-review
@@ -1203,8 +1183,8 @@ fieldset .ear legend
 
 .tally .needs-review::before
 {
-	content: "?";
-	border: 1.5px solid var(--ask);
+	background: var(--ask);
+	mask: var(--sign-ask) center / contain no-repeat;
 }
 
 .tally .incomplete
@@ -1214,8 +1194,8 @@ fieldset .ear legend
 
 .tally .incomplete::before
 {
-	content: "…";
-	border: 1.5px dotted var(--skip);
+	background: var(--skip);
+	mask: var(--sign-skip) center / contain no-repeat;
 }
 
 .tally .consistent
@@ -1226,9 +1206,8 @@ fieldset .ear legend
 .tally .consistent::before,
 .agreed summary::before
 {
-	border-radius: 0;
 	background: var(--ok);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.5l4 4 8-9' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 85% no-repeat;
+	mask: var(--sign-ok) center / 85% no-repeat;
 }
 
 /* What agrees is folded under one line, which opens on demand. */
@@ -1311,18 +1290,12 @@ fieldset .ear legend
 
 .asks-sign > span[aria-hidden]
 {
-	display: grid;
-	place-items: center;
-	box-sizing: border-box;
+	display: block;
 	width: 1.35rem;
 	height: 1.35rem;
 	margin-block-end: 0.2rem;
-	border: 2px solid var(--ask);
-	border-radius: 50%;
-	color: var(--ask);
-	font-family: "Bitter", Georgia, serif;
-	font-size: 0.8rem;
-	font-weight: 700;
+	background: var(--ask);
+	mask: var(--sign-ask) center / contain no-repeat;
 }
 
 label.absent.asks
@@ -1390,4 +1363,30 @@ label.absent.asks
 .stepper button:hover
 {
 	background: var(--rule);
+}
+
+/*
+ * In a high contrast mode the system paints backgrounds, which would hide every drawing
+ * made with a mask: they take the colour of the text instead.
+ */
+@media (forced-colors: active)
+{
+	.promise::before,
+	.result li.consistent::before,
+	.result li.needs-review::before,
+	.result li.incomplete::before,
+	.back::before,
+	.choice li::after,
+	.live-bar .sign,
+	.live-bar .sign.asking,
+	.tally .needs-review::before,
+	.tally .incomplete::before,
+	.tally .consistent::before,
+	.agreed summary::before,
+	.agreed summary::after,
+	.asks-sign > span[aria-hidden]
+	{
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
 }

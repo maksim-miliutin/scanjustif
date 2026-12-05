@@ -51,7 +51,7 @@ export function EntryField(props: Props)
 			<label htmlFor={id}>{label}</label>
 			{asks && (
 				<span id={`${id}-asks`} className="asks-sign">
-					<span aria-hidden="true">?</span>
+					<span aria-hidden="true" />
 					<span className="visually-hidden">À demander : voir le résultat.</span>
 				</span>
 			)}

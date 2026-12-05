@@ -61,13 +61,15 @@ de l’optique et des aides auditives font partie du code de l’application. Le
 
 Le premier écran, `DocumentList`, liste les documents par groupe : santé, puis achats.
 La liste est dans `features/choice/documents.ts`, un document y est une ligne, avec un
-dessin sur une tuile pour le reconnaître d’un coup d’œil. Chaque document a son adresse
-dans la page (`#devis-dentaire`, `#devis-optique`, `#devis-auditif`,
-`#facture-de-soins`, `#ticket-de-caisse`) : un lien l’ouvre directement, et le bouton
-Retour du navigateur revient à la liste. L’adresse ne contient rien d’autre que le type
-de document. Sous 360 pixels de large, la ligne qui décrit chaque document est masquée
-pour que tous tiennent sur le premier écran ; le lien la garde comme description pour un
-lecteur d’écran.
+dessin sur une tuile pour le reconnaître d’un coup d’œil. Les signes des résultats
+(question, point non vérifié, accord) sont trois dessins SVG définis une fois dans
+`styles.css` ; en mode de contraste élevé, ils prennent la couleur du texte. Chaque
+document a son adresse dans la page (`#devis-dentaire`, `#devis-optique`,
+`#devis-auditif`, `#facture-de-soins`, `#ticket-de-caisse`) : un lien l’ouvre
+directement, et le bouton Retour du navigateur revient à la liste. L’adresse ne contient
+rien d’autre que le type de document. Sous 360 pixels de large, la ligne qui décrit
+chaque document est masquée pour que tous tiennent sur le premier écran ; le lien la
+garde comme description pour un lecteur d’écran.
 
 `Tous les documents`, en haut de chaque document, ramène à la liste. Ce lien est masqué
 tant qu’un ticket est ouvert, ou qu’un devis est photographié ou lu ; le bouton
