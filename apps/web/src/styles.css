@@ -679,6 +679,20 @@ legend
 	line-height: 1.35;
 }
 
+/* Under 360 pixels, five documents fit on the first screen only without their line. */
+@media (max-width: 22.49rem)
+{
+	.choice li p
+	{
+		display: none;
+	}
+
+	.choice svg
+	{
+		grid-row: auto;
+	}
+}
+
 .quote,
 .optical,
 .invoice

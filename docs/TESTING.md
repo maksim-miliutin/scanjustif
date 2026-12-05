@@ -32,7 +32,7 @@ et un téléphone Android simulé avec Chromium. « Toutes » désigne les cinq.
 
 | Vérification | Cibles |
 | --- | --- |
-| À 320 px, les quatre documents de la liste sont visibles sans défiler | Toutes |
+| À 320 px, les quatre documents de la liste sont visibles sans défiler ; la ligne sous chaque titre est masquée, le lien la garde comme description | Toutes |
 | Un document s’ouvre depuis la liste et depuis son adresse, son titre reçoit le curseur, le bouton Retour revient à la liste | Toutes |
 | À 320 px, tous les moyens de commencer un ticket sont visibles sans défiler | Toutes |
 | Un PDF avec texte remplit le formulaire, un montant illisible reçoit le curseur, et le contrôle est cohérent | Toutes |

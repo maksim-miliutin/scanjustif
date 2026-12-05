@@ -57,12 +57,14 @@ Une valeur tapée à la main, ou l’exemple, ne demande pas cette étape.
 Les listes des honoraires limites, des bases de remboursement et des prix limites
 de l’optique font partie du code de l’application. Les consulter ne demande aucune requête.
 
-Le premier écran, `DocumentList`, liste les documents par groupe : santé, puis
-achats. La liste est dans `features/choice/documents.ts`, un document y est une
-ligne, avec un dessin au trait pour le reconnaître d’un coup d’œil. Chaque document a son adresse dans la page (`#devis-dentaire`,
-`#devis-optique`, `#facture-de-soins`, `#ticket-de-caisse`) : un lien l’ouvre directement, et le
-bouton Retour du navigateur revient à la liste. L’adresse ne contient rien
-d’autre que le type de document.
+Le premier écran, `DocumentList`, liste les documents par groupe : santé, puis achats.
+La liste est dans `features/choice/documents.ts`, un document y est une ligne, avec un
+dessin au trait pour le reconnaître d’un coup d’œil. Chaque document a son adresse dans
+la page (`#devis-dentaire`, `#devis-optique`, `#facture-de-soins`, `#ticket-de-caisse`)
+: un lien l’ouvre directement, et le bouton Retour du navigateur revient à la liste.
+L’adresse ne contient rien d’autre que le type de document. Sous 360 pixels de large, la
+ligne qui décrit chaque document est masquée pour que tous tiennent sur le premier écran
+; le lien la garde comme description pour un lecteur d’écran.
 
 `Tous les documents`, en haut de chaque document, ramène à la liste. Ce lien est masqué
 tant qu’un ticket est ouvert, ou qu’un devis est photographié ou lu ; le bouton

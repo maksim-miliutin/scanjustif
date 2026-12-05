@@ -204,6 +204,10 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 				assert.ok(box !== null && box.y + box.height <= 640, `${title} is below the first screen`);
 			}
 
+			// Under 360 pixels the line under each title gives way; the link still names it to a screen reader.
+			assert.ok(await page.locator("#about-dental").isHidden());
+			assert.equal(await documentLink(page, "Devis dentaire").getAttribute("aria-describedby"), "about-dental");
+
 			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the page scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
