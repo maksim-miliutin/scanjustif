@@ -37,7 +37,8 @@ export type GatheredPoints = {
 	};
 };
 
-const KIND_ORDER: readonly CarePoint["kind"][] = ["hospital", "health-centre", "dentist", "optician", "audiologist"];
+/** The kinds of points, in the order the map lists them in a district. */
+export const KIND_ORDER: readonly CarePoint["kind"][] = ["hospital", "health-centre", "dentist", "optician", "audiologist"];
 
 // Five decimals keep the door (about a metre) and drop digits that only weigh on the file.
 function rounded(value: number): number

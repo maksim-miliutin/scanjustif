@@ -104,7 +104,48 @@ Les points sont rangés par arrondissement, puis hôpitaux et cliniques, centres
 santé, chirurgiens-dentistes, opticiens, audioprothésistes, puis par adresse, le
 numéro 9 avant le numéro 10.
 
+## Préparation des points
+
+`apps/web/scripts/care-points.ts` assemble les points en deux temps, avec le géocodage
+entre les deux. Il ne télécharge rien et n’appelle aucun service : les fichiers lui
+sont donnés, les réponses du géocodeur aussi. `--rpps` est l’extraction RPPS ;
+`--finess` est un fichier qui a une EGE de FINESS+ par ligne.
+
+1. `node scripts/care-points.ts request --rpps FICHIER --finess FICHIER --work DOSSIER`
+   lit les deux annuaires et écrit dans le dossier de travail un `request-NN.csv` par
+   arrondissement qui a une adresse (colonnes `key`, `street`, `postcode`, `citycode`).
+   Le géocodeur ne reçoit que des adresses, ni identifiant ni nom.
+2. Chaque requête est envoyée au géocodeur, et sa réponse enregistrée sous
+   `answer-NN.csv` dans le même dossier.
+3. `node scripts/care-points.ts build --rpps FICHIER --finess FICHIER --work DOSSIER
+   --out DOSSIER --rpps-date AAAA-MM-JJ --finess-date AAAA-MM` relit les annuaires et
+   les réponses, puis écrit dans le dossier de sortie :
+   - `care-points.json`, le seul fichier destiné au site : `sources` (la date de
+     l’extraction RPPS et le mois de l’instantané FINESS+) et `points` ;
+   - `care-report.json`, le journal de la publication : lignes lues, adresses envoyées
+     et placées, points par type, activités et établissements laissés hors de la
+     carte. Il n’est pas publié.
+
+Un point de professionnel a `kind` (`dentist`, `optician` ou `audiologist`), `count`,
+`address`, `district`, `lat` et `lon`. Un point d’établissement a `kind` (`hospital` ou
+`health-centre`), `name`, `category`, `address`, `district`, `lat` et `lon`.
+
+### Arrêts
+
+La préparation s’arrête, sans rien écrire, plutôt que de publier une carte fausse ou
+vide :
+
+- une colonne manque à l’en-tête RPPS, ou une ligne est plus courte que lui ; l’erreur
+  donne le numéro de la ligne ;
+- une ligne de FINESS+ n’est pas du JSON ;
+- une réponse du géocodeur manque, ou n’a pas autant de lignes que sa requête ;
+- le géocodeur a trouvé moins de la moitié des adresses envoyées ;
+- un type de point (hôpital, centre de santé, dentiste, opticien, audioprothésiste)
+  n’aurait aucun point ;
+- une date n’est pas de la forme `2026-12` ou `2026-12-05`.
+
 ## Tests
 
-Les tests de `tests/care` n’utilisent que des lignes inventées : noms, numéros RPPS
-et FINESS, adresses. Aucun extrait des vrais fichiers n’est dans le dépôt.
+Les tests de `tests/care` et de `tests/scripts` n’utilisent que des lignes inventées :
+noms, numéros RPPS et FINESS, adresses, réponses du géocodeur. Aucun extrait des vrais
+fichiers n’est dans le dépôt.
