@@ -1,0 +1,110 @@
+# Carte des soins, Paris : données
+
+## Ce que contiendra la carte
+
+Les chirurgiens-dentistes, opticiens-lunetiers et audioprothésistes qui soignent à
+Paris, les hôpitaux et cliniques, les centres et maisons de santé. Pour un
+professionnel, la carte donne sa profession et l’adresse de son cabinet, jamais son
+nom ni celui du cabinet : un point dit « 3 chirurgiens-dentistes » à une adresse.
+Un établissement garde son nom, qui est celui d’une structure.
+
+Aucune note, aucun avis, aucun tarif. Les données sont préparées au moment de la
+publication du site ; le navigateur de la personne n’interroge aucun service.
+
+Ce document décrit la préparation des données (`src/domain/care`). La page et la
+carte viendront dans des étapes suivantes.
+
+## Sources
+
+| Source | Éditeur | Licence | Ce qui est lu |
+| --- | --- | --- | --- |
+| Annuaire Santé, extraction en libre accès RPPS, fichier `ps-libreacces-personne-activite.txt` | Agence du numérique en santé, sur data.gouv.fr | Licence Ouverte 2.0 | Identifiant PP, profession, genre d’activité, adresse de la structure |
+| FINESS+, jeu « FINESS - Structures », instantané mensuel JSON | Agence du numérique en santé, sur data.gouv.fr | Licence Ouverte 2.0 | Numéro FINESS, nom, catégorie, état, adresse géographique, coordonnées |
+| Géocodeur de la Géoplateforme (`data.geopf.fr/geocodage/search/csv`) | IGN, Base Adresse Nationale | Licence Ouverte 2.0 | Position et libellé d’une adresse |
+| Fond de carte Protomaps | Données OpenStreetMap | ODbL, mention « © OpenStreetMap contributors » toujours visible | Plan de Paris |
+
+Le schéma de FINESS+ est publié par l’ANS dans le dépôt `ansforge/finess`
+(`schema-structures-v1.json`). Les catégories sont celles de la table TRE_R66 de la
+nomenclature NOS, mise à jour le 2 novembre 2026.
+
+## Professionnels (RPPS)
+
+Une ligne du fichier est une activité ; une personne peut en avoir plusieurs. Les
+colonnes sont trouvées par leur nom dans l’en-tête : s’il en manque une, la
+préparation s’arrête et nomme la colonne. Une ligne plus courte que l’en-tête arrête
+aussi la préparation, pour ne jamais lire une adresse dans la mauvaise colonne.
+
+Une ligne est gardée si :
+
+- la profession est 40 (chirurgien-dentiste), 28 (opticien-lunetier) ou
+  26 (audioprothésiste), table TRE_G15 ;
+- le genre d’activité est `GENR01`, activité standard de soin : les adresses
+  d’enseignement ou de direction ne sont pas des lieux de soins ;
+- la commune est un arrondissement de Paris, codes INSEE 75101 à 75120 ;
+- la voie a un nom.
+
+Seuls sont lus l’identifiant, la profession, le genre d’activité et l’adresse. Le
+nom, le prénom, la raison sociale, l’enseigne (souvent « SELARL Docteur … »), le
+téléphone et le courriel ne sont pas lus. L’identifiant sert seulement à compter une
+personne une fois par adresse et ne sort pas de la préparation.
+
+L’indice de répétition s’écrit en toutes lettres : B, T, Q et C deviennent bis, ter,
+quater et quinquies. Le type de voie est souvent vide et l’abréviation se trouve dans
+le libellé (« AV GAMBETTA ») : l’adresse est gardée telle quelle pour le géocodeur.
+
+## Établissements (FINESS+)
+
+Le fichier mensuel est trop grand pour être lu d’un bloc par Node. La préparation lit
+donc une entité géographique (EGE) par ligne, que `jq` extraira du fichier lors de la
+publication. Une ligne qui n’est pas du JSON arrête la préparation.
+
+Une EGE est gardée si elle est en activité (`etatObjet` `A`), si sa catégorie est dans
+le tableau ci-dessous et si son adresse géographique (usage `03`, « adresse
+géographique du lieu d’exercice », table TRE_R377) est dans Paris. Une adresse
+postale ou d’accueil seule ne suffit pas.
+
+| Sur la carte | Catégories |
+| --- | --- |
+| Hôpitaux et cliniques | 101, 106, 114, 122, 128, 129, 131, 355, 365 |
+| Centres de santé | 124 centre de santé, 125 centre de santé dentaire, 603 maison de santé |
+
+La carte affiche le libellé officiel de la catégorie. La catégorie 355 (centre
+hospitalier) regroupe à Paris surtout des sites de psychiatrie ; elle est gardée.
+Les soins de suite (109), les longs séjours (362), l’imagerie (698), les pharmacies
+et les laboratoires ne sont pas sur la carte.
+
+Le nom est `nomEgeLong`, ou `nomEgeCourt` s’il manque. L’adresse est `ligneQuatre`,
+où l’indice de répétition est remis après le numéro, ou à défaut le numéro, l’indice,
+le type et le libellé de voie.
+
+## Positions
+
+Un point n’est placé que sur un numéro de la Base Adresse Nationale trouvé avec un
+score d’au moins 0,8 :
+
+- un établissement garde la position de FINESS+ si son `scoreBAN` atteint 0,8 ;
+  sinon il prend celle du géocodeur ;
+- un professionnel prend celle du géocodeur, qui ne donne aucune position dans le
+  fichier RPPS ;
+- le géocodeur doit avoir trouvé le numéro (`result_type` `housenumber`), pas
+  seulement la rue ou la ville, dans l’arrondissement envoyé.
+
+Chaque adresse est envoyée une seule fois, sans tenir compte des majuscules, des
+accents et des espaces. Les professionnels d’une même profession que la Base Adresse
+Nationale place au même numéro forment un seul point, même si le fichier écrit leur
+adresse de deux façons. Les coordonnées sont arrondies à cinq décimales, environ un
+mètre.
+
+Ce qui n’est pas placé n’est pas montré. `gatherPoints` en rend le compte pour le
+rapport de préparation : le nombre d’activités et la liste des établissements.
+
+## Ordre
+
+Les points sont rangés par arrondissement, puis hôpitaux et cliniques, centres de
+santé, chirurgiens-dentistes, opticiens, audioprothésistes, puis par adresse, le
+numéro 9 avant le numéro 10.
+
+## Tests
+
+Les tests de `tests/care` n’utilisent que des lignes inventées : noms, numéros RPPS
+et FINESS, adresses. Aucun extrait des vrais fichiers n’est dans le dépôt.
