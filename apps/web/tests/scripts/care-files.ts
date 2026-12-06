@@ -1,3 +1,5 @@
+import { readCsv, writeCsv } from "../../src/domain/care/csv.ts";
+
 // Fictitious lines of the two directories, for the tests of the care script.
 // Every name, number, phone and address in them is invented.
 
@@ -87,4 +89,39 @@ export function finessLine(changes: Record<string, unknown> = {}, address: Parti
 		adresse: [{ ...CENTRE_ADDRESS, ...address }],
 		...changes,
 	});
+}
+
+// The columns the geocoder adds to the lines it was sent.
+const ANSWER_HEADER = [
+	"key", "street", "postcode", "citycode",
+	"latitude", "longitude", "result_label", "result_score", "result_type", "result_id", "result_citycode",
+];
+
+/**
+ * The geocoder's answer to a request: every address found at its number with a score of
+ * 0.95, unless `changes` says otherwise for that street.
+ */
+export function geocoderAnswer(request: string, changes: (street: string) => Record<string, string> = () => ({})): string
+{
+	const [, ...rows] = readCsv(request);
+
+	return writeCsv([ANSWER_HEADER, ...rows.map(([key = "", street = "", postcode = "", citycode = ""]) =>
+	{
+		const answer: Record<string, string> = {
+			key,
+			street,
+			postcode,
+			citycode,
+			latitude: "48.8500123",
+			longitude: "2.3500456",
+			result_label: `${street} ${postcode} Paris`,
+			result_score: "0.95",
+			result_type: "housenumber",
+			result_id: key,
+			result_citycode: citycode,
+			...changes(street),
+		};
+
+		return ANSWER_HEADER.map((name) => answer[name] ?? "");
+	})]);
 }

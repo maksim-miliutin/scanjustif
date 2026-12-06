@@ -1,11 +1,13 @@
 import { createReadStream } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 
 import { parisDistrict } from "../src/domain/care/address.ts";
 import { readFinessLine } from "../src/domain/care/finess.ts";
-import { type Address, geocodingRequest } from "../src/domain/care/geocode.ts";
+import { readCsv } from "../src/domain/care/csv.ts";
+import { type Address, geocodingRequest, type Place, readGeocoded } from "../src/domain/care/geocode.ts";
+import { type CarePoint, gatherPoints, KIND_ORDER } from "../src/domain/care/points.ts";
 import { type RppsColumns, readRppsHeader, readRppsLine } from "../src/domain/care/rpps.ts";
 import type { Facility, Practice } from "../src/domain/care/types.ts";
 
@@ -183,4 +185,124 @@ export async function writeRequests(files: SourceFiles & { work: string }): Prom
 	}
 
 	return names;
+}
+
+/** Where everything is, and the dates of the two extracts (the month of FINESS+, the day of RPPS). */
+export type BuildFiles = SourceFiles & {
+	work: string;
+	out: string;
+	finessDate: string;
+	rppsDate: string;
+};
+
+/** What a build found, for the log of the publication. Never published. */
+export type CareReport = {
+	sources: { finess: string; rpps: string };
+	read: { rppsLines: number; practices: number; facilities: number };
+	addresses: { sent: number; placed: number };
+	points: { total: number; byKind: Record<CarePoint["kind"], number> };
+	unplaced: {
+		practices: number;
+		facilities: { finess: string; name: string; street: string; postcode: string }[];
+	};
+};
+
+/** Below this share of the addresses found, the geocoder's answers are taken for broken. */
+const MIN_PLACED_SHARE = 0.5;
+
+const DATE = /^\d{4}-\d{2}(-\d{2})?$/;
+
+async function readAnswer(work: string, district: number): Promise<string>
+{
+	try
+	{
+		return await readFile(join(work, answerName(district)), "utf8");
+	}
+	catch (error)
+	{
+		if (error instanceof Error && "code" in error && error.code === "ENOENT")
+		{
+			throw new Error(`${answerName(district)} is missing: send ${requestName(district)} to the geocoder and save its answer there`);
+		}
+
+		throw error;
+	}
+}
+
+function rowsOf(csv: string): number
+{
+	return Math.max(0, readCsv(csv).length - 1);
+}
+
+/**
+ * Builds care-points.json and care-report.json in the output folder from the two
+ * directories and the geocoder's answers (answer-NN.csv in the work folder, one per
+ * request-NN.csv). Stops, and writes nothing, on a missing or short answer, on answers
+ * that found too few addresses, and when a kind of point would be missing from the map.
+ */
+export async function buildCarePoints(files: BuildFiles): Promise<CareReport>
+{
+	const dates: [string, string][] = [["--finess-date", files.finessDate], ["--rpps-date", files.rppsDate]];
+	for (const [option, date] of dates)
+	{
+		if (!DATE.test(date))
+		{
+			throw new Error(`${option} must be a date like 2026-12 or 2026-12-05, not "${date}"`);
+		}
+	}
+
+	const { practices, facilities, rppsLines } = await readSources(files);
+
+	const places = new Map<string, Place>();
+	let sent = 0;
+	for (const [district, request] of requestsByDistrict(practices, facilities))
+	{
+		const answer = await readAnswer(files.work, district);
+		if (rowsOf(answer) !== rowsOf(request))
+		{
+			throw new Error(`${answerName(district)} has ${rowsOf(answer)} rows, ${requestName(district)} has ${rowsOf(request)}`);
+		}
+
+		sent += rowsOf(request);
+		for (const [key, place] of readGeocoded(answer))
+		{
+			places.set(key, place);
+		}
+	}
+
+	if (sent > 0 && places.size / sent < MIN_PLACED_SHARE)
+	{
+		throw new Error(`The geocoder found only ${places.size} of ${sent} addresses, its answers are not used`);
+	}
+
+	const { points, unplaced } = gatherPoints({ practices, facilities, places });
+	const byKind = Object.fromEntries(KIND_ORDER.map((kind) => [kind, 0])) as Record<CarePoint["kind"], number>;
+	for (const point of points)
+	{
+		byKind[point.kind]++;
+	}
+	for (const kind of KIND_ORDER)
+	{
+		if (byKind[kind] === 0)
+		{
+			throw new Error(`No point for ${kind}: the map would be published without them`);
+		}
+	}
+
+	const report: CareReport = {
+		sources: { finess: files.finessDate, rpps: files.rppsDate },
+		read: { rppsLines, practices: practices.length, facilities: facilities.length },
+		addresses: { sent, placed: places.size },
+		points: { total: points.length, byKind },
+		unplaced: {
+			practices: unplaced.practices,
+			facilities: unplaced.facilities.map(({ finess, name, street, postcode }) => ({ finess, name, street, postcode })),
+		},
+	};
+
+	await mkdir(files.out, { recursive: true });
+	await writeFile(join(files.out, "care-points.json"), JSON.stringify({ sources: report.sources, points }) + "\n");
+	await writeFile(join(files.out, "care-report.json"), JSON.stringify(report, null, "\t") + "\n");
+
+	return report;
 }
