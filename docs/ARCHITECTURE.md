@@ -16,6 +16,7 @@ dans la console. Un rechargement de la page efface le document.
 | `src/domain/optical` | Devis d’optique : confirmation, prix limites de la classe A, contrôles |
 | `src/domain/hearing` | Devis d’aides auditives : confirmation, prix limites de la classe I, contrôles |
 | `src/domain/invoice` | Facture de soins : confirmation, libellés, montants officiels, contrôles |
+| `src/domain/care` | Points de la carte des soins : lecture du RPPS et de FINESS+, géocodage, regroupement par adresse ([détail](CARE-MAP.md)) |
 | `src/features/capture` | Caméra, import d’un fichier et aperçu avant lecture |
 | `src/features/review` | Image de la page et cadre autour d’une ligne |
 | `src/features/receipt` | Écran du ticket de caisse et ses textes |
@@ -25,7 +26,7 @@ dans la console. Un rechargement de la page efface le document.
 | `src/features/invoice` | Écran de la facture de soins et ses textes |
 | `src/features/form` | Champ de formulaire, ligne de résultat, tête du résultat et groupes repliés communs aux devis et à la facture |
 | `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
-| `scripts` | Copie des fichiers de bibliothèques dans `public` |
+| `scripts` | Copie des fichiers de bibliothèques dans `public` ; préparation des points de la carte des soins (`care-points.ts`) |
 | `src/examples` | Documents inventés pour la démonstration |
 | `src/fonts` | Polices Fira Sans et Bitter, servies par le site |
 | `tests` | Tests des règles et des textes affichés |
