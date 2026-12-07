@@ -11,8 +11,9 @@ Un établissement garde son nom, qui est celui d’une structure.
 Aucune note, aucun avis, aucun tarif. Les données sont préparées au moment de la
 publication du site ; le navigateur de la personne n’interroge aucun service.
 
-Ce document décrit la préparation des données (`src/domain/care`) et la page qui les
-liste (`src/features/care`). La carte viendra dans une étape suivante.
+Ce document décrit la préparation des données (`src/domain/care`), la page qui les
+liste et la carte qui les dessine (`src/features/care`). Le fond de carte (rues,
+tuiles, crédit OpenStreetMap) viendra dans une étape suivante.
 
 ## Sources
 
@@ -171,6 +172,39 @@ La page ne garde rien dans le navigateur et n’envoie rien : elle ne lit qu’u
 site. Tant que la publication (étape du flux de travail) n’a pas mis `care-points.json`
 dans le dossier publié, la page affiche son message d’indisponibilité : le site ne doit
 pas être publié avant.
+
+## Carte
+
+Sous les listes de choix, la page dessine les adresses trouvées sur une carte MapLibre,
+les mêmes que celles de la liste. Elle est la lecture rapide ; la liste reste complète.
+
+- Le fichier de la carte (`features/care/CareMap.tsx`, la bibliothèque et sa feuille de
+  style) n’est téléchargé qu’à l’ouverture de la page, quand les adresses sont là et que
+  le navigateur offre WebGL 2. Sinon, la liste seule reste, avec une phrase qui le dit.
+  Voir « MapLibre » dans `ARCHITECTURE.md`.
+- `domain/care/area.ts` donne le cadre de Paris, `PARIS_BOX` : la carte ne sort pas de ce
+  cadre, et les tuiles seront découpées au même cadre. La vue s’ajuste aux adresses
+  trouvées (`boxOf`), jamais plus près que le niveau 15.
+- `features/care/mapStyle.ts` : une feuille claire, aussi en thème sombre, et un cercle par
+  adresse. La couleur dit le type (palette d’Okabe et Ito, lisible pour les yeux
+  daltoniens) ; la taille dit le nombre de professionnels à l’adresse (1, 2 ou 3, 4 ou
+  plus) ; hôpitaux, cliniques et centres de santé sont plus grands, dessinés au-dessus,
+  et un contour sombre cerne chaque cercle. Le style ne nomme ni tuile, ni police, ni
+  icône : le dessiner ne demande rien au réseau. `features/care/mapData.ts` fait des points
+  les objets que la carte lit, avec le titre, l’adresse et la catégorie, sans autre champ.
+- Toucher un cercle ouvre une fenêtre : le titre (« 3 chirurgiens-dentistes » ou le nom
+  d’un site), la catégorie d’un site, l’adresse. Elle est écrite comme du texte : un nom
+  ne peut pas y mettre de balise. Un nouveau choix la ferme.
+- Une carte dans une page qui défile prend les gestes : ici, deux doigts (ou Ctrl et la
+  molette) la déplacent, un seul doigt fait défiler la page. Deux boutons zooment, la carte
+  ne tourne pas. Les textes de la bibliothèque sont en français.
+- La région de la carte porte « Carte des adresses, N adresses. » une fois dessinée.
+
+Limites de cette étape : sans fond de carte, les cercles sont seuls sur la feuille ; sur
+la carte, la couleur seule distingue les trois professions, et les fenêtres ne s’ouvrent
+pas au clavier. La liste dit tout cela en toutes lettres, avec le clavier et le lecteur
+d’écran. Le fichier de la carte pèse environ 1,1 Mo (300 Ko compressés), plus 0,5 Mo de
+worker.
 
 ## Tests
 

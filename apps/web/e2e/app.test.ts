@@ -109,6 +109,14 @@ async function serveCare(page: Page, file: CareFile = CARE_FILE)
 
 const careRows = (page: Page) => page.getByRole("list", { name: "Adresses" }).getByRole("listitem");
 
+const NO_WEBGL = "La carte demande WebGL 2, que ce navigateur n’offre pas : la liste donne les mêmes adresses.";
+
+/** Whether this browser can draw the map. WebKit on a machine without a graphics card may not. */
+const canDraw = (page: Page) => page.evaluate(() => document.createElement("canvas").getContext("webgl2") !== null);
+
+/** The map of the care list, once it has drawn this many addresses: said when the drawing is done. */
+const mapShows = (page: Page, text: string) => page.getByRole("region", { name: `Carte des adresses, ${text}`, exact: true });
+
 /** What the care list says about how many addresses it found. */
 const careCount = (page: Page, text: string) => page.locator(".care .count").getByText(text, { exact: true });
 
@@ -663,15 +671,136 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await alert.count(), 0);
 		}, {}, ["/care/care-points.json"]));
 
+		it("draws the care addresses on a map of Paris, with its key and its buttons in French", () => visit(async (page) =>
+		{
+			await serveCare(page);
+			await documentLink(page, "Carte des soins, Paris").click();
+			if (!(await canDraw(page)))
+			{
+				// Without WebGL 2 the list stands alone, and says so.
+				await page.getByText(NO_WEBGL).waitFor();
+				assert.equal(await page.locator(".care-map").count(), 0);
+
+				return;
+			}
+
+			await mapShows(page, "7 adresses.").waitFor();
+			assert.equal(await page.locator(".care-map canvas").count(), 1);
+			assert.deepEqual(await page.locator(".care-map .legend li").allInnerTexts(), [
+				"Chirurgiens-dentistes",
+				"Opticiens-lunetiers",
+				"Audioprothésistes",
+				"Hôpitaux et cliniques",
+				"Centres de santé",
+			]);
+			await button(page, "Zoom avant").waitFor();
+			await button(page, "Zoom arrière").waitFor();
+			await page.getByText("Un cercle plus grand : plusieurs professionnels à la même adresse.").waitFor();
+		}));
+
+		it("tells what a point is when it is tapped, and lets go of it with the choice", () => visit(async (page) =>
+		{
+			const popup = page.locator(".maplibregl-popup-content");
+			const frame = page.locator(".care-map .frame");
+			const choose = async (kind: string, district: string, shown: string) =>
+			{
+				await page.getByLabel("Que cherchez-vous ?").selectOption({ label: kind });
+				await page.getByLabel("Où ?").selectOption({ label: district });
+				await mapShows(page, shown).waitFor();
+			};
+
+			await serveCare(page);
+			await documentLink(page, "Carte des soins, Paris").click();
+			if (!(await canDraw(page)))
+			{
+				await page.getByText(NO_WEBGL).waitFor();
+
+				return;
+			}
+
+			await mapShows(page, "7 adresses.").waitFor();
+
+			// A single address is brought to the middle of the map: a site, with its name and category.
+			await choose("Hôpitaux et cliniques", "1er arrondissement", "1 adresse.");
+			await frame.click();
+			await popup.waitFor();
+			assert.equal(await popup.locator("strong").innerText(), "HOPITAL FICTIF");
+			assert.deepEqual(await popup.locator("span").allInnerTexts(), ["Centre hospitalier", "1 Rue Fictive 75001 Paris"]);
+
+			// A new choice takes the note away.
+			await choose("Tous les types", "1er arrondissement", "2 adresses.");
+			await popup.waitFor({ state: "detached" });
+
+			// Practitioners: how many, and where, never who.
+			await choose("Tous les types", "11e arrondissement", "3 adresses.");
+			await choose("Chirurgiens-dentistes", "11e arrondissement", "1 adresse.");
+			await frame.click();
+			await popup.waitFor();
+			assert.equal(await popup.locator("strong").innerText(), "1 chirurgien-dentiste");
+			assert.deepEqual(await popup.locator("span").allInnerTexts(), ["2 Rue Imaginaire 75011 Paris"]);
+			await button(page, "Fermer").click();
+			await popup.waitFor({ state: "detached" });
+
+			// Nothing found, nothing drawn: a tap in the middle of the map finds no point.
+			await choose("Tous les types", "11e arrondissement", "3 adresses.");
+			await choose("Tous les types", "20e arrondissement", "2 adresses.");
+			await choose("Opticiens-lunetiers", "20e arrondissement", "Aucune adresse.");
+			await frame.click();
+			assert.equal(await popup.count(), 0);
+		}));
+
+		it("fetches the map only for the care page, and only for a browser that can draw it", () => visit(async (page) =>
+		{
+			const fetched = () => page.evaluate(() =>
+				performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /CareMap|maplibre/.test(name)));
+
+			await serveCare(page);
+			assert.deepEqual(await fetched(), [], "the first screen fetches the map");
+			await documentLink(page, "Carte des soins, Paris").click();
+			if (await canDraw(page))
+			{
+				await mapShows(page, "7 adresses.").waitFor();
+				assert.ok((await fetched()).length >= 2, "the page and its worker are not fetched");
+			}
+
+			// Without WebGL 2 the list stands alone, and the library stays where it is.
+			await page.addInitScript(() =>
+			{
+				const original = HTMLCanvasElement.prototype.getContext;
+				HTMLCanvasElement.prototype.getContext = function getContext(this: HTMLCanvasElement, type: string, ...rest: unknown[])
+				{
+					return type === "webgl2" ? null : Reflect.apply(original, this, [type, ...rest]);
+				} as typeof original;
+			});
+			await page.reload();
+			await page.getByText(NO_WEBGL).waitFor();
+			await careCount(page, "7 adresses.").waitFor();
+			assert.equal(await careRows(page).count(), 7);
+			assert.equal(await page.locator(".care-map").count(), 0);
+			assert.deepEqual(await fetched(), [], "a browser without WebGL 2 fetches the map");
+		}));
+
 		it("keeps the care list inside a small phone", () => visit(async (page) =>
 		{
 			await serveCare(page, crowdedCareFile(3));
 			await documentLink(page, "Carte des soins, Paris").click();
 			await careCount(page, "10 adresses.").waitFor();
+			const drawn = await canDraw(page);
+			if (drawn)
+			{
+				await mapShows(page, "10 adresses.").waitFor();
+				const frame = await page.locator(".care-map .frame").boundingBox();
+				assert.ok(frame !== null && frame.x >= 0 && frame.x + frame.width <= 320, "the map is wider than the screen");
+			}
 			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the list scrolls sideways");
 
 			await page.getByLabel("Où ?").selectOption({ label: "20e arrondissement" });
 			await careCount(page, "2 adresses.").waitFor();
+			if (drawn)
+			{
+				await mapShows(page, "2 adresses.").waitFor();
+			}
+
 			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the filtered list scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
