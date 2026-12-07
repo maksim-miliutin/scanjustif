@@ -16,7 +16,7 @@ dans la console. Un rechargement de la page efface le document.
 | `src/domain/optical` | Devis d’optique : confirmation, prix limites de la classe A, contrôles |
 | `src/domain/hearing` | Devis d’aides auditives : confirmation, prix limites de la classe I, contrôles |
 | `src/domain/invoice` | Facture de soins : confirmation, libellés, montants officiels, contrôles |
-| `src/domain/care` | Points de la carte des soins : lecture du RPPS et de FINESS+, géocodage, regroupement par adresse ([détail](CARE-MAP.md)) |
+| `src/domain/care` | Points de la carte des soins : lecture du RPPS et de FINESS+, géocodage, regroupement par adresse, vérification du fichier publié et filtres ([détail](CARE-MAP.md)) |
 | `src/features/capture` | Caméra, import d’un fichier et aperçu avant lecture |
 | `src/features/review` | Image de la page et cadre autour d’une ligne |
 | `src/features/receipt` | Écran du ticket de caisse et ses textes |
@@ -24,6 +24,7 @@ dans la console. Un rechargement de la page efface le document.
 | `src/features/optical` | Écran du devis d’optique et ses textes |
 | `src/features/hearing` | Écran du devis d’aides auditives et ses textes |
 | `src/features/invoice` | Écran de la facture de soins et ses textes |
+| `src/features/care` | Page de la carte des soins : liste des adresses, filtres et ses textes ([détail](CARE-MAP.md)) |
 | `src/features/form` | Champ de formulaire, ligne de résultat, tête du résultat et groupes repliés communs aux devis et à la facture |
 | `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` ; préparation des points de la carte des soins (`care-points.ts`) |
@@ -66,7 +67,7 @@ dessin sur une tuile pour le reconnaître d’un coup d’œil. Les signes des r
 (question, point non vérifié, accord) sont trois dessins SVG définis une fois dans
 `styles.css` ; en mode de contraste élevé, ils prennent la couleur du texte. Chaque
 document a son adresse dans la page (`#devis-dentaire`, `#devis-optique`,
-`#devis-auditif`, `#facture-de-soins`, `#ticket-de-caisse`) : un lien l’ouvre
+`#devis-auditif`, `#facture-de-soins`, `#carte-des-soins`, `#ticket-de-caisse`) : un lien l’ouvre
 directement, et le bouton Retour du navigateur revient à la liste. L’adresse ne contient
 rien d’autre que le type de document. Sous 360 pixels de large, la ligne qui décrit
 chaque document est masquée pour que tous tiennent sur le premier écran ; le lien la

@@ -5,6 +5,8 @@ import { after, before, describe, it } from "node:test";
 
 import { chromium, devices, webkit, type Browser, type BrowserContextOptions, type Page } from "playwright";
 
+import type { CareFile } from "../src/domain/care/file.ts";
+import { CARE_FILE, crowdedCareFile } from "../tests/support/care.ts";
 import { greyPng, startSite, type Site } from "./support.ts";
 
 const ENGINES = { chromium, webkit };
@@ -99,6 +101,17 @@ const documentLink = (page: Page, title: string) => page.getByRole("link", { nam
 /** The way back to the first screen. */
 const allDocuments = (page: Page) => page.getByRole("link", { name: "Tous les documents", exact: true });
 
+/** The care list reads the file the publication writes: here, an invented one. */
+async function serveCare(page: Page, file: CareFile = CARE_FILE)
+{
+	await page.route("**/care/care-points.json", (route) => route.fulfill({ json: file }));
+}
+
+const careRows = (page: Page) => page.getByRole("list", { name: "Adresses" }).getByRole("listitem");
+
+/** What the care list says about how many addresses it found. */
+const careCount = (page: Page, text: string) => page.locator(".care .count").getByText(text, { exact: true });
+
 /** The outcome of each check of the result, and whether a mark is drawn beside it. */
 async function marks(page: Page)
 {
@@ -141,8 +154,11 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		after(() => browser.close());
 
-		/** Runs in a clean profile, then checks what left the page and what it kept. */
-		async function visit(run: (page: Page) => Promise<void>, options: BrowserContextOptions = {})
+		/**
+		 * Runs in a clean profile, then checks what left the page and what it kept. A test that
+		 * makes a file fail on purpose names its end here, so that no other file can fail unseen.
+		 */
+		async function visit(run: (page: Page) => Promise<void>, options: BrowserContextOptions = {}, failing: readonly string[] = [])
 		{
 			const context = await browser.newContext({ ...target.options, locale: "fr-FR", ...options });
 			try
@@ -159,7 +175,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 				});
 				context.on("response", (response) =>
 				{
-					if (response.status() >= 400)
+					if (response.status() >= 400 && !failing.some((end) => response.url().endsWith(end)))
 					{
 						failed.push(`${response.status()} ${response.url()}`);
 					}
@@ -198,7 +214,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("lists every document on the first screen of a small phone", () => visit(async (page) =>
 		{
-			for (const title of ["Devis dentaire", "Devis d’optique", "Devis d’aides auditives", "Facture de soins", "Ticket de caisse"])
+			for (const title of ["Devis dentaire", "Devis d’optique", "Devis d’aides auditives", "Facture de soins", "Carte des soins, Paris", "Ticket de caisse"])
 			{
 				const box = await documentLink(page, title).boundingBox();
 				assert.ok(box !== null && box.y + box.height <= 640, `${title} is below the first screen`);
@@ -548,6 +564,115 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await (await openAnswer(page)).locator(".verdict").waitFor();
 			await page.locator(".result details").evaluateAll((folds) => folds.forEach((fold) => (fold as HTMLDetailsElement).open = true));
 			assert.ok(await fits(), "the result scrolls sideways");
+		}, { viewport: { width: 320, height: 640 } }));
+
+		it("lists the care addresses of Paris and filters them by kind and district", () => visit(async (page) =>
+		{
+			await serveCare(page);
+			await documentLink(page, "Carte des soins, Paris").click();
+			await page.getByRole("heading", { name: "Carte des soins, Paris", exact: true }).waitFor();
+			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
+			assert.equal(await page.title(), "Carte des soins, Paris · ScanJustif");
+			await careCount(page, "7 adresses.").waitFor();
+
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Chirurgiens-dentistes" });
+			await careCount(page, "3 adresses.").waitFor();
+			assert.deepEqual(await careRows(page).allInnerTexts(), [
+				"3 chirurgiens-dentistes\n5 Rue Fictive 75001 Paris",
+				"1 chirurgien-dentiste\n2 Rue Imaginaire 75011 Paris",
+				"2 chirurgiens-dentistes\n4 Rue Inventée 75020 Paris",
+			]);
+
+			await page.getByLabel("Où ?").selectOption({ label: "11e arrondissement" });
+			await careCount(page, "1 adresse.").waitFor();
+			assert.deepEqual(await careRows(page).allInnerTexts(), ["1 chirurgien-dentiste\n2 Rue Imaginaire 75011 Paris"]);
+
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Tous les types" });
+			await careCount(page, "3 adresses.").waitFor();
+			assert.deepEqual(await careRows(page).allInnerTexts(), [
+				"1 chirurgien-dentiste\n2 Rue Imaginaire 75011 Paris",
+				"1 opticien-lunetier\n8 Rue Imaginaire 75011 Paris",
+				"2 audioprothésistes\n9 Rue Imaginaire 75011 Paris",
+			]);
+
+			await page.getByLabel("Où ?").selectOption({ label: "1er arrondissement" });
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Hôpitaux et cliniques" });
+			await careCount(page, "1 adresse.").waitFor();
+			assert.deepEqual(await careRows(page).allInnerTexts(), ["HOPITAL FICTIF\nCentre hospitalier\n1 Rue Fictive 75001 Paris"]);
+
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Opticiens-lunetiers" });
+			await page.getByLabel("Où ?").selectOption({ label: "20e arrondissement" });
+			await careCount(page, "Aucune adresse.").waitFor();
+			assert.equal(await careRows(page).count(), 0);
+
+			await page.getByText("Données : professionnels au 05/12/2026 (RPPS), établissements au 12/2026 (FINESS).").waitFor();
+			await allDocuments(page).click();
+			await documentLink(page, "Carte des soins, Paris").waitFor();
+		}));
+
+		it("lists a long answer fifty addresses at a time", () => visit(async (page) =>
+		{
+			await serveCare(page, crowdedCareFile(120));
+			await documentLink(page, "Carte des soins, Paris").click();
+			await page.getByLabel("Où ?").selectOption({ label: "14e arrondissement" });
+			await careCount(page, "120 adresses.").waitFor();
+			assert.equal(await careRows(page).count(), 50);
+
+			await button(page, "Afficher les 50 suivantes").click();
+			assert.equal(await careRows(page).count(), 100);
+			await button(page, "Afficher les 20 suivantes").click();
+			assert.equal(await careRows(page).count(), 120);
+			assert.equal(await page.getByRole("button", { name: /Afficher les/ }).count(), 0);
+
+			// A new choice starts the list again from its first addresses.
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Opticiens-lunetiers" });
+			await careCount(page, "Aucune adresse.").waitFor();
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Chirurgiens-dentistes" });
+			await careCount(page, "120 adresses.").waitFor();
+			assert.equal(await careRows(page).count(), 50);
+		}));
+
+		it("says when the care addresses are not there, and tries again", () => visit(async (page) =>
+		{
+			const alert = page.getByRole("alert").getByText("Les adresses ne sont pas disponibles pour le moment.");
+
+			// The site answers with an error, even with a page that reads like the file.
+			await page.route("**/care/care-points.json", (route) => route.fulfill({ status: 404, json: CARE_FILE }));
+			await documentLink(page, "Carte des soins, Paris").click();
+			await alert.waitFor();
+			assert.equal(await page.getByLabel("Que cherchez-vous ?").count(), 0);
+			await page.unroute("**/care/care-points.json");
+
+			// The file cannot be fetched.
+			await page.route("**/care/care-points.json", (route) => route.abort());
+			await button(page, "Réessayer").click();
+			await alert.waitFor();
+			assert.equal(await page.getByLabel("Que cherchez-vous ?").count(), 0);
+
+			// The file is there but is not one of points.
+			await page.unroute("**/care/care-points.json");
+			await page.route("**/care/care-points.json", (route) => route.fulfill({ json: { sources: CARE_FILE.sources, points: 3 } }));
+			await button(page, "Réessayer").click();
+			await page.getByText("Chargement des adresses…").or(alert).first().waitFor();
+			await alert.waitFor();
+
+			await page.unroute("**/care/care-points.json");
+			await serveCare(page);
+			await button(page, "Réessayer").click();
+			await careCount(page, "7 adresses.").waitFor();
+			assert.equal(await alert.count(), 0);
+		}, {}, ["/care/care-points.json"]));
+
+		it("keeps the care list inside a small phone", () => visit(async (page) =>
+		{
+			await serveCare(page, crowdedCareFile(3));
+			await documentLink(page, "Carte des soins, Paris").click();
+			await careCount(page, "10 adresses.").waitFor();
+			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the list scrolls sideways");
+
+			await page.getByLabel("Où ?").selectOption({ label: "20e arrondissement" });
+			await careCount(page, "2 adresses.").waitFor();
+			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the filtered list scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
 		it("opens the answer over the form on a phone, and closes it with Escape", () => visit(async (page) =>

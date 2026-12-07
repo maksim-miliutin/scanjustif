@@ -1,4 +1,4 @@
-export type Kind = "dental" | "optical" | "hearing" | "invoice" | "receipt";
+export type Kind = "dental" | "optical" | "hearing" | "invoice" | "care" | "receipt";
 
 export type DocumentChoice = {
 	kind: Kind;
@@ -36,6 +36,12 @@ export const GROUPS: readonly { name: string; documents: readonly DocumentChoice
 				hash: "#facture-de-soins",
 				title: "Facture de soins",
 				about: "Cabinet, clinique ou hôpital : forfaits et frais.",
+			},
+			{
+				kind: "care",
+				hash: "#carte-des-soins",
+				title: "Carte des soins, Paris",
+				about: "Dentistes, opticiens, audioprothésistes et hôpitaux.",
 			},
 		],
 	},

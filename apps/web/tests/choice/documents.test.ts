@@ -10,7 +10,7 @@ describe("the list of documents", () =>
 	it("offers each document once, health first", () =>
 	{
 		assert.deepEqual(GROUPS.map((group) => group.name), ["Santé", "Achats"]);
-		assert.deepEqual(all.map((each) => each.kind), ["dental", "optical", "hearing", "invoice", "receipt"]);
+		assert.deepEqual(all.map((each) => each.kind), ["dental", "optical", "hearing", "invoice", "care", "receipt"]);
 	});
 
 	it("gives each document its own address in the page", () =>
@@ -20,6 +20,7 @@ describe("the list of documents", () =>
 			"#devis-optique",
 			"#devis-auditif",
 			"#facture-de-soins",
+			"#carte-des-soins",
 			"#ticket-de-caisse",
 		]);
 		assert.ok(all.every((each) => /^#[a-z-]+$/.test(each.hash)));
@@ -31,6 +32,7 @@ describe("the list of documents", () =>
 		assert.equal(kindOfHash("#devis-optique"), "optical");
 		assert.equal(kindOfHash("#devis-auditif"), "hearing");
 		assert.equal(kindOfHash("#facture-de-soins"), "invoice");
+		assert.equal(kindOfHash("#carte-des-soins"), "care");
 		assert.equal(kindOfHash("#ticket-de-caisse"), "receipt");
 		assert.equal(kindOfHash(""), null);
 		assert.equal(kindOfHash("#"), null);
