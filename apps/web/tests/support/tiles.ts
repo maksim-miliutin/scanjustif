@@ -188,9 +188,10 @@ function header(parts: { root: number; metadata: number; data: number; tiles: nu
 
 /**
  * A whole archive of tiles, in the format PMTiles 3, of an invented city: every tile of the
- * box of Paris and a little round it, from the world down to MAX_ZOOM.
+ * box of Paris and a little round it, from the world down to MAX_ZOOM. `metadata` is what
+ * the archive says of itself, as the build of a basemap would.
  */
-export function fictitiousArchive(): Uint8Array
+export function fictitiousArchive(metadata: Record<string, unknown> = { name: "Invented city", attribution: "Invented" }): Uint8Array
 {
 	const tiles: { id: number; bytes: Uint8Array }[] = [];
 	for (let zoom = MIN_ZOOM; zoom <= MAX_ZOOM; zoom++)
@@ -215,14 +216,14 @@ export function fictitiousArchive(): Uint8Array
 		return entry;
 	});
 	const root = directory(entries);
-	const metadata = gzipSync(JSON.stringify({ name: "Invented city", attribution: "Invented" }));
+	const described = gzipSync(JSON.stringify(metadata));
 	const rootAt = 127;
 	const metadataAt = rootAt + root.length;
-	const dataAt = metadataAt + metadata.length;
+	const dataAt = metadataAt + described.length;
 	const archive = new Uint8Array(dataAt + offset);
-	archive.set(header({ root: root.length, metadata: metadata.length, data: offset, tiles: tiles.length, rootAt, metadataAt, dataAt }));
+	archive.set(header({ root: root.length, metadata: described.length, data: offset, tiles: tiles.length, rootAt, metadataAt, dataAt }));
 	archive.set(root, rootAt);
-	archive.set(metadata, metadataAt);
+	archive.set(described, metadataAt);
 	let at = dataAt;
 	for (const { bytes } of tiles)
 	{
