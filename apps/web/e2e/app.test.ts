@@ -402,6 +402,47 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(outcomes.every(([, marked]) => marked), JSON.stringify(outcomes));
 		}));
 
+		it("offers another dentist when the quote asks something, and opens the care list on the dentists", () => visit(async (page) =>
+		{
+			await serveCare(page);
+			const another = page.getByRole("link", { name: "Trouver un autre dentiste à Paris", exact: true });
+			const above = "Honoraires de 620,00 €, au-dessus de la limite indiquée de 566,50 €.";
+			const dentists = async () =>
+			{
+				await careCount(page, "3 adresses.").waitFor();
+				assert.equal(await page.getByLabel("Que cherchez-vous ?").inputValue(), "dentist");
+				assert.equal(await page.getByLabel("Où ?").inputValue(), "");
+				assert.equal(await careRows(page).count(), 3);
+			};
+
+			await documentLink(page, "Devis dentaire").click();
+			// Nothing is asked of an empty form, so nothing is offered.
+			await page.locator(".workspace:visible").waitFor();
+			assert.equal(await another.count(), 0);
+
+			await button(page, "Remplir avec un exemple").click();
+			let answer = await openAnswer(page);
+			await answer.getByText(above).waitFor();
+			await answer.getByRole("heading", { name: "Un second avis ?" }).waitFor();
+			await answer.getByRole("link", { name: "Trouver un autre dentiste à Paris", exact: true }).click();
+
+			await page.getByRole("heading", { name: "Carte des soins, Paris", exact: true }).waitFor();
+			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
+			await dentists();
+			await focusOn(page, "Carte des soins, Paris");
+
+			// The person goes on with another choice; the quote is as it was left, and the link asks again for all the dentists.
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Opticiens-lunetiers" });
+			await page.getByLabel("Où ?").selectOption({ label: "11e arrondissement" });
+			await careCount(page, "1 adresse.").waitFor();
+			await page.goBack();
+			await page.getByRole("heading", { name: "Devis dentaire", exact: true }).waitFor();
+			answer = await openAnswer(page);
+			await answer.getByText(above).waitFor();
+			await answer.getByRole("link", { name: "Trouver un autre dentiste à Paris", exact: true }).click();
+			await dentists();
+		}));
+
 		it("keeps the dental form inside a small phone", () => visit(async (page) =>
 		{
 			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320);

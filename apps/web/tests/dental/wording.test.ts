@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { checkQuote, type QuoteCheck, type RuleId } from "../../src/domain/dental/check.ts";
-import { describeCheck, groupTitle, openingStatus, questionFor, readNotice, STATUS_LABELS } from "../../src/features/dental/text.ts";
+import { describeCheck, groupTitle, offersAnotherDentist, openingStatus, questionFor, readNotice, SECOND_OPINION, STATUS_LABELS } from "../../src/features/dental/text.ts";
 import { ABSENT, GOOD_LINE, quoteFrom, type DocumentValues, type LineValues } from "../support/quote.ts";
 
 const TODAY = "2026-11-30";
@@ -259,5 +259,27 @@ describe("result wording", () =>
 		assert.equal(groupTitle(1, quote), "Ligne 1 · dent 26 · panier 2");
 		assert.equal(groupTitle(2, quote), "Ligne 2");
 		assert.equal(STATUS_LABELS.incomplete, "Non vérifié");
+	});
+});
+
+describe("the offer of another dentist", () =>
+{
+	it("is made when the quote raises a question, and only then", () =>
+	{
+		assert.ok(TROUBLED.some((check) => check.status === "needs-review"));
+		assert.ok(TROUBLED.some((check) => check.status === "incomplete"));
+		assert.equal(offersAnotherDentist(TROUBLED), true);
+		assert.equal(offersAnotherDentist(TROUBLED.filter((check) => check.status === "needs-review").slice(0, 1)), true);
+		assert.equal(offersAnotherDentist(TROUBLED.filter((check) => check.status !== "needs-review")), false);
+		assert.equal(offersAnotherDentist([]), false);
+	});
+
+	it("names the care list in French, with no long dash, and promises no ranking", () =>
+	{
+		assert.equal(SECOND_OPINION.title, "Un second avis\u00a0?");
+		assert.equal(SECOND_OPINION.link, "Trouver un autre dentiste à Paris");
+		assert.match(SECOND_OPINION.note, /sans classement ni recommandation/);
+		assert.ok(!/[—–]/.test(Object.values(SECOND_OPINION).join(" ")));
+		assert.ok(!/'/.test(Object.values(SECOND_OPINION).join(" ")), "a straight apostrophe");
 	});
 });

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { brand } from "./config/brand.ts";
 import { DocumentList } from "./features/choice/DocumentList.tsx";
 import { choiceOf, kindOfHash, type Kind } from "./features/choice/documents.ts";
-import { CarePage } from "./features/care/CarePage.tsx";
+import { CarePage, type CareWish } from "./features/care/CarePage.tsx";
 import { DentalPage } from "./features/dental/DentalPage.tsx";
 import { HearingPage } from "./features/hearing/HearingPage.tsx";
 import { InvoicePage } from "./features/invoice/InvoicePage.tsx";
@@ -16,6 +16,8 @@ export function App()
 	const [kind, setKind] = useState<Kind | null>(() => kindOfHash(window.location.hash));
 	const [receiptBusy, setReceiptBusy] = useState(false);
 	const [dentalBusy, setDentalBusy] = useState(false);
+	// What a link of another page asked the care list for: it opens on that kind, in all of Paris.
+	const [careWish, setCareWish] = useState<CareWish | null>(null);
 	// Mounted when first opened, then only hidden, so that what was typed stays.
 	const [opened, setOpened] = useState<ReadonlySet<Kind>>(() => new Set(kind === null ? [] : [kind]));
 	// The invoice, the optical and hearing aid quotes and the care list are only typed or read: nothing runs while they are open.
@@ -110,7 +112,7 @@ export function App()
 			{kind === null && <DocumentList heading={listHeading} />}
 			{opened.has("dental") && (
 				<div ref={page("dental")} hidden={kind !== "dental"}>
-					<DentalPage onBusyChange={setDentalBusy} />
+					<DentalPage onBusyChange={setDentalBusy} onFindDentist={() => setCareWish({ kind: "dentist" })} />
 				</div>
 			)}
 			{opened.has("optical") && (
@@ -130,7 +132,7 @@ export function App()
 			)}
 			{opened.has("care") && (
 				<div ref={page("care")} hidden={kind !== "care"}>
-					<CarePage />
+					<CarePage wish={careWish} />
 				</div>
 			)}
 			{opened.has("receipt") && (

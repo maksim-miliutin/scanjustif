@@ -3,12 +3,20 @@ import { BASES_CHECKED_ON } from "../../domain/dental/bases.ts";
 import { LIMITS_CHECKED_ON } from "../../domain/dental/limits.ts";
 import type { DentalQuote } from "../../domain/dental/types.ts";
 import { formatIsoDate } from "../../domain/documents/dates.ts";
+import { choiceOf } from "../choice/documents.ts";
 import { useQuestionCopy } from "../form/CheckItem.tsx";
 import { CheckGroup, Verdict } from "../form/Verdict.tsx";
-import { describeCheck, groupTitle, questionFor, RULE_TITLES } from "./text.ts";
+import { describeCheck, groupTitle, offersAnotherDentist, questionFor, RULE_TITLES, SECOND_OPINION } from "./text.ts";
+
+type Props = {
+	quote: DentalQuote;
+	checks: readonly QuoteCheck[];
+	/** Told when the person follows the link to the care list, so that the list opens on the dentists. */
+	onFindDentist: () => void;
+};
 
 /** The answer for a dental quote as it is typed: its heading is the workspace's. */
-export function QuoteResult({ quote, checks }: { quote: DentalQuote; checks: readonly QuoteCheck[] })
+export function QuoteResult({ quote, checks, onFindDentist }: Props)
 {
 	const { copy, copyQuestion } = useQuestionCopy();
 	// Where a question is, without any value typed, so that copying all of them copies no code or amount.
@@ -38,6 +46,17 @@ export function QuoteResult({ quote, checks }: { quote: DentalQuote; checks: rea
 						}))}
 				/>
 			))}
+			{offersAnotherDentist(checks) && (
+				<section className="elsewhere">
+					<h3>{SECOND_OPINION.title}</h3>
+					<p>
+						<a href={choiceOf("care").hash} onClick={onFindDentist}>
+							{SECOND_OPINION.link}
+						</a>
+					</p>
+					<p className="hint">{SECOND_OPINION.note}</p>
+				</section>
+			)}
 			<p className="hint">
 				Ces contrôles comparent les valeurs que vous avez saisies. Ils ne jugent ni les soins ni le dentiste&nbsp;:
 				en cas de doute, parlez-en avec lui. Liste des honoraires limites vérifiée le{" "}
