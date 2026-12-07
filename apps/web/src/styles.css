@@ -718,6 +718,117 @@ legend
 	max-width: 40rem;
 }
 
+/*
+ * The map of the care list. A sheet of light paper in the light and the dark theme alike,
+ * so its colours and the text on it are fixed. The buttons and the popup of the library
+ * are redrawn here: the buttons of the page would reach them otherwise.
+ */
+.care-map
+{
+	margin-block: 1rem;
+}
+
+.care-map .frame
+{
+	position: relative;
+	height: 22rem;
+	overflow: hidden;
+	border: 1px solid var(--rule);
+	border-radius: 1rem;
+	background: #eef1f5;
+}
+
+.care-map .canvas
+{
+	position: absolute;
+	inset: 0;
+}
+
+.care-map .note
+{
+	position: absolute;
+	inset: 0;
+	display: grid;
+	margin: 0;
+	padding: 1rem;
+	place-items: center;
+	color: #1d2533;
+	text-align: center;
+}
+
+.care-map .maplibregl-ctrl button,
+.care-map .maplibregl-ctrl summary
+{
+	min-height: 0;
+	padding: 0;
+	border: 0;
+}
+
+.care-map .maplibregl-ctrl-group button
+{
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 0;
+}
+
+.care-map .maplibregl-popup-content
+{
+	display: grid;
+	gap: 0.15rem;
+	padding: 0.65rem 2.25rem 0.65rem 0.8rem;
+	border-radius: 0.8rem;
+	color: #1d2533;
+	background: #ffffff;
+	line-height: 1.35;
+}
+
+.care-map .maplibregl-popup-content strong
+{
+	color: #13294b;
+}
+
+.care-map .maplibregl-popup-close-button
+{
+	width: 2.5rem;
+	min-height: 0;
+	height: 2.5rem;
+	padding: 0;
+	border: 0;
+	border-radius: 0 0.8rem 0 0;
+	color: #1d2533;
+	font-size: 1.5rem;
+	line-height: 1;
+}
+
+.care-map .legend
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	margin: 0.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.care-map .swatch
+{
+	display: inline-block;
+	box-sizing: border-box;
+	width: 0.9rem;
+	height: 0.9rem;
+	margin-inline-end: 0.35rem;
+	border: 1.5px solid #13294b;
+	border-radius: 50%;
+	vertical-align: -0.1em;
+}
+
+.care-map .size
+{
+	margin: 0.25rem 0 0;
+	color: var(--muted);
+	font-size: 0.94rem;
+}
+
 /* The addresses of the care list: one sheet, one row per address, no link. */
 .care select
 {

@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 
 import { type CareFile, parseCareFile } from "../../domain/care/file.ts";
 import { filterPoints } from "../../domain/care/filter.ts";
 import type { CarePoint } from "../../domain/care/points.ts";
+import { hasWebGl2 } from "../../integrations/map/webgl.ts";
 import { districtName, KIND_CHOICES, pointTitle, resultsLine, sourcesLine } from "./text.ts";
 
 /** The file the publication puts on the site, next to the page. */
 export const CARE_FILE_PATH = "care/care-points.json";
+
+// The map and its library are fetched when the page is first opened and the addresses are there.
+const CareMap = lazy(() => import("./CareMap.tsx"));
 
 /** How many addresses are listed at once: a phone does not draw thousands of lines. */
 const PAGE_SIZE = 50;
@@ -54,7 +58,8 @@ export function CarePage()
 		return () => stop.abort();
 	}, [attempt]);
 
-	const found = loaded.status === "ready" ? filterPoints(loaded.file.points, { kind, district }) : [];
+	// The same array until the choice changes: the map moves to the points of a new one only.
+	const found = useMemo(() => (loaded.status === "ready" ? filterPoints(loaded.file.points, { kind, district }) : []), [loaded, kind, district]);
 
 	return (
 		<div className="care">
@@ -120,6 +125,13 @@ export function CarePage()
 					<p role="status" className="count">
 						{resultsLine(found.length)}
 					</p>
+					{hasWebGl2()
+						? (
+							<Suspense fallback={<p role="status">Chargement de la carte…</p>}>
+								<CareMap points={found} />
+							</Suspense>
+						)
+						: <p>La carte demande WebGL 2, que ce navigateur n’offre pas : la liste donne les mêmes adresses.</p>}
 					{found.length > 0 && (
 						<ul className="places" aria-label="Adresses">
 							{found.slice(0, shown).map((point, index) => (

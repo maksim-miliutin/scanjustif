@@ -24,9 +24,9 @@ dans la console. Un rechargement de la page efface le document.
 | `src/features/optical` | Écran du devis d’optique et ses textes |
 | `src/features/hearing` | Écran du devis d’aides auditives et ses textes |
 | `src/features/invoice` | Écran de la facture de soins et ses textes |
-| `src/features/care` | Page de la carte des soins : liste des adresses, filtres et ses textes ([détail](CARE-MAP.md)) |
+| `src/features/care` | Page de la carte des soins : liste des adresses, filtres, carte et ses textes ([détail](CARE-MAP.md)) |
 | `src/features/form` | Champ de formulaire, ligne de résultat, tête du résultat et groupes repliés communs aux devis et à la facture |
-| `src/integrations` | PDF.js, Tesseract.js, images et caméra du navigateur |
+| `src/integrations` | PDF.js, Tesseract.js, MapLibre et le protocole pmtiles, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` ; préparation des points de la carte des soins (`care-points.ts`) |
 | `src/examples` | Documents inventés pour la démonstration |
 | `src/fonts` | Polices Fira Sans et Bitter, servies par le site |
@@ -213,6 +213,23 @@ La version `legacy` est utilisée, pour des navigateurs moins récents. Elle n�
 téléchargée qu’au premier PDF choisi. `scripts/copy-assets.mjs` copie ses polices,
 tables de caractères et modules wasm dans `public/pdfjs` avant `dev` et `build`.
 L’hébergement doit servir les fichiers `.mjs` avec un type JavaScript.
+
+## MapLibre
+
+La carte de la page « Carte des soins, Paris » est dessinée par MapLibre GL JS 6, qui
+demande WebGL 2. La bibliothèque, sa feuille de style et la page de la carte forment un
+fichier à part, téléchargé à l’ouverture de cette page seulement et seulement si le
+navigateur offre WebGL 2 (`integrations/map/webgl.ts`). Le worker de la bibliothèque
+(`maplibre-gl-worker.mjs`) est un fichier du site, que `integrations/map/maplibre.ts`
+indique avec `setWorkerUrl` : par défaut, la bibliothèque le cherche à côté de son module
+principal, que la construction déplace. Comme pour PDF.js, l’hébergement doit servir les
+fichiers `.mjs` avec un type JavaScript.
+
+Le fond de carte vient d’une archive PMTiles du site (`care/paris.pmtiles`), que le
+protocole `pmtiles://` de la bibliothèque `pmtiles` lit par plages d’octets : l’hébergement
+doit répondre aux requêtes `Range`, et ne le fait pas sur un serveur qui renvoie tout le
+fichier. Le style est celui du paquet `@protomaps/basemaps`, avec les polices de
+`public/care/fonts` ; aucune requête ne quitte le site.
 
 ## Reconnaissance sur l’appareil
 

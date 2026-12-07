@@ -2,3 +2,5 @@
 *.png binary
 *.jpg binary
 *.woff binary
+*.pbf binary
+*.pmtiles binary
