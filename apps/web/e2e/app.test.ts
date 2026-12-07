@@ -7,6 +7,7 @@ import { chromium, devices, webkit, type Browser, type BrowserContextOptions, ty
 
 import type { CareFile } from "../src/domain/care/file.ts";
 import { CARE_FILE, crowdedCareFile } from "../tests/support/care.ts";
+import { fictitiousArchive } from "../tests/support/tiles.ts";
 import { greyPng, startSite, type Site } from "./support.ts";
 
 const ENGINES = { chromium, webkit };
@@ -101,10 +102,36 @@ const documentLink = (page: Page, title: string) => page.getByRole("link", { nam
 /** The way back to the first screen. */
 const allDocuments = (page: Page) => page.getByRole("link", { name: "Tous les documents", exact: true });
 
-/** The care list reads the file the publication writes: here, an invented one. */
+const ARCHIVE = fictitiousArchive();
+
+/** The map reads its archive of tiles by ranges of bytes, as the library asks. The answer is the bytes asked for, or the whole archive when no range is asked. */
+async function serveTiles(page: Page)
+{
+	await page.route("**/care/paris.pmtiles", (route) =>
+	{
+		const headers = { "Content-Type": "application/octet-stream", "Accept-Ranges": "bytes" };
+		const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers()["range"] ?? "");
+		if (range === null)
+		{
+			return route.fulfill({ status: 200, headers, body: Buffer.from(ARCHIVE) });
+		}
+
+		const start = Number(range[1]);
+		const end = Math.min(range[2] === "" ? ARCHIVE.length - 1 : Number(range[2]), ARCHIVE.length - 1);
+
+		return route.fulfill({
+			status: 206,
+			headers: { ...headers, "Content-Range": `bytes ${start}-${end}/${ARCHIVE.length}` },
+			body: Buffer.from(ARCHIVE.subarray(start, end + 1)),
+		});
+	});
+}
+
+/** The care list reads the file the publication writes, and the map the archive of tiles: here, invented ones. */
 async function serveCare(page: Page, file: CareFile = CARE_FILE)
 {
 	await page.route("**/care/care-points.json", (route) => route.fulfill({ json: file }));
+	await serveTiles(page);
 }
 
 const careRows = (page: Page) => page.getByRole("list", { name: "Adresses" }).getByRole("listitem");
@@ -696,7 +723,73 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await button(page, "Zoom avant").waitFor();
 			await button(page, "Zoom arrière").waitFor();
 			await page.getByText("Un cercle plus grand : plusieurs professionnels à la même adresse.").waitFor();
+
+			// The credit of OpenStreetMap is on the screen, in words, and not behind a button.
+			const credit = page.locator(".care-map .maplibregl-ctrl-attrib");
+			assert.equal((await credit.innerText()).trim(), "© OpenStreetMap contributors, Protomaps");
+			assert.equal(await credit.getByRole("link", { name: "OpenStreetMap", exact: true }).getAttribute("href"), "https://www.openstreetmap.org/copyright");
+			assert.equal(await credit.getByRole("link", { name: "Protomaps", exact: true }).getAttribute("href"), "https://protomaps.com");
+			assert.equal(await credit.locator("summary:visible, button:visible").count(), 0, "the credit is behind a button");
+			assert.ok(await credit.isVisible());
 		}));
+
+		it("reads its tiles by ranges from the archive of the site, and the glyphs of French from its fonts", () => visit(async (page) =>
+		{
+			const archive: string[] = [];
+			page.on("request", (request) =>
+			{
+				if (request.url().endsWith("/care/paris.pmtiles"))
+				{
+					archive.push(request.headers()["range"] ?? "none");
+				}
+			});
+			// The label of the tile of the middle holds the three ranges: letters, the ligature, the apostrophe.
+			const glyphs = ["0-255", "256-511", "8192-8447"].map((range) => page.waitForRequest((request) => request.url().endsWith(`/care/fonts/noto-sans-regular/${range}.pbf`)));
+
+			await serveCare(page);
+			await documentLink(page, "Carte des soins, Paris").click();
+			if (!(await canDraw(page)))
+			{
+				await page.getByText(NO_WEBGL).waitFor();
+
+				return;
+			}
+
+			await mapShows(page, "7 adresses.").waitFor();
+			await Promise.all(glyphs);
+			assert.ok(archive.length >= 2, `${archive.length} reads of the archive`);
+			assert.ok(archive.every((range) => /^bytes=\d+-\d+$/.test(range)), `the archive is read whole: ${archive.join(", ")}`);
+			assert.equal(await page.getByText("Le fond de carte n’est pas disponible").count(), 0);
+		}));
+
+		it("keeps the points, and says that the basemap is missing, when the archive is missing or is not one", async () =>
+		{
+			const MISSING = "Le fond de carte n’est pas disponible : les adresses restent affichées.";
+			const answers = [
+				{ status: 404, contentType: "text/plain", body: "" },
+				{ status: 200, contentType: "text/html", body: "<!doctype html><title>Page</title>" },
+			];
+			for (const answer of answers)
+			{
+				await visit(async (page) =>
+				{
+					await serveCare(page);
+					await page.route("**/care/paris.pmtiles", (route) => route.fulfill(answer));
+					await documentLink(page, "Carte des soins, Paris").click();
+					if (!(await canDraw(page)))
+					{
+						await page.getByText(NO_WEBGL).waitFor();
+
+						return;
+					}
+
+					await mapShows(page, "7 adresses.").waitFor();
+					await page.getByText(MISSING).waitFor();
+					assert.equal(await page.locator(".care-map canvas").count(), 1);
+					await careCount(page, "7 adresses.").waitFor();
+				}, {}, ["/care/paris.pmtiles"]);
+			}
+		});
 
 		it("tells what a point is when it is tapped, and lets go of it with the choice", () => visit(async (page) =>
 		{
@@ -752,7 +845,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		it("fetches the map only for the care page, and only for a browser that can draw it", () => visit(async (page) =>
 		{
 			const fetched = () => page.evaluate(() =>
-				performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /CareMap|maplibre/.test(name)));
+				performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /CareMap|maplibre|\/care\/(paris\.pmtiles|fonts\/)/.test(name)));
 
 			await serveCare(page);
 			assert.deepEqual(await fetched(), [], "the first screen fetches the map");

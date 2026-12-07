@@ -4,10 +4,22 @@ import { boxOf, PARIS_BOX } from "../../domain/care/area.ts";
 import type { CarePoint } from "../../domain/care/points.ts";
 import { type GeoJSONSource, MapLibreMap, NavigationControl, Popup } from "../../integrations/map/maplibre.ts";
 import { type CareFeature, careFeatures, KIND_COLORS } from "./mapData.ts";
-import { careStyle } from "./mapStyle.ts";
+import { careStyle, type MapFiles } from "./mapStyle.ts";
 import { KIND_CHOICES, resultsLine } from "./text.ts";
 
 const BOUNDS: [[number, number], [number, number]] = [[PARIS_BOX.west, PARIS_BOX.south], [PARIS_BOX.east, PARIS_BOX.north]];
+
+/** The archive of tiles and the folder of glyphs, next to the file of the points; the publication puts them there. */
+const TILES_PATH = "care/paris.pmtiles";
+const GLYPHS_PATH = "care/fonts/";
+
+/** The files of the map as addresses of this site. The braces of the glyphs are for the map to fill, so they are added after the address is made. */
+function mapFiles(): MapFiles
+{
+	const address = (path: string) => new URL(`${import.meta.env.BASE_URL}${path}`, document.baseURI).href;
+
+	return { tiles: address(TILES_PATH), glyphs: `${address(GLYPHS_PATH)}{fontstack}/{range}.pbf` };
+}
 
 /** The words of the map, which come in English. */
 const FRENCH = {
@@ -50,6 +62,8 @@ export default function CareMap({ points }: { points: readonly CarePoint[] })
 	const view = useRef<MapLibreMap | null>(null);
 	const popup = useRef<Popup | null>(null);
 	const [state, setState] = useState<State>("loading");
+	// Whether the archive of tiles could not be read: the points are still drawn, on a plain sheet.
+	const [bare, setBare] = useState(false);
 	// How many addresses the map has drawn: said once it is done, so that a reader of the page knows when it is.
 	const [drawn, setDrawn] = useState<number | null>(null);
 
@@ -66,7 +80,7 @@ export default function CareMap({ points }: { points: readonly CarePoint[] })
 		{
 			map = new MapLibreMap({
 				container,
-				style: careStyle(),
+				style: careStyle(mapFiles()),
 				bounds: BOUNDS,
 				maxBounds: BOUNDS,
 				minZoom: 9,
@@ -77,6 +91,8 @@ export default function CareMap({ points }: { points: readonly CarePoint[] })
 				pitchWithRotate: false,
 				touchPitch: false,
 				locale: FRENCH,
+				// The credit of OpenStreetMap is on the screen, not behind a button.
+				attributionControl: { compact: false },
 			});
 		}
 		catch
@@ -109,6 +125,15 @@ export default function CareMap({ points }: { points: readonly CarePoint[] })
 			map.getCanvas().style.cursor = "";
 		});
 		map.on("load", () => setState("ready"));
+		// A glyph that this site does not serve (another script than the Latin) is not an error of the map; the archive is.
+		map.on("error", (event) =>
+		{
+			// The library adds the source of an error to the event, and its type does not say so.
+			if ((event as { sourceId?: string }).sourceId === "basemap")
+			{
+				setBare(true);
+			}
+		});
 		view.current = map;
 
 		return () =>
@@ -168,6 +193,7 @@ export default function CareMap({ points }: { points: readonly CarePoint[] })
 				))}
 			</ul>
 			<p className="size">Un cercle plus grand : plusieurs professionnels à la même adresse.</p>
+			{bare && <p className="size" role="status">Le fond de carte n’est pas disponible : les adresses restent affichées.</p>}
 		</section>
 	);
 }
