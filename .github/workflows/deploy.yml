@@ -3,6 +3,17 @@ name: deploy
 # Publishing is a decision, so it starts only by hand, from the Actions tab.
 on:
   workflow_dispatch:
+    inputs:
+      protomaps_build:
+        description: "Protomaps build to cut Paris from, a day written AAAAMMJJ. Empty: the newest of the last week."
+        type: string
+        required: false
+        default: ""
+      max_zoom:
+        description: "Last zoom of the map archive. 15 is the most detailed; a lower one makes a lighter site."
+        type: choice
+        options: ["15", "14", "13", "12"]
+        default: "15"
 
 permissions:
   contents: read
@@ -11,8 +22,144 @@ concurrency:
   group: pages
   cancel-in-progress: false
 
+# bash with pipefail: a cut that fails inside a pipe stops the job.
+defaults:
+  run:
+    shell: bash
+
 jobs:
+  # The points and the tiles of the care map are made here, on every publication, from the
+  # open files of the day. Nothing of them is kept in git, and nothing that names a person
+  # leaves this job: the RPPS file stays on the runner.
+  care:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    permissions:
+      contents: read
+
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/web
+
+    env:
+      # The tool that cuts Paris out of the planet build: a release of go-pmtiles, with the SHA-256 GitHub gives for it.
+      PMTILES_VERSION: "1.31.2"
+      PMTILES_SHA256: "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f"
+      # What was asked, read by the scripts as variables and never written into a command.
+      PROTOMAPS_BUILD: ${{ inputs.protomaps_build }}
+      MAX_ZOOM: ${{ inputs.max_zoom }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+
+      - run: npm ci
+
+      # The newest monthly snapshot of FINESS+, the file of practices of RPPS, and the Protomaps
+      # build, with their dates. Their addresses are checked by the script before they are used.
+      - name: find the files to download
+        id: sources
+        run: |
+          mkdir -p out
+          node scripts/care-publish.ts sources --protomaps "$PROTOMAPS_BUILD" | tee out/sources.txt >> "$GITHUB_OUTPUT"
+          cat out/sources.txt
+
+      - name: download FINESS+ and keep the sites of Paris
+        env:
+          FINESS_URL: ${{ steps.sources.outputs.finess_url }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/care"
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --output "$RUNNER_TEMP/care/finess.json.gz" "$FINESS_URL"
+          gunzip --stdout "$RUNNER_TEMP/care/finess.json.gz" | jq --compact-output --from-file scripts/finess-paris.jq > "$RUNNER_TEMP/care/finess.ndjson"
+          test -s "$RUNNER_TEMP/care/finess.ndjson"
+          wc --lines "$RUNNER_TEMP/care/finess.ndjson"
+
+      - name: download RPPS
+        env:
+          RPPS_URL: ${{ steps.sources.outputs.rpps_url }}
+        run: |
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --output "$RUNNER_TEMP/care/rpps.txt" "$RPPS_URL"
+          # The file weighs about 830 MB: a far smaller one is a cut download or a page of error.
+          test "$(stat --format %s "$RUNNER_TEMP/care/rpps.txt")" -gt 300000000
+
+      - name: write the addresses to look up, one request for each district
+        run: node scripts/care-points.ts request --rpps "$RUNNER_TEMP/care/rpps.txt" --finess "$RUNNER_TEMP/care/finess.ndjson" --work "$RUNNER_TEMP/care/work"
+
+      - name: look the addresses up on the national address base
+        run: node scripts/care-publish.ts geocode --work "$RUNNER_TEMP/care/work"
+
+      - name: build the points of the map
+        env:
+          FINESS_DATE: ${{ steps.sources.outputs.finess_date }}
+          RPPS_DATE: ${{ steps.sources.outputs.rpps_date }}
+        run: node scripts/care-points.ts build --rpps "$RUNNER_TEMP/care/rpps.txt" --finess "$RUNNER_TEMP/care/finess.ndjson" --work "$RUNNER_TEMP/care/work" --out out --rpps-date "$RPPS_DATE" --finess-date "$FINESS_DATE"
+
+      - name: install pmtiles
+        run: |
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --output "$RUNNER_TEMP/pmtiles.tar.gz" "https://github.com/protomaps/go-pmtiles/releases/download/v${PMTILES_VERSION}/go-pmtiles_${PMTILES_VERSION}_Linux_x86_64.tar.gz"
+          echo "${PMTILES_SHA256}  $RUNNER_TEMP/pmtiles.tar.gz" | sha256sum --check -
+          mkdir "$RUNNER_TEMP/pmtiles-bin"
+          tar --extract --gzip --file "$RUNNER_TEMP/pmtiles.tar.gz" --directory "$RUNNER_TEMP/pmtiles-bin" pmtiles
+          echo "$RUNNER_TEMP/pmtiles-bin" >> "$GITHUB_PATH"
+
+      # Only the tiles of the box of Paris are read from the planet build, by ranges of bytes.
+      - name: cut Paris out of the Protomaps build
+        env:
+          PROTOMAPS_URL: ${{ steps.sources.outputs.protomaps_url }}
+        run: pmtiles extract "$PROTOMAPS_URL" out/paris.pmtiles --bbox="$(node scripts/care-publish.ts bbox)" --maxzoom="$MAX_ZOOM"
+
+      - name: check the archive of tiles
+        env:
+          PROTOMAPS_URL: ${{ steps.sources.outputs.protomaps_url }}
+          PROTOMAPS_DATE: ${{ steps.sources.outputs.protomaps_date }}
+        run: node scripts/care-publish.ts archive --file out/paris.pmtiles --max-zoom "$MAX_ZOOM" --source-url "$PROTOMAPS_URL" --source-date "$PROTOMAPS_DATE" --log out/archive.json
+
+      - name: summary
+        env:
+          FINESS_DATE: ${{ steps.sources.outputs.finess_date }}
+          RPPS_DATE: ${{ steps.sources.outputs.rpps_date }}
+          PROTOMAPS_DATE: ${{ steps.sources.outputs.protomaps_date }}
+        run: |
+          {
+            echo "### Care map data"
+            echo
+            echo "- FINESS+ snapshot of ${FINESS_DATE}, RPPS extract of ${RPPS_DATE}, Protomaps build of ${PROTOMAPS_DATE} (zoom 0 to ${MAX_ZOOM})"
+            jq --raw-output '"- \(.points.total) points: \(.points.byKind | to_entries | map("\(.value) \(.key)") | join(", "))\n- \(.addresses.placed) of \(.addresses.sent) addresses placed by the geocoder"' out/care-report.json
+            jq --raw-output '"- archive of tiles: \(.archive.bytes / 1000000 | floor) MB, \(.archive.tiles) tiles"' out/archive.json
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # What the site takes: the points file and the archive, nothing else.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: care-files
+          path: |
+            apps/web/out/care-points.json
+            apps/web/out/paris.pmtiles
+          if-no-files-found: error
+          retention-days: 1
+
+      # What was found, to read afterwards: counts, the sites left off the map, the dates and addresses of the sources.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: care-log
+          path: |
+            apps/web/out/care-report.json
+            apps/web/out/archive.json
+            apps/web/out/sources.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
   build:
+    needs: care
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -23,6 +170,7 @@ jobs:
 
     defaults:
       run:
+        shell: bash
         working-directory: apps/web
 
     steps:
@@ -52,6 +200,17 @@ jobs:
           npm run build
           npm run test:e2e
 
+      # The data goes in after the tests: they use their own invented files, and must not meet the real ones.
+      - uses: actions/download-artifact@v8
+        with:
+          name: care-files
+          path: apps/web/dist/care
+
+      - name: check the site with the data of the map
+        env:
+          MAX_ZOOM: ${{ inputs.max_zoom }}
+        run: node scripts/care-publish.ts site --dist dist --max-zoom "$MAX_ZOOM"
+
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/web/dist
@@ -68,6 +227,31 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # The site is up: ask it for the two files of the map, the way a visitor's browser does.
+  # A failure here leaves the site published; it says the map will not show its background.
+  live:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: ask the published site for the files of the map
+        env:
+          SITE_URL: ${{ needs.publish.outputs.page_url }}
+        run: node apps/web/scripts/care-publish.ts live --site "$SITE_URL"

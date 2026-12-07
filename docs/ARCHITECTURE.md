@@ -27,7 +27,7 @@ dans la console. Un rechargement de la page efface le document.
 | `src/features/care` | Page de la carte des soins : liste des adresses, filtres, carte et ses textes ([détail](CARE-MAP.md)) |
 | `src/features/form` | Champ de formulaire, ligne de résultat, tête du résultat et groupes repliés communs aux devis et à la facture |
 | `src/integrations` | PDF.js, Tesseract.js, MapLibre et le protocole pmtiles, images et caméra du navigateur |
-| `scripts` | Copie des fichiers de bibliothèques dans `public` ; préparation des points de la carte des soins (`care-points.ts`) |
+| `scripts` | Copie des fichiers de bibliothèques dans `public` ; préparation des points de la carte des soins (`care-points.ts`) et étapes de leur publication : fichiers du jour, géocodeur, archive de tuiles, vérification du site (`care-publish.ts`, [détail](CARE-MAP.md)) |
 | `src/examples` | Documents inventés pour la démonstration |
 | `src/fonts` | Polices Fira Sans et Bitter, servies par le site |
 | `tests` | Tests des règles et des textes affichés |

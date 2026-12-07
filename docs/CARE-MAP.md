@@ -11,9 +11,9 @@ Un établissement garde son nom, qui est celui d’une structure.
 Aucune note, aucun avis, aucun tarif. Les données sont préparées au moment de la
 publication du site ; le navigateur de la personne n’interroge aucun service.
 
-Ce document décrit la préparation des données (`src/domain/care`), la page qui les
-liste et la carte qui les dessine (`src/features/care`). Le fond de carte (rues,
-tuiles, crédit OpenStreetMap) viendra dans une étape suivante.
+Ce document décrit la préparation des données (`src/domain/care`, `scripts`), leur
+publication (flux de travail `deploy`), la page qui les liste et la carte qui les dessine
+(`src/features/care`).
 
 ## Sources
 
@@ -117,7 +117,8 @@ sont donnés, les réponses du géocodeur aussi. `--rpps` est l’extraction RPP
    arrondissement qui a une adresse (colonnes `key`, `street`, `postcode`, `citycode`).
    Le géocodeur ne reçoit que des adresses, ni identifiant ni nom.
 2. Chaque requête est envoyée au géocodeur, et sa réponse enregistrée sous
-   `answer-NN.csv` dans le même dossier.
+   `answer-NN.csv` dans le même dossier (`node scripts/care-publish.ts geocode`, voir
+   « Publication »).
 3. `node scripts/care-points.ts build --rpps FICHIER --finess FICHIER --work DOSSIER
    --out DOSSIER --rpps-date AAAA-MM-JJ --finess-date AAAA-MM` relit les annuaires et
    les réponses, puis écrit dans le dossier de sortie :
@@ -144,6 +145,35 @@ vide :
 - un type de point (hôpital, centre de santé, dentiste, opticien, audioprothésiste)
   n’aurait aucun point ;
 - une date n’est pas de la forme `2026-12` ou `2026-12-05`.
+
+## Publication
+
+Le flux de travail `deploy` (job `care`, voir `docs/DEPLOYMENT.md`) enchaîne les scripts de
+`apps/web/scripts`. Chacun s’essaie sur des fichiers et des services inventés, et aucun ne
+garde rien dans git.
+
+| Script | Rôle |
+| --- | --- |
+| `care-sources.ts` | Trouve dans l’API de data.gouv.fr l’instantané mensuel le plus récent de FINESS+ (`finess-structures-mensuel-AAAAMM.json.gz`, date `AAAA-MM`) et le fichier RPPS (par son identifiant, date de sa dernière modification). Ne prend qu’une adresse de `static.data.gouv.fr`, que le shell ne peut pas lire comme autre chose. Choisit la construction de Protomaps : le jour demandé, sinon le plus récent de la semaine qu’elle garde, en partant d’aujourd’hui. |
+| `finess-paris.jq` | Coupe le fichier FINESS+ (un seul document, environ 540 Mo décompressé) en une structure par ligne, celles qui ont une adresse à Paris. Le choix des catégories, de l’état et de l’adresse d’usage reste au script de préparation. Mesuré sur un fichier inventé de 540 Mo : 2 Go de mémoire, 8 secondes. |
+| `care-geocode.ts` | Envoie chaque `request-NN.csv` au géocodeur (formulaire `data`, `columns=street`, `postcode=postcode`, `citycode=citycode`), reprend après une réponse « occupé » ou « trop de requêtes », s’arrête sur un refus en disant ce que le service a répondu, et refuse une réponse qui n’est pas un CSV géocodé. Les limites du service (UTF-8, moins de 50 Mo ou 200 000 lignes, 50 requêtes par seconde) sont très au-dessus de quelques centaines de lignes par arrondissement, envoyées l’une après l’autre. |
+| `care-archive.ts` | Lit l’archive comme le fera la carte (en-tête, métadonnées, tuile du milieu de Paris) et refuse : des tuiles qui ne sont pas vectorielles, une archive vide ou de plus de 150 Mo, un premier zoom au-dessus de 9, un dernier zoom plus bas que demandé, un cadre qui ne couvre pas Paris, une tuile du milieu de Paris sans la terre (`earth`) ou les rues (`roads`). Elle note, sans refuser, les couches du style que les métadonnées ne listent pas. |
+| `care-site.ts` | Vérifie le site construit avec `care/` : `care-points.json` lu par le code de la page (`parseCareFile`), l’archive comme ci-dessus, rien d’autre dans `care/` que le fichier, l’archive et les polices, un site de moins de 900 Mo (Pages en accepte 1 Go). |
+| `care-live.ts` | Après la publication, demande au site `care/care-points.json` en entier et `care/paris.pmtiles` pour 100 octets : la réponse doit être 206, avec `Content-Range`, et commencer par `PMTiles`. Reprend six fois, à 15 secondes d’écart, le temps que le nouveau site atteigne les serveurs. N’importe rien de `node_modules` : le job qui le lance n’a rien installé. |
+| `care-publish.ts` | Ligne de commande de ces étapes : `sources`, `geocode`, `bbox` (le cadre de Paris, `PARIS_BOX`, pour `pmtiles extract`), `archive`, `site`, `live`. |
+
+L’archive est découpée avec `pmtiles extract` (go-pmtiles, version et somme SHA-256 fixées
+dans le flux de travail) : seules les tuiles du cadre de Paris sont lues dans la carte du
+monde de Protomaps. La construction employée, avec sa date et son adresse, est écrite dans
+`archive.json` et dans `sources.txt` (artefact `care-log`), et sa date dans le résumé du
+job. Le niveau de zoom maximal se choisit à chaque publication, de 12 à 15 (15 par
+défaut, le plus fin que les constructions de Protomaps contiennent).
+
+Limites : la taille réelle de l’archive, la durée du job, la forme exacte de la réponse
+du géocodeur et le service des plages d’octets par GitHub Pages ne se connaissent qu’à la
+première publication. Les fichiers RPPS et FINESS+ réels, le géocodeur et les tuiles de
+Protomaps n’ont pas été essayés avant : les tests le font sur des fichiers et des serveurs
+inventés. Le job `care` n’a pas non plus de reprise : un échec relance tout.
 
 ## Page
 
@@ -201,8 +231,8 @@ les mêmes que celles de la liste. Elle est la lecture rapide ; la liste reste c
 - Les tuiles viennent d’une seule archive du site, `care/paris.pmtiles`, lue par plages
   d’octets (protocole `pmtiles://` de la bibliothèque `pmtiles`, enregistré dans
   `integrations/map/maplibre.ts`). L’hébergement doit donc répondre aux requêtes `Range`
-  (code 206). La publication la découpera dans la carte du monde de Protomaps au cadre de
-  Paris ; son niveau de zoom maximal se décidera à la mesure de sa taille.
+  (code 206). La publication la découpe dans la carte du monde de Protomaps au cadre de
+  Paris (voir « Publication »).
 - Les noms des lieux sont écrits avec trois polices Noto Sans (régulière, moyenne,
   italique), servies par le site dans `public/care/fonts` : les plages de glyphes du latin
   (0-255, 256-511) et de la ponctuation (8192-8447, où se trouve l’apostrophe courbe). Un
@@ -241,3 +271,13 @@ imaginaire (de la terre, une bande d’eau, une route et une seule étiquette,
 « Cœur d’essai », qui demande les trois plages de glyphes), et `page.route` la sert par
 plages d’octets, comme le ferait l’hébergement. `tests/care/tiles.test.ts` la relit avec la
 vraie bibliothèque `pmtiles`.
+
+Les tests de la publication (`tests/scripts/care-*.test.ts`, `tests/config/deploy.test.ts`)
+ne touchent aucun service : un petit serveur local joue le géocodeur et l’hébergement
+(avec les plages d’octets), `fetch` est remplacé par des réponses inventées, et la ville
+imaginaire sert d’archive. `care-publish.test.ts` rejoue toute la chaîne : coupe `jq`,
+requêtes, géocodage, points, archive, site, puis la vérification du site « publié ». Le
+test du filtre `jq` est ignoré si `jq` n’est pas installé (il l’est sur les machines de
+GitHub). `deploy.test.ts` lit le flux de travail comme du texte : déclenchement à la main
+seulement, ordre des jobs, aucune expression `${{ }}` dans une commande, actions et
+go-pmtiles fixés, fichiers qui sortent du job, options des scripts qui existent.
