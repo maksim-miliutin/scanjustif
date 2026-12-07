@@ -120,6 +120,17 @@ Une case vide veut dire « pas encore saisi ». La case `Absent du devis` veut d
 que le devis ne donne pas la valeur. Seules les valeurs saisies et ces cases
 entrent dans les contrôles. Un résultat disparaît dès qu’une valeur change.
 
+### Un second avis
+
+Quand au moins un contrôle est `À demander`, une carte « Un second avis ? » suit les
+contrôles, avec le lien « Trouver un autre dentiste à Paris » et une phrase qui rappelle
+que la carte donne des adresses d’annuaires publics, sans classement ni recommandation.
+Un résultat qui n’a que des points `Cohérent` ou `Non vérifié` ne propose rien : une
+valeur qui manque n’est pas un doute sur le dentiste. Le lien ouvre
+[la carte des soins](CARE-MAP.md#page) sur `Chirurgiens-dentistes`, dans tous les
+arrondissements. Le devis reste tel qu’il était : le bouton de retour du navigateur
+ramène à la saisie. Les devis d’optique et d’aides auditives n’ont pas encore ce lien.
+
 ## Contrôles
 
 | Règle | Point signalé |
@@ -247,3 +258,8 @@ Bases de remboursement :
    une fois avec `Photographier le devis` et une fois avec l’appareil photo par
    `Lire un devis (PDF ou photo)` : noter les valeurs mal lues et le temps de
    lecture, téléphone tenu droit puis en largeur.
+13. `Remplir avec un exemple`, puis `Trouver un autre dentiste à Paris` (en bas du
+   résultat) : la carte s’ouvre sur `Chirurgiens-dentistes` et `Tous les
+   arrondissements`. Choisir un autre type et un arrondissement, revenir au devis
+   avec le bouton de retour du navigateur : les valeurs sont encore là ; suivre le
+   lien une seconde fois rouvre les dentistes de tout Paris.

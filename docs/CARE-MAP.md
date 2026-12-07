@@ -198,6 +198,16 @@ liste les adresses :
   une erreur ou n’est pas celui d’une carte, la page dit que les adresses ne sont pas
   disponibles et propose de réessayer.
 
+Le résultat d’un devis dentaire peut ouvrir la page sur un type : « Trouver un autre
+dentiste à Paris » est un lien vers `#carte-des-soins` qui, en plus, dit à l’application
+(`App`, `careWish`) ce que la personne cherche. `CarePage` reçoit ce souhait (`CareWish`,
+un objet neuf à chaque clic) et choisit alors le type, sans arrondissement : ce qui avait
+été choisi avant s’efface, et un second clic rouvre les dentistes de tout Paris même si
+un autre choix a été fait entre-temps. Ouvrir la page par la liste des documents, ou par
+son adresse, ne change aucun choix. Le lien n’est offert que quand le devis pose une
+question (voir [Un second avis](DENTAL-QUOTE.md#un-second-avis)) ; il ne porte rien du
+devis, et la page n’en sait rien.
+
 La page ne garde rien dans le navigateur et n’envoie rien : elle ne lit qu’un fichier du
 site. Tant que la publication (étape du flux de travail) n’a pas mis `care-points.json`
 dans le dossier publié, la page affiche son message d’indisponibilité : le site ne doit
@@ -265,7 +275,10 @@ Les tests de `tests/care` et de `tests/scripts` n’utilisent que des lignes inv
 noms, numéros RPPS et FINESS, adresses, réponses du géocodeur. Aucun extrait des vrais
 fichiers n’est dans le dépôt.
 Les tests du navigateur (`e2e/app.test.ts`) servent à la page un fichier inventé par
-`page.route` : le dépôt ne contient aucun `care-points.json`. L’archive de tuiles est
+`page.route` : le dépôt ne contient aucun `care-points.json`. L’un d’eux suit le lien du
+devis dentaire (ordinateur et téléphone) : rien n’est offert sur un formulaire vide, le
+lien ouvre la page sur les trois adresses de dentistes, et un second clic, après un autre
+choix, les rouvre. L’archive de tuiles est
 inventée de la même façon : `tests/support/tiles.ts` écrit, au format PMTiles 3, une ville
 imaginaire (de la terre, une bande d’eau, une route et une seule étiquette,
 « Cœur d’essai », qui demande les trois plages de glyphes), et `page.route` la sert par

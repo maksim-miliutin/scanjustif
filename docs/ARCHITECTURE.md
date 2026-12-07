@@ -52,6 +52,8 @@ lecteur prévu côté serveur (PaddleOCR) devra le produire aussi.
    signale celles qui sont illisibles.
 3. `checkQuote` applique les [contrôles](DENTAL-QUOTE.md) avec la date du jour.
 4. `features/dental/text.ts` écrit les phrases et les questions.
+5. Quand un contrôle est `À demander`, le résultat propose un lien vers la carte des
+   soins, ouverte sur les dentistes (`App` garde le souhait, `CarePage` le reçoit).
 
 Après la lecture d’un PDF ou d’une photo, le résultat attend : la lecture peut se
 tromper, et aucun point ne doit être dit `Cohérent` sur une valeur que la
