@@ -695,7 +695,7 @@ legend
 	line-height: 1.35;
 }
 
-/* Under 360 pixels, five documents fit on the first screen only without their line. */
+/* Under 360 pixels, six documents fit on the first screen only without their line. */
 @media (max-width: 22.49rem)
 {
 	.choice li p
@@ -712,9 +712,58 @@ legend
 .quote,
 .optical,
 .hearing,
-.invoice
+.invoice,
+.care
 {
 	max-width: 40rem;
+}
+
+/* The addresses of the care list: one sheet, one row per address, no link. */
+.care select
+{
+	width: 100%;
+}
+
+.care .count,
+.care .sources
+{
+	color: var(--muted);
+}
+
+.care .places
+{
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+	list-style: none;
+	border: 1px solid var(--rule);
+	border-radius: 1rem;
+	background: var(--paper);
+}
+
+.care .places li
+{
+	padding: 0.6rem 0.85rem 0.65rem;
+	overflow-wrap: anywhere;
+}
+
+.care .places li + li
+{
+	border-block-start: 1px solid var(--rule);
+}
+
+.care .places strong
+{
+	display: block;
+	color: var(--heading);
+}
+
+.care .places span
+{
+	display: block;
+	color: var(--muted);
+	font-size: 0.94rem;
+	line-height: 1.35;
 }
 
 /*

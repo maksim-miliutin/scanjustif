@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { brand } from "./config/brand.ts";
 import { DocumentList } from "./features/choice/DocumentList.tsx";
 import { choiceOf, kindOfHash, type Kind } from "./features/choice/documents.ts";
+import { CarePage } from "./features/care/CarePage.tsx";
 import { DentalPage } from "./features/dental/DentalPage.tsx";
 import { HearingPage } from "./features/hearing/HearingPage.tsx";
 import { InvoicePage } from "./features/invoice/InvoicePage.tsx";
@@ -17,7 +18,7 @@ export function App()
 	const [dentalBusy, setDentalBusy] = useState(false);
 	// Mounted when first opened, then only hidden, so that what was typed stays.
 	const [opened, setOpened] = useState<ReadonlySet<Kind>>(() => new Set(kind === null ? [] : [kind]));
-	// The invoice and the optical and hearing aid quotes are only typed: nothing runs while they are open.
+	// The invoice, the optical and hearing aid quotes and the care list are only typed or read: nothing runs while they are open.
 	const busy = kind === "receipt" ? receiptBusy : kind === "dental" ? dentalBusy : false;
 
 	const listHeading = useRef<HTMLHeadingElement>(null);
@@ -125,6 +126,11 @@ export function App()
 			{opened.has("invoice") && (
 				<div ref={page("invoice")} hidden={kind !== "invoice"}>
 					<InvoicePage />
+				</div>
+			)}
+			{opened.has("care") && (
+				<div ref={page("care")} hidden={kind !== "care"}>
+					<CarePage />
 				</div>
 			)}
 			{opened.has("receipt") && (

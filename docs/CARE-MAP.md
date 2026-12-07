@@ -11,8 +11,8 @@ Un établissement garde son nom, qui est celui d’une structure.
 Aucune note, aucun avis, aucun tarif. Les données sont préparées au moment de la
 publication du site ; le navigateur de la personne n’interroge aucun service.
 
-Ce document décrit la préparation des données (`src/domain/care`). La page et la
-carte viendront dans des étapes suivantes.
+Ce document décrit la préparation des données (`src/domain/care`) et la page qui les
+liste (`src/features/care`). La carte viendra dans une étape suivante.
 
 ## Sources
 
@@ -144,8 +144,38 @@ vide :
   n’aurait aucun point ;
 - une date n’est pas de la forme `2026-12` ou `2026-12-05`.
 
+## Page
+
+`Carte des soins, Paris` est un document de la liste, dans le groupe santé, à l’adresse
+`#carte-des-soins`. Sa page lit `care/care-points.json` à côté du site (le fichier que
+produit la préparation, copié dans le dossier publié) à la première ouverture, puis
+liste les adresses :
+
+- `domain/care/file.ts` (`parseCareFile`) vérifie le fichier avant tout usage : des
+  dates dans `sources`, une liste de points, un type connu, une adresse, un
+  arrondissement de 1 à 20, des coordonnées, un nom et une catégorie pour un
+  établissement, un nombre d’au moins 1 pour des professionnels. Un point reconstruit
+  ne garde que ces champs : un nom ou un numéro glissé dans le fichier n’est pas
+  affiché. Un fichier illisible se lit comme un fichier absent.
+- `domain/care/filter.ts` (`filterPoints`) garde les points du type et de
+  l’arrondissement choisis, dans l’ordre du fichier. « Tous » ne filtre rien.
+- `features/care/text.ts` écrit les phrases : « 3 chirurgiens-dentistes »,
+  « 11e arrondissement », « 2 513 adresses. », et la ligne des sources avec leurs dates.
+- `features/care/CarePage.tsx` montre deux listes de choix (type, arrondissement), le
+  nombre d’adresses trouvées, puis les adresses par groupes de 50 ; un bouton affiche
+  les suivantes, et un nouveau choix repart du début. Si le fichier manque, répond par
+  une erreur ou n’est pas celui d’une carte, la page dit que les adresses ne sont pas
+  disponibles et propose de réessayer.
+
+La page ne garde rien dans le navigateur et n’envoie rien : elle ne lit qu’un fichier du
+site. Tant que la publication (étape du flux de travail) n’a pas mis `care-points.json`
+dans le dossier publié, la page affiche son message d’indisponibilité : le site ne doit
+pas être publié avant.
+
 ## Tests
 
 Les tests de `tests/care` et de `tests/scripts` n’utilisent que des lignes inventées :
 noms, numéros RPPS et FINESS, adresses, réponses du géocodeur. Aucun extrait des vrais
 fichiers n’est dans le dépôt.
+Les tests du navigateur (`e2e/app.test.ts`) servent à la page un fichier inventé par
+`page.route` : le dépôt ne contient aucun `care-points.json`.
