@@ -52,6 +52,9 @@ lecteur prévu côté serveur (PaddleOCR) devra le produire aussi.
    signale celles qui sont illisibles.
 3. `checkQuote` applique les [contrôles](DENTAL-QUOTE.md) avec la date du jour.
 4. `features/dental/text.ts` écrit les phrases et les questions.
+5. Quand un contrôle est `À demander`, le résultat propose un lien vers la carte des
+   soins, ouverte sur les dentistes (`App` garde le souhait, `CarePage` le reçoit).
+   Le bloc est `features/care/SecondOpinion.tsx`, le même pour les trois devis.
 
 Après la lecture d’un PDF ou d’une photo, le résultat attend : la lecture peut se
 tromper, et aucun point ne doit être dit `Cohérent` sur une valeur que la
@@ -112,6 +115,8 @@ n’a pas de champ (le changement de remboursement en 2027) n’en marque aucun.
 3. `checkOpticalQuote` applique les [contrôles](OPTICAL-QUOTE.md). `lensLimit`
    retrouve le prix limite d’un verre par son type et sa correction.
 4. `features/optical/text.ts` écrit les phrases et les questions.
+5. Comme pour le devis dentaire, un contrôle `À demander` ajoute le lien vers la carte des
+   soins, ouverte sur les opticiens.
 
 ## Devis d’aides auditives
 
@@ -123,6 +128,8 @@ n’a pas de champ (le changement de remboursement en 2027) n’en marque aucun.
    oreille. `monthsAfter` compte les deux mois de validité et les quatre ans du
    renouvellement.
 4. `features/hearing/text.ts` écrit les phrases et les questions.
+5. Comme pour le devis dentaire, un contrôle `À demander` ajoute le lien vers la carte des
+   soins, ouverte sur les audioprothésistes.
 
 ## Facture de soins
 

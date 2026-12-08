@@ -1087,6 +1087,18 @@ input[type="checkbox"]
 	margin: 0.25rem 0;
 }
 
+/* The way to another dentist: one link, in the colour of the actions, and what the list is not. */
+.checks .elsewhere p
+{
+	margin: 0.25rem 0 0.6rem;
+}
+
+.checks .elsewhere a
+{
+	color: var(--action);
+	font-weight: 600;
+}
+
 /* The question is marked as with a highlighter: the one bright colour of the site. */
 .checks .question
 {

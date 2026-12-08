@@ -56,6 +56,16 @@ n’est pas comparé.
 
 O4 et O5 : comparaison exacte, au centime.
 
+## Un second avis
+
+Quand au moins un contrôle est `À demander`, une carte « Un second avis ? » suit les
+contrôles, avec le lien « Trouver un autre opticien à Paris » et une phrase qui rappelle
+que la carte donne des adresses d’annuaires publics, sans classement ni recommandation.
+Un résultat qui n’a que des points `Cohérent` ou `Non vérifié` ne propose rien. Le lien
+ouvre [la carte des soins](CARE-MAP.md#page) sur `Opticiens-lunetiers`, dans tous les
+arrondissements ; le devis reste tel qu’il était, et le bouton de retour du navigateur
+ramène à la saisie. Le bloc est le même que celui du [devis dentaire](DENTAL-QUOTE.md#un-second-avis).
+
 ## Limites
 
 Le devis ne porte plus de code LPP : le verre est retrouvé par sa correction,
@@ -96,3 +106,7 @@ Prix limites vérifiés le 3 décembre 2026.
    message apparaît sous le champ, pas avant.
 5. Sur un téléphone, à la verticale : rien ne déborde sur le côté ; `Voir` ouvre le
    résultat par-dessus le formulaire, Échap ou `Revenir à la saisie` le referme.
+6. Avec l’exemple, le résultat finit par « Un second avis ? » et le lien « Trouver un
+   autre opticien à Paris » : il ouvre la carte des soins sur `Opticiens-lunetiers`,
+   sans arrondissement, et le retour ramène au devis. Après trois `−` sur la sphère du
+   verre gauche, plus aucun contrôle n’est `À demander` et le lien a disparu.

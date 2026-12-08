@@ -2,11 +2,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { SpecialistPoint } from "../../src/domain/care/points.ts";
+import type { CheckStatus } from "../../src/domain/documents/types.ts";
 import {
 	districtName,
 	KIND_CHOICES,
+	offersSecondOpinion,
 	pointTitle,
 	resultsLine,
+	SECOND_OPINION,
 	sourcesLine,
 } from "../../src/features/care/text.ts";
 import { CARE_FILE } from "../support/care.ts";
@@ -72,5 +75,41 @@ describe("care wording", () =>
 			sourcesLine({ finess: "2026-12", rpps: "2026-12-05" }),
 			"Données : professionnels au 05/12/2026 (RPPS), établissements au 12/2026 (FINESS).",
 		);
+	});
+});
+
+describe("the offer of a second opinion", () =>
+{
+	const statuses = (...each: CheckStatus[]) => each.map((status) => ({ status }));
+
+	it("is made when a check asks something, and only then", () =>
+	{
+		assert.equal(offersSecondOpinion(statuses("consistent", "needs-review", "incomplete")), true);
+		assert.equal(offersSecondOpinion(statuses("needs-review")), true);
+		assert.equal(offersSecondOpinion(statuses("consistent", "incomplete", "read-only")), false);
+		assert.equal(offersSecondOpinion([]), false);
+	});
+
+	it("names the care list in French, for each of the three professions, with no long dash, and promises no ranking", () =>
+	{
+		assert.equal(SECOND_OPINION.title, "Un second avis\u00a0?");
+		assert.deepEqual(SECOND_OPINION.links, {
+			dentist: "Trouver un autre dentiste à Paris",
+			optician: "Trouver un autre opticien à Paris",
+			audiologist: "Trouver un autre audioprothésiste à Paris",
+		});
+		assert.match(SECOND_OPINION.note, /sans classement ni recommandation/);
+		const said = [SECOND_OPINION.title, ...Object.values(SECOND_OPINION.links), SECOND_OPINION.note].join(" ");
+		assert.ok(!/[—–]/.test(said));
+		assert.ok(!/'/.test(said), "a straight apostrophe");
+	});
+
+	it("only offers the professions that the list can be filtered on", () =>
+	{
+		const kinds = KIND_CHOICES.map((choice) => choice.kind) as string[];
+		for (const kind of Object.keys(SECOND_OPINION.links))
+		{
+			assert.ok(kinds.includes(kind), kind);
+		}
 	});
 });

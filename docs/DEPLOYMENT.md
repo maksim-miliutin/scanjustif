@@ -64,6 +64,7 @@ Le site reste alors celui d’avant : `publish` ne démarre pas.
 | `cut Paris…` | Construction de Protomaps absente ou plus vieille d’une semaine | Relancer sans `protomaps_build` |
 | `check the archive…` | Archive trop lourde, zoom trop bas, couches absentes | Choisir un `max_zoom` plus bas, ou lire le problème nommé |
 | `check the site…` | Fichier de trop dans `care/`, site de plus de 900 Mo | Lire le problème nommé |
+| `install the browsers` | Le téléchargement des paquets de la machine s’est arrêté (limite de 10 minutes) | Relancer le job (`Re-run failed jobs`) : ce n’est pas une erreur du code |
 
 ### Si le job `live` échoue
 

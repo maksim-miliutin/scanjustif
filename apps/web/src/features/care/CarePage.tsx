@@ -19,18 +19,32 @@ const DISTRICTS = Array.from({ length: 20 }, (_, index) => index + 1);
 
 type Loaded = { status: "loading" } | { status: "failed" } | { status: "ready"; file: CareFile };
 
+/** What a link of another page asks the list for. A new object at each click, so that a second ask is heard like the first. */
+export type CareWish = { kind: CarePoint["kind"] };
+
 function kindOf(value: string): CarePoint["kind"] | null
 {
 	return KIND_CHOICES.find((choice) => choice.kind === value)?.kind ?? null;
 }
 
-export function CarePage()
+export function CarePage({ wish }: { wish: CareWish | null })
 {
 	const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
 	const [attempt, setAttempt] = useState(0);
-	const [kind, setKind] = useState<CarePoint["kind"] | null>(null);
+	const [kind, setKind] = useState<CarePoint["kind"] | null>(wish?.kind ?? null);
 	const [district, setDistrict] = useState<number | null>(null);
 	const [shown, setShown] = useState(PAGE_SIZE);
+
+	// A link of another page asks for one kind in all of Paris: what was chosen before gives way to it.
+	useEffect(() =>
+	{
+		if (wish !== null)
+		{
+			setKind(wish.kind);
+			setDistrict(null);
+			setShown(PAGE_SIZE);
+		}
+	}, [wish]);
 
 	useEffect(() =>
 	{

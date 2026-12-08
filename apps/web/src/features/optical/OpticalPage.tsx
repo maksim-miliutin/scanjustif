@@ -18,7 +18,12 @@ function controls(entry: OpticalEntry)
 	return [...Object.values(entry.document), ...Object.values(entry.right), ...Object.values(entry.left)];
 }
 
-export function OpticalPage()
+type Props = {
+	/** Told when the person follows the link to the care list, so that the list opens on the opticians. */
+	onFindOptician: () => void;
+};
+
+export function OpticalPage({ onFindOptician }: Props)
 {
 	const [entry, setEntry] = useState(emptyOpticalEntry);
 	const [fictitious, setFictitious] = useState(false);
@@ -47,7 +52,7 @@ export function OpticalPage()
 					started ? (
 						<>
 							<Unreadable count={unreadable.length} />
-							<OpticalResult checks={checks} />
+							<OpticalResult checks={checks} onFindOptician={onFindOptician} />
 						</>
 					) : (
 						<Waiting />

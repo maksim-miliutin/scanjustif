@@ -27,6 +27,8 @@ type Reading =
 type Props = {
 	/** Told whether a file is being read. */
 	onBusyChange: (busy: boolean) => void;
+	/** Told when the person follows the link to another dentist on the care list. */
+	onFindDentist: () => void;
 };
 
 function controls(entry: QuoteEntry)
@@ -34,7 +36,7 @@ function controls(entry: QuoteEntry)
 	return [...Object.values(entry.document), ...entry.lines.flatMap((line) => Object.values(line))];
 }
 
-export function DentalPage({ onBusyChange }: Props)
+export function DentalPage({ onBusyChange, onFindDentist }: Props)
 {
 	const [entry, setEntry] = useState(emptyEntry);
 	const [fictitious, setFictitious] = useState(false);
@@ -178,7 +180,7 @@ export function DentalPage({ onBusyChange }: Props)
 	) : (
 		<>
 			<Unreadable count={unreadable.length} />
-			<QuoteResult quote={confirmation.quote} checks={checks} />
+			<QuoteResult quote={confirmation.quote} checks={checks} onFindDentist={onFindDentist} />
 		</>
 	);
 	const bar = pending
