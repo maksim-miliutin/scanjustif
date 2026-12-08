@@ -9,13 +9,36 @@ const MAGIC = "PMTiles";
 /** How many bytes the check asks of the archive: its header is 127. */
 const PROBE_LENGTH = 100;
 
+/** The headers that say who answered: the host of the site, or a service that stands in front of it. */
+const ANSWERERS = ["server", "cf-mitigated", "cf-ray", "x-github-request-id"] as const;
+
+/** A value of those headers is cut at this length: it is the text of another machine, written in our log. */
+const LONGEST_VALUE = 60;
+
+/** Who answered, for the message about an answer that is not the expected one: " (server: cloudflare, cf-mitigated: challenge)", or nothing. */
+function answeredBy(response: Response): string
+{
+	const said = ANSWERERS.flatMap((name) =>
+	{
+		const value = response.headers.get(name);
+
+		// Two colons are dropped: a line of the log that starts with them is a command for the workflow.
+		return value === null ? [] : [`${name}: ${value.replace(/[^\x20-\x7e]/gu, "").replaceAll("::", "").slice(0, LONGEST_VALUE)}`];
+	});
+
+	return said.length === 0 ? "" : ` (${said.join(", ")})`;
+}
+
+/** What Cloudflare answers to a visitor it takes for a machine, whatever the file asked for is. */
+const CHALLENGE = "cf-mitigated: challenge";
+
 async function pointsFile(fetcher: Fetch, base: URL): Promise<string>
 {
 	const response = await fetcher(new URL("care/care-points.json", base).href);
 	if (response.status !== 200)
 	{
 		await response.body?.cancel();
-		throw new Error(`care/care-points.json answers ${response.status}`);
+		throw new Error(`care/care-points.json answers ${response.status}${answeredBy(response)}`);
 	}
 
 	const file = parseCareFile(await response.json());
@@ -34,7 +57,7 @@ async function archiveRanges(fetcher: Fetch, base: URL): Promise<string>
 	if (response.status !== 206)
 	{
 		await response.body?.cancel();
-		throw new Error(`care/paris.pmtiles answers ${response.status} to a request of ${PROBE_LENGTH} bytes, 206 was expected: the host does not serve ranges`);
+		throw new Error(`care/paris.pmtiles answers ${response.status}${answeredBy(response)} to a request of ${PROBE_LENGTH} bytes, 206 was expected: the host does not serve ranges`);
 	}
 
 	const range = /^bytes 0-(\d+)\/(\d+)$/.exec(response.headers.get("content-range") ?? "");
@@ -92,5 +115,8 @@ export async function checkLive(site: string, options: LiveOptions = {}): Promis
 		}
 	}
 
-	throw new Error(`The published site does not serve the map files:\n- ${problems.join("\n- ")}`);
+	const challenged = problems.some((problem) => problem.includes(CHALLENGE));
+	const hint = `The host answers with a challenge of Cloudflare: it takes this check for automated traffic and refuses it, whatever the files are. Ask from another computer: curl.exe -s -D - -o NUL -r 0-99 ${new URL("care/paris.pmtiles", base).href}`;
+
+	throw new Error(`The published site does not serve the map files:\n- ${problems.join("\n- ")}${challenged ? `\n${hint}` : ""}`);
 }

@@ -25,15 +25,29 @@ type Site = {
 	archive?: Uint8Array;
 	points?: string;
 	pointsStatus?: number;
+	/** What a host in front of the site answers to every request, before any file: its status and headers. */
+	refusal?: { status: number; headers: Record<string, string> };
 };
 
 /** A site as a host serves it: the points file as a whole, the archive by ranges of bytes. */
-function handler({ folder = "", notYet = 0, noRanges = false, contentRange, archive = ARCHIVE, points = JSON.stringify(CARE_FILE), pointsStatus = 200 }: Site = {})
+function handler({ folder = "", notYet = 0, noRanges = false, contentRange, archive = ARCHIVE, points = JSON.stringify(CARE_FILE), pointsStatus = 200, refusal }: Site = {})
 {
 	const seen = new Map<string, number>();
 
 	return (request: IncomingMessage, response: ServerResponse) =>
 	{
+		if (refusal)
+		{
+			response.statusCode = refusal.status;
+			for (const [name, value] of Object.entries(refusal.headers))
+			{
+				response.setHeader(name, value);
+			}
+			response.end("Just a moment...");
+
+			return;
+		}
+
 		const path = request.url ?? "";
 		const count = (seen.get(path) ?? 0) + 1;
 		seen.set(path, count);
@@ -181,6 +195,68 @@ describe("checkLive", () =>
 		await against({ pointsStatus: 500 }, async (url) =>
 		{
 			await assert.rejects(checkLive(url, options), /care\/care-points\.json answers 500/);
+		});
+	});
+
+	describe("when the host refuses the check", () =>
+	{
+		const challenge = { status: 403, headers: { server: "cloudflare", "cf-mitigated": "challenge", "cf-ray": "8a1b2c3d4e5f6789-CDG" } };
+
+		it("says who answered, from the headers of the answer, for each of the two files", async () =>
+		{
+			await against({ refusal: challenge }, async (url) =>
+			{
+				await assert.rejects(checkLive(url, options), (error: Error) =>
+					error.message.includes("- care/care-points.json answers 403 (server: cloudflare, cf-mitigated: challenge, cf-ray: 8a1b2c3d4e5f6789-CDG)")
+					&& error.message.includes("- care/paris.pmtiles answers 403 (server: cloudflare, cf-mitigated: challenge, cf-ray: 8a1b2c3d4e5f6789-CDG) to a request of 100 bytes, 206 was expected"));
+			});
+		});
+
+		it("says, once, that a challenge is not about the files, and how to look from another computer", async () =>
+		{
+			await against({ refusal: challenge }, async (url) =>
+			{
+				await assert.rejects(checkLive(url, options), (error: Error) =>
+				{
+					const lines = error.message.split("\n");
+					const hint = lines.filter((line) => /challenge of Cloudflare/.test(line));
+					return hint.length === 1
+						&& /automated traffic/.test(hint[0]!)
+						&& error.message.includes(`curl.exe -s -D - -o NUL -r 0-99 ${url}/care/paris.pmtiles`)
+						&& lines.at(-1) === hint[0];
+				});
+			});
+		});
+
+		it("names the edge of GitHub when the refusal comes from there, and gives no hint about Cloudflare", async () =>
+		{
+			await against({ refusal: { status: 403, headers: { server: "GitHub.com", "x-github-request-id": "ABCD:1234:5678" } } }, async (url) =>
+			{
+				await assert.rejects(checkLive(url, options), (error: Error) =>
+					error.message.includes("care/care-points.json answers 403 (server: GitHub.com, x-github-request-id: ABCD:1234:5678)")
+					&& !/Cloudflare/.test(error.message));
+			});
+		});
+
+		it("adds nothing to an answer that has none of those headers, and cuts and cleans a value that is too long", async () =>
+		{
+			await against({ notYet: 99 }, async (url) =>
+			{
+				await assert.rejects(checkLive(url, options), (error: Error) => /care\/care-points\.json answers 404\n/.test(error.message) && !/\(server/.test(error.message));
+			});
+			await against({ refusal: { status: 403, headers: { server: "caf\u00e9\u00ff-edge" } } }, async (url) =>
+			{
+				await assert.rejects(checkLive(url, options), (error: Error) => error.message.includes("care/care-points.json answers 403 (server: caf-edge)"));
+			});
+			// A header is the host's text in our log: a line that starts with two colons would be read as a command of the workflow.
+			await against({ refusal: { status: 403, headers: { server: `::set-env::${"x".repeat(200)}` } } }, async (url) =>
+			{
+				await assert.rejects(checkLive(url, options), (error: Error) =>
+				{
+					const line = error.message.split("\n").find((each) => each.startsWith("- care/care-points.json"))!;
+					return line.length < 140 && !line.includes("::") && line.includes("(server: set-envxxx");
+				});
+			});
 		});
 	});
 
