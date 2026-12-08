@@ -18,7 +18,12 @@ function controls(entry: HearingEntry)
 	return [...Object.values(entry.document), ...Object.values(entry.right), ...Object.values(entry.left)];
 }
 
-export function HearingPage()
+type Props = {
+	/** Told when the person follows the link to the care list, so that the list opens on the audiologists. */
+	onFindAudiologist: () => void;
+};
+
+export function HearingPage({ onFindAudiologist }: Props)
 {
 	const [entry, setEntry] = useState(emptyHearingEntry);
 	const [fictitious, setFictitious] = useState(false);
@@ -47,7 +52,7 @@ export function HearingPage()
 					started ? (
 						<>
 							<Unreadable count={unreadable.length} />
-							<HearingResult checks={checks} />
+							<HearingResult checks={checks} onFindAudiologist={onFindAudiologist} />
 						</>
 					) : (
 						<Waiting />

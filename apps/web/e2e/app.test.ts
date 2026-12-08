@@ -684,6 +684,63 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await page.locator("#hearing-right-priceCents-error").waitFor();
 		}));
 
+		it("offers another audiologist when the quote asks something, and opens the care list on the audiologists", () => visit(async (page) =>
+		{
+			await serveCare(page);
+			const name = "Trouver un autre audioprothésiste à Paris";
+			const price = "Prix : 990,00\u00a0€. Prix limite par oreille à partir de 20 ans : 950,00\u00a0€.";
+			const offered = (answer: Locator) => answer.getByRole("heading", { name: "Un second avis ?" });
+			const audiologists = async () =>
+			{
+				await careCount(page, "1 adresse.").waitFor();
+				assert.equal(await page.getByLabel("Que cherchez-vous ?").inputValue(), "audiologist");
+				assert.equal(await page.getByLabel("Où ?").inputValue(), "");
+				assert.equal(await careRows(page).count(), 1);
+				assert.match(await careRows(page).first().innerText(), /2 audioprothésistes/);
+			};
+
+			await documentLink(page, "Devis d’aides auditives").click();
+			// Nothing is asked of an empty form, so nothing is offered.
+			await page.locator(".workspace:visible").waitFor();
+			assert.equal(await page.getByRole("link", { name, exact: true }).count(), 0);
+
+			await button(page, "Remplir avec un exemple").click();
+			let answer = await openAnswer(page);
+			await answer.getByText(price).waitFor();
+			await offered(answer).waitFor();
+			await closeAnswer(page);
+
+			// Without the age, a price between both limits is not checked: nothing is asked, so nothing is offered.
+			const group = page.locator("#hearing-group");
+			await group.selectOption("");
+			answer = await openAnswer(page);
+			await answer.getByText("Pour comparer, saisissez : Âge du patient.", { exact: false }).waitFor();
+			assert.equal(await answer.locator("li.needs-review").count(), 0);
+			assert.equal(await offered(answer).count(), 0);
+			assert.equal(await answer.getByRole("link", { name, exact: true }).count(), 0);
+			await closeAnswer(page);
+
+			await group.selectOption("adult");
+			answer = await openAnswer(page);
+			await offered(answer).waitFor();
+			await answer.getByRole("link", { name, exact: true }).click();
+
+			await page.getByRole("heading", { name: "Carte des soins, Paris", exact: true }).waitFor();
+			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
+			await audiologists();
+			await focusOn(page, "Carte des soins, Paris");
+
+			// The person goes on with another choice; the quote is as it was left, and the link asks again for the audiologists only.
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Opticiens-lunetiers" });
+			await page.getByLabel("Où ?").selectOption({ label: "11e arrondissement" });
+			await page.goBack();
+			await page.getByRole("heading", { name: "Devis d’aides auditives", exact: true }).waitFor();
+			answer = await openAnswer(page);
+			await answer.getByText(price).waitFor();
+			await answer.getByRole("link", { name, exact: true }).click();
+			await audiologists();
+		}));
+
 		it("keeps the hearing aid form inside a small phone", () => visit(async (page) =>
 		{
 			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= 320);

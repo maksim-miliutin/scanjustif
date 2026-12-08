@@ -122,7 +122,7 @@ export function App()
 			)}
 			{opened.has("hearing") && (
 				<div ref={page("hearing")} hidden={kind !== "hearing"}>
-					<HearingPage />
+					<HearingPage onFindAudiologist={() => setCareWish({ kind: "audiologist" })} />
 				</div>
 			)}
 			{opened.has("invoice") && (
