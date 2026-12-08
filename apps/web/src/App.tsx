@@ -117,7 +117,7 @@ export function App()
 			)}
 			{opened.has("optical") && (
 				<div ref={page("optical")} hidden={kind !== "optical"}>
-					<OpticalPage />
+					<OpticalPage onFindOptician={() => setCareWish({ kind: "optician" })} />
 				</div>
 			)}
 			{opened.has("hearing") && (

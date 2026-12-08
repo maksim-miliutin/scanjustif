@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { after, before, describe, it } from "node:test";
 
-import { chromium, devices, webkit, type Browser, type BrowserContextOptions, type Page } from "playwright";
+import { chromium, devices, webkit, type Browser, type BrowserContextOptions, type Locator, type Page } from "playwright";
 
 import type { CareFile } from "../src/domain/care/file.ts";
 import { CARE_FILE, crowdedCareFile } from "../tests/support/care.ts";
@@ -566,6 +566,61 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await page.locator("#optical-right-cylinder-error").waitFor();
 			answer = await openAnswer(page);
 			await answer.getByText("Une valeur illisible n’est pas prise en compte", { exact: false }).waitFor();
+		}));
+
+		it("offers another optician when the quote asks something, and opens the care list on the opticians", () => visit(async (page) =>
+		{
+			await serveCare(page);
+			const name = "Trouver un autre opticien à Paris";
+			const offered = (answer: Locator) => answer.getByRole("heading", { name: "Un second avis ?" });
+			const opticians = async () =>
+			{
+				await careCount(page, "1 adresse.").waitFor();
+				assert.equal(await page.getByLabel("Que cherchez-vous ?").inputValue(), "optician");
+				assert.equal(await page.getByLabel("Où ?").inputValue(), "");
+				assert.equal(await careRows(page).count(), 1);
+				assert.match(await careRows(page).first().innerText(), /1 opticien-lunetier/);
+			};
+
+			await documentLink(page, "Devis d’optique").click();
+			// Nothing is asked of an empty form, so nothing is offered.
+			await page.locator(".workspace:visible").waitFor();
+			assert.equal(await page.getByRole("link", { name, exact: true }).count(), 0);
+
+			await button(page, "Remplir avec un exemple").click();
+			let answer = await openAnswer(page);
+			await answer.getByText("Prix : 105,00\u00a0€. Prix limite de ce verre pour cette correction : 95,00\u00a0€.").waitFor();
+			await offered(answer).waitFor();
+			await closeAnswer(page);
+
+			// Once the quote asks nothing, nothing is offered: at -3,75 the limit of this lens is 105 euros.
+			const sphere = page.locator("#optical-left-sphere");
+			await sphere.fill("-3,75");
+			answer = await openAnswer(page);
+			assert.equal(await answer.locator("li.needs-review").count(), 0);
+			assert.equal(await offered(answer).count(), 0);
+			assert.equal(await answer.getByRole("link", { name, exact: true }).count(), 0);
+			await closeAnswer(page);
+
+			await sphere.fill("-3,00");
+			answer = await openAnswer(page);
+			await offered(answer).waitFor();
+			await answer.getByRole("link", { name, exact: true }).click();
+
+			await page.getByRole("heading", { name: "Carte des soins, Paris", exact: true }).waitFor();
+			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
+			await opticians();
+			await focusOn(page, "Carte des soins, Paris");
+
+			// The person goes on with another choice; the quote is as it was left, and the link asks again for the opticians only.
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Chirurgiens-dentistes" });
+			await page.getByLabel("Où ?").selectOption({ label: "20e arrondissement" });
+			await page.goBack();
+			await page.getByRole("heading", { name: "Devis d’optique", exact: true }).waitFor();
+			answer = await openAnswer(page);
+			await answer.getByText("Prix : 105,00\u00a0€. Prix limite de ce verre pour cette correction : 95,00\u00a0€.").waitFor();
+			await answer.getByRole("link", { name, exact: true }).click();
+			await opticians();
 		}));
 
 		it("answers a hearing aid quote while it is typed", () => visit(async (page) =>

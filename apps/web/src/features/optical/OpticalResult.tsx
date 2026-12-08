@@ -1,6 +1,7 @@
 import { formatIsoDate } from "../../domain/documents/dates.ts";
 import type { OpticalCheck } from "../../domain/optical/check.ts";
 import { OPTICAL_LIMITS_CHECKED_ON } from "../../domain/optical/limits.ts";
+import { SecondOpinion } from "../care/SecondOpinion.tsx";
 import { useQuestionCopy } from "../form/CheckItem.tsx";
 import { CheckGroup, Verdict } from "../form/Verdict.tsx";
 import { checkTitle, describeCheck, questionFor } from "./text.ts";
@@ -11,8 +12,14 @@ const GROUPS: readonly { title: string; holds: (check: OpticalCheck) => boolean 
 	{ title: "Offre 100 % santé", holds: (check) => check.ruleId !== "O1" && check.ruleId !== "O2" },
 ];
 
+type Props = {
+	checks: readonly OpticalCheck[];
+	/** Told when the person follows the link to the care list, so that the list opens on the opticians. */
+	onFindOptician: () => void;
+};
+
 /** The answer for an optical quote as it is typed: its heading is the workspace's. */
-export function OpticalResult({ checks }: { checks: readonly OpticalCheck[] })
+export function OpticalResult({ checks, onFindOptician }: Props)
 {
 	const { copy, copyQuestion } = useQuestionCopy();
 	const key = (check: OpticalCheck) => `${check.ruleId}-${check.item ?? "quote"}`;
@@ -38,6 +45,7 @@ export function OpticalResult({ checks }: { checks: readonly OpticalCheck[] })
 					}))}
 				/>
 			))}
+			<SecondOpinion kind="optician" checks={checks} onFind={onFindOptician} />
 			<p className="hint">
 				Ces contrôles comparent les valeurs que vous avez saisies à celles de l’offre 100 % santé. Ils ne jugent pas
 				l’équipement : en cas de doute, demandez à votre opticien. Prix limites vérifiés le{" "}
