@@ -25,6 +25,11 @@ npm run build
 npm run test:e2e
 ```
 
+Sur GitHub, ces tests tournent dans le job `browser` de `check`, et dans le job `build` de
+`deploy`, sur Ubuntu 24.04 (une image nommée, pas `ubuntu-latest`, que GitHub change
+sans prévenir). L’installation des navigateurs y a sa propre limite de 10 minutes : si
+elle s’arrête, relancer le job (`Re-run failed jobs`) suffit, le code n’y est pour rien.
+
 Cinq cibles : un ordinateur avec Chromium, trois iPhone simulés avec WebKit (le
 plus petit encore vendu, l’iPhone SE de troisième génération, 375 px ; la taille
 la plus courante, l’iPhone 13, 390 px ; le plus grand, l’iPhone 16 Pro Max, 440 px)

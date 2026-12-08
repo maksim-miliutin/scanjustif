@@ -37,7 +37,7 @@ jobs:
 
   browser:
     needs: web
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
 
     defaults:
@@ -54,6 +54,9 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
 
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      # Its own limit: a download that stands still ends in 10 minutes, and the job can be run again.
+      - name: install the browsers
+        timeout-minutes: 10
+        run: npx playwright install --with-deps chromium webkit
       - run: npm run build
       - run: npm run test:e2e

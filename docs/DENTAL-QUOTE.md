@@ -129,7 +129,9 @@ Un résultat qui n’a que des points `Cohérent` ou `Non vérifié` ne propose 
 valeur qui manque n’est pas un doute sur le dentiste. Le lien ouvre
 [la carte des soins](CARE-MAP.md#page) sur `Chirurgiens-dentistes`, dans tous les
 arrondissements. Le devis reste tel qu’il était : le bouton de retour du navigateur
-ramène à la saisie. Les devis d’optique et d’aides auditives n’ont pas encore ce lien.
+ramène à la saisie. Le même bloc suit les devis d’[optique](OPTICAL-QUOTE.md#un-second-avis)
+et d’[aides auditives](HEARING-QUOTE.md#un-second-avis), avec le même texte et le lien de leur
+profession ; il est écrit une fois (`features/care/SecondOpinion.tsx`).
 
 ## Contrôles
 

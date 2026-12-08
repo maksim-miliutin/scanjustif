@@ -63,6 +63,17 @@ ans après un 29 février, c’est le 29 février suivant.
 
 A6 et A7 : comparaison exacte, au centime.
 
+## Un second avis
+
+Quand au moins un contrôle est `À demander`, une carte « Un second avis ? » suit les
+contrôles, avec le lien « Trouver un autre audioprothésiste à Paris » et une phrase qui
+rappelle que la carte donne des adresses d’annuaires publics, sans classement ni
+recommandation. Un résultat qui n’a que des points `Cohérent` ou `Non vérifié` ne propose
+rien. Le lien ouvre [la carte des soins](CARE-MAP.md#page) sur `Audioprothésistes`, dans
+tous les arrondissements ; le devis reste tel qu’il était, et le bouton de retour du
+navigateur ramène à la saisie. Le bloc est le même que celui du
+[devis dentaire](DENTAL-QUOTE.md#un-second-avis).
+
 ## Limites
 
 Le devis porte des codes de regroupement, pas les codes LPP : rien n’est comparé
@@ -108,3 +119,7 @@ Prix limites vérifiés le 5 décembre 2026.
    l’offre reçoit sa question. Décocher : les valeurs reviennent.
 5. Sur un téléphone de 320 pixels de large : la liste montre les cinq documents
    sans leur ligne de description, et rien ne déborde sur le côté du formulaire.
+6. Avec l’exemple, le résultat finit par « Un second avis ? » et le lien « Trouver un
+   autre audioprothésiste à Paris » : il ouvre la carte des soins sur `Audioprothésistes`,
+   sans arrondissement, et le retour ramène au devis. Avec `Âge du patient` sur
+   `Non saisi`, plus aucun contrôle n’est `À demander` et le lien a disparu.
