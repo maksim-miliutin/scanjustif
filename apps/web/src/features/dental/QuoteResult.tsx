@@ -3,10 +3,10 @@ import { BASES_CHECKED_ON } from "../../domain/dental/bases.ts";
 import { LIMITS_CHECKED_ON } from "../../domain/dental/limits.ts";
 import type { DentalQuote } from "../../domain/dental/types.ts";
 import { formatIsoDate } from "../../domain/documents/dates.ts";
-import { choiceOf } from "../choice/documents.ts";
+import { SecondOpinion } from "../care/SecondOpinion.tsx";
 import { useQuestionCopy } from "../form/CheckItem.tsx";
 import { CheckGroup, Verdict } from "../form/Verdict.tsx";
-import { describeCheck, groupTitle, offersAnotherDentist, questionFor, RULE_TITLES, SECOND_OPINION } from "./text.ts";
+import { describeCheck, groupTitle, questionFor, RULE_TITLES } from "./text.ts";
 
 type Props = {
 	quote: DentalQuote;
@@ -46,17 +46,7 @@ export function QuoteResult({ quote, checks, onFindDentist }: Props)
 						}))}
 				/>
 			))}
-			{offersAnotherDentist(checks) && (
-				<section className="elsewhere">
-					<h3>{SECOND_OPINION.title}</h3>
-					<p>
-						<a href={choiceOf("care").hash} onClick={onFindDentist}>
-							{SECOND_OPINION.link}
-						</a>
-					</p>
-					<p className="hint">{SECOND_OPINION.note}</p>
-				</section>
-			)}
+			<SecondOpinion kind="dentist" checks={checks} onFind={onFindDentist} />
 			<p className="hint">
 				Ces contrôles comparent les valeurs que vous avez saisies. Ils ne jugent ni les soins ni le dentiste&nbsp;:
 				en cas de doute, parlez-en avec lui. Liste des honoraires limites vérifiée le{" "}

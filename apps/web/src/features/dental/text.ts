@@ -211,19 +211,6 @@ export function groupTitle(line: number | null, quote: DentalQuote): string
 	return [`Ligne ${line}`, ...tooth, ...panier].join(" · ");
 }
 
-/** Under the questions of a quote: another dentist, on the care list. The note says what the list is not. */
-export const SECOND_OPINION = {
-	title: "Un second avis\u00a0?",
-	link: "Trouver un autre dentiste à Paris",
-	note: "La carte des soins donne des adresses d’annuaires publics, sans classement ni recommandation.",
-} as const;
-
-/** Another dentist is offered when the quote raises a question for the one who wrote it, and not when it only agrees or lacks values. */
-export function offersAnotherDentist(checks: readonly QuoteCheck[]): boolean
-{
-	return checks.some((check) => check.status === "needs-review");
-}
-
 /** Said once a PDF has filled the form. */
 /** The progress of a picture, and which turn of a photo is being tried. */
 export type QuoteProgress = PagesProgress & { attempt: number; attempts: number };
