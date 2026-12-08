@@ -189,8 +189,10 @@ describe("the deploy workflow", () =>
 		{
 			assert.ok(printed.includes(`${output[1]}=`), `the sources command does not print ${output[1]}`);
 		}
-		assert.match(workflow, /outputs:\n {6}page_url: \$\{\{ steps\.deployment\.outputs\.page_url \}\}/);
-		assert.match(workflow, /SITE_URL: \$\{\{ needs\.publish\.outputs\.page_url \}\}/);
+		const byJob = jobs();
+		assert.ok(byJob.get("build")!.includes("      site_url: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}/"));
+		assert.ok(byJob.get("publish")!.includes("      site_url: ${{ needs.build.outputs.site_url }}"));
+		assert.ok(byJob.get("live")!.includes("          SITE_URL: ${{ needs.publish.outputs.site_url }}"));
 	});
 
 	it("asks for the whole box of Paris by the script, not by numbers of its own", () =>

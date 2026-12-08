@@ -163,6 +163,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      # Pages can report HTTP even when the public site is already served over HTTPS.
+      site_url: https://${{ steps.pages.outputs.host }}${{ steps.pages.outputs.base_path }}/
 
     permissions:
       contents: read
@@ -231,7 +234,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
+      site_url: ${{ needs.build.outputs.site_url }}
 
     steps:
       - id: deployment
@@ -256,5 +259,5 @@ jobs:
 
       - name: ask the published site for the files of the map
         env:
-          SITE_URL: ${{ needs.publish.outputs.page_url }}
+          SITE_URL: ${{ needs.publish.outputs.site_url }}
         run: node apps/web/scripts/care-publish.ts live --site "$SITE_URL"
