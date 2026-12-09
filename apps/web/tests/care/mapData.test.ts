@@ -54,8 +54,11 @@ describe("the colours of the map", () =>
 	it("give every kind its own", () =>
 	{
 		const colours = KIND_CHOICES.map((choice) => KIND_COLORS[choice.kind]);
-		assert.equal(colours.length, 5);
-		assert.equal(new Set(colours.map((colour) => colour.toLowerCase())).size, 5);
+		assert.equal(colours.length, 6);
+		assert.equal(new Set(colours.map((colour) => colour.toLowerCase())).size, 6);
+		// Hospitals and clinics are both large circles: their colours are far apart, not two shades of one.
+		assert.equal(KIND_COLORS.hospital, "#D55E00");
+		assert.equal(KIND_COLORS.clinic, "#56B4E9");
 		for (const colour of colours)
 		{
 			assert.match(colour, /^#[0-9a-f]{6}$/i);
@@ -178,7 +181,7 @@ describe("the style of the map", () =>
 	it("sorts the sites last, so that they are drawn over the practitioners", () =>
 	{
 		const layer = style.layers.find((each) => each.id === "care");
-		const sites = ["match", ["get", "kind"], ["hospital", "health-centre"], true, false];
+		const sites = ["match", ["get", "kind"], ["hospital", "clinic", "health-centre"], true, false];
 		assert.deepEqual(layer?.layout?.["circle-sort-key" as keyof typeof layer.layout], ["case", sites, 1, 0]);
 		assert.deepEqual((layer?.paint as Record<string, unknown>)["circle-radius"], ["case", sites, 11, ["step", ["get", "count"], 4, 2, 6, 4, 8]]);
 	});

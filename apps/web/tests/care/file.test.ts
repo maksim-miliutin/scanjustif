@@ -54,6 +54,15 @@ describe("care points file", () =>
 		}
 	});
 
+	it("reads a clinic as a site, and refuses one without its name or category", () =>
+	{
+		const clinic = CARE_FILE.points.findIndex((point) => point.kind === "clinic");
+		assert.ok(clinic >= 0);
+		assert.deepEqual(parseCareFile(received(CARE_FILE)).points[clinic], CARE_FILE.points[clinic]);
+		assert.throws(() => parseCareFile(withPoint({ name: undefined }, clinic)), new RegExp(`point ${clinic}`));
+		assert.throws(() => parseCareFile(withPoint({ category: " " }, clinic)), new RegExp(`point ${clinic}`));
+	});
+
 	it("names the point it cannot read", () =>
 	{
 		assert.throws(() => parseCareFile(withPoint({ kind: "pharmacy" }, 3)), /point 3/);

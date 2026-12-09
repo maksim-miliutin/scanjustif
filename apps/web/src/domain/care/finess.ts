@@ -1,26 +1,55 @@
 import { MIN_ADDRESS_SCORE, parisDistrict, repeatWord, streetOf } from "./address.ts";
-import type { Facility, FacilityKind, Position } from "./types.ts";
+import type { Facility, Position, Sector, UnsortedSite } from "./types.ts";
 
 /**
  * Categories of the FINESS sites on the map (table TRE_R66 of the NOS, updated
- * 2 November 2026). Hospitals and clinics on one side, health centres on the other;
- * follow-up care (109), long stays (362), imaging (698), pharmacies and laboratories stay off.
+ * 2 November 2026). Hospitals and clinics on one side, told apart by their legal status,
+ * health centres on the other; follow-up care (109), long stays (362), imaging (698),
+ * pharmacies and laboratories stay off.
  * https://mos.esante.gouv.fr/NOS/TRE_R66-CategorieEtablissement/
  */
-export const FACILITY_CATEGORIES: Readonly<Record<string, { kind: FacilityKind; label: string }>> = {
-	"101": { kind: "hospital", label: "Centre hospitalier régional" },
-	"106": { kind: "hospital", label: "Centre hospitalier, ex-hôpital local" },
-	"114": { kind: "hospital", label: "Hôpital des armées" },
-	"122": { kind: "hospital", label: "Établissement de soins obstétriques et chirurgico-gynécologiques" },
-	"128": { kind: "hospital", label: "Établissement de soins chirurgicaux" },
-	"129": { kind: "hospital", label: "Établissement de soins médicaux" },
-	"131": { kind: "hospital", label: "Centre de lutte contre le cancer" },
-	"355": { kind: "hospital", label: "Centre hospitalier" },
-	"365": { kind: "hospital", label: "Établissement de soins pluridisciplinaire" },
-	"124": { kind: "health-centre", label: "Centre de santé" },
-	"125": { kind: "health-centre", label: "Centre de santé dentaire" },
-	"603": { kind: "health-centre", label: "Maison de santé" },
+export const FACILITY_CATEGORIES: Readonly<Record<string, { group: "hospital" | "health-centre"; label: string }>> = {
+	"101": { group: "hospital", label: "Centre hospitalier régional" },
+	"106": { group: "hospital", label: "Centre hospitalier, ex-hôpital local" },
+	"114": { group: "hospital", label: "Hôpital des armées" },
+	"122": { group: "hospital", label: "Établissement de soins obstétriques et chirurgico-gynécologiques" },
+	"128": { group: "hospital", label: "Établissement de soins chirurgicaux" },
+	"129": { group: "hospital", label: "Établissement de soins médicaux" },
+	"131": { group: "hospital", label: "Centre de lutte contre le cancer" },
+	"355": { group: "hospital", label: "Centre hospitalier" },
+	"365": { group: "hospital", label: "Établissement de soins pluridisciplinaire" },
+	"124": { group: "health-centre", label: "Centre de santé" },
+	"125": { group: "health-centre", label: "Centre de santé dentaire" },
+	"603": { group: "health-centre", label: "Maison de santé" },
 };
+
+/**
+ * The legal statuses of FINESS (table TRE_R400), by the group they belong to: 1000, the
+ * State, public bodies and public hospitals; 2100, private bodies that make no profit
+ * (social security, mutual societies, associations, foundations, congregations); 2200,
+ * companies and private practitioners. "000" (being checked), 90 (a foreign entity), the
+ * grouping codes and the codes of the RPPS only have no sector.
+ * https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r400-finess-statut-juridique
+ */
+const SECTORS: Readonly<Record<Sector, readonly string[]>> = {
+	public: ["01", "02", "03", "04", "05", "06", "07", "08", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30"],
+	"non-profit": ["40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "60", "61", "62", "63", "64", "65", "66", "89"],
+	commercial: ["70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "85", "86", "87", "88", "91", "93", "95"],
+};
+
+/** The sector of a legal status of FINESS, or null for a status that does not say. */
+export function sectorOf(status: string): Sector | null
+{
+	for (const [sector, codes] of Object.entries(SECTORS) as [Sector, readonly string[]][])
+	{
+		if (codes.includes(status))
+		{
+			return sector;
+		}
+	}
+
+	return null;
+}
 
 /** State of a site that is open (table TRE_R386). */
 const OPEN = "A";
@@ -55,6 +84,8 @@ type Site = {
 	categorieentiteGeographiqueExercice?: string;
 	etatObjet?: string;
 	adresse?: Address[] | Address;
+	/** Not a field of FINESS+: the filter copies here the legal status of the entity that runs the site. */
+	statutJuridiqueEj?: string;
 };
 
 function text(value: unknown): string
@@ -112,9 +143,10 @@ function positionOf(address: Address): Position | null
 
 /**
  * One line of the NDJSON cut from the FINESS+ file (one EGE per line): the site if it is
- * open, in Paris and of a category on the map, else null. A line that is not JSON throws.
+ * open, in Paris and of a category on the map, else null. A hospital or a clinic whose
+ * legal status says neither comes back unsorted. A line that is not JSON throws.
  */
-export function readFinessLine(line: string): Facility | null
+export function readFinessLine(line: string): Facility | UnsortedSite | null
 {
 	const site = JSON.parse(line) as Site;
 
@@ -139,15 +171,28 @@ export function readFinessLine(line: string): Facility | null
 	}
 
 	const general = site.informationsGeneralesEGE;
-
-	return {
+	const found = {
 		finess: text(general?.numFinessEge),
 		name: text(general?.nomEgeLong) || text(general?.nomEgeCourt),
 		category,
-		kind: shown.kind,
 		street,
 		postcode: text(address.codePostal),
 		citycode,
 		position: positionOf(address),
 	};
+
+	// FINESS+ pads some codes with spaces ("R   " for a type of way): the status is read without them.
+	const status = text(site.statutJuridiqueEj);
+	const sector = sectorOf(status);
+	if (shown.group === "health-centre")
+	{
+		return { ...found, kind: "health-centre", sector };
+	}
+
+	if (sector === null)
+	{
+		return { ...found, kind: "unsorted", status };
+	}
+
+	return { ...found, kind: sector === "commercial" ? "clinic" : "hospital", sector };
 }

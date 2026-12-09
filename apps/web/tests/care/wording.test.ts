@@ -25,12 +25,13 @@ describe("care wording", () =>
 {
 	it("offers the professions first, then the sites, as the file orders them", () =>
 	{
-		assert.deepEqual(KIND_CHOICES.map((choice) => choice.kind), ["dentist", "optician", "audiologist", "hospital", "health-centre"]);
+		assert.deepEqual(KIND_CHOICES.map((choice) => choice.kind), ["dentist", "optician", "audiologist", "hospital", "clinic", "health-centre"]);
 		assert.deepEqual(KIND_CHOICES.map((choice) => choice.label), [
 			"Chirurgiens-dentistes",
 			"Opticiens-lunetiers",
 			"Audioprothésistes",
-			"Hôpitaux et cliniques",
+			"Hôpitaux",
+			"Cliniques",
 			"Centres de santé",
 		]);
 	});
@@ -48,7 +49,8 @@ describe("care wording", () =>
 	it("names a site by its own name", () =>
 	{
 		assert.equal(pointTitle(point(0)), "HOPITAL FICTIF");
-		assert.equal(pointTitle(point(5)), "CENTRE DE SANTE FICTIF");
+		assert.equal(pointTitle(point(CARE_FILE.points.findIndex((each) => each.kind === "clinic"))), "CLINIQUE FICTIVE");
+		assert.equal(pointTitle(point(CARE_FILE.points.findIndex((each) => each.kind === "health-centre"))), "CENTRE DE SANTE FICTIF");
 	});
 
 	it("names the districts of Paris", () =>

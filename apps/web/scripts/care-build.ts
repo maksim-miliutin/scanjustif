@@ -9,7 +9,7 @@ import { readCsv } from "../src/domain/care/csv.ts";
 import { type Address, geocodingRequest, type Place, readGeocoded } from "../src/domain/care/geocode.ts";
 import { type CarePoint, gatherPoints, KIND_ORDER } from "../src/domain/care/points.ts";
 import { type RppsColumns, readRppsHeader, readRppsLine } from "../src/domain/care/rpps.ts";
-import type { Facility, Practice } from "../src/domain/care/types.ts";
+import type { Facility, Practice, UnsortedSite } from "../src/domain/care/types.ts";
 
 /**
  * Prepares the points of the care map from the two directories and the geocoder. Run by
@@ -82,11 +82,15 @@ export async function readPractices(lines: Lines): Promise<RppsRead>
 	return { practices, lines: count };
 }
 
+/** The FINESS+ sites on the map, and the hospitals and clinics that could not be told apart. */
+export type FinessSites = { facilities: Facility[]; unsorted: UnsortedSite[] };
+
 /** Reads the FINESS+ sites, one per line, cut from the monthly file beforehand. */
-export async function readFacilities(lines: Lines): Promise<Facility[]>
+export async function readFacilities(lines: Lines): Promise<FinessSites>
 {
 	let number = 0;
 	const facilities: Facility[] = [];
+	const unsorted: UnsortedSite[] = [];
 
 	for await (const line of lines)
 	{
@@ -97,13 +101,17 @@ export async function readFacilities(lines: Lines): Promise<Facility[]>
 		}
 
 		const found = atLine("FINESS", number, () => readFinessLine(line));
-		if (found)
+		if (found?.kind === "unsorted")
+		{
+			unsorted.push(found);
+		}
+		else if (found)
 		{
 			facilities.push(found);
 		}
 	}
 
-	return facilities;
+	return { facilities, unsorted };
 }
 
 /** Where the two directories are. */
@@ -116,6 +124,7 @@ export type SourceFiles = {
 export type Sources = {
 	practices: Practice[];
 	facilities: Facility[];
+	unsorted: UnsortedSite[];
 	/** Lines of the RPPS extract, header excluded. */
 	rppsLines: number;
 };
@@ -123,9 +132,9 @@ export type Sources = {
 export async function readSources(files: SourceFiles): Promise<Sources>
 {
 	const { practices, lines } = await readPractices(linesOf(files.rpps));
-	const facilities = await readFacilities(linesOf(files.finess));
+	const { facilities, unsorted } = await readFacilities(linesOf(files.finess));
 
-	return { practices, facilities, rppsLines: lines };
+	return { practices, facilities, unsorted, rppsLines: lines };
 }
 
 function twoDigits(district: number): string
@@ -205,10 +214,15 @@ export type CareReport = {
 		practices: number;
 		facilities: { finess: string; name: string; street: string; postcode: string }[];
 	};
+	/** Hospitals and clinics left off because their legal status says neither. */
+	unsorted: { finess: string; name: string; status: string }[];
 };
 
 /** Below this share of the addresses found, the geocoder's answers are taken for broken. */
 const MIN_PLACED_SHARE = 0.5;
+
+/** Above this share of hospitals and clinics without a known legal status, FINESS+ or its filter is taken for changed. */
+const MAX_UNSORTED_SHARE = 0.05;
 
 const DATE = /^\d{4}-\d{2}(-\d{2})?$/;
 
@@ -251,7 +265,13 @@ export async function buildCarePoints(files: BuildFiles): Promise<CareReport>
 		}
 	}
 
-	const { practices, facilities, rppsLines } = await readSources(files);
+	const { practices, facilities, unsorted, rppsLines } = await readSources(files);
+	const sorted = facilities.filter((facility) => facility.kind !== "health-centre").length;
+	if (unsorted.length > MAX_UNSORTED_SHARE * (sorted + unsorted.length))
+	{
+		const statuses = [...new Set(unsorted.map((site) => JSON.stringify(site.status)))].join(", ");
+		throw new Error(`${unsorted.length} of ${sorted + unsorted.length} hospitals and clinics have no known legal status (${statuses}): the filter of FINESS+ may no longer copy it`);
+	}
 
 	const places = new Map<string, Place>();
 	let sent = 0;
@@ -298,6 +318,7 @@ export async function buildCarePoints(files: BuildFiles): Promise<CareReport>
 			practices: unplaced.practices,
 			facilities: unplaced.facilities.map(({ finess, name, street, postcode }) => ({ finess, name, street, postcode })),
 		},
+		unsorted: unsorted.map(({ finess, name, status }) => ({ finess, name, status })),
 	};
 
 	await mkdir(files.out, { recursive: true });

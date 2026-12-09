@@ -107,7 +107,7 @@ describe("FINESS+ file", () =>
 {
 	it("keeps the open sites of the categories in Paris", async () =>
 	{
-		const facilities = await readFacilities(lines(
+		const { facilities, unsorted } = await readFacilities(lines(
 			finessLine(),
 			finessLine({ etatObjet: "I" }),
 			finessLine({ categorieentiteGeographiqueExercice: "500" }),
@@ -116,6 +116,19 @@ describe("FINESS+ file", () =>
 		));
 
 		assert.deepEqual(facilities.map((facility) => facility.finess), ["750000001"]);
+		assert.deepEqual(unsorted, []);
+	});
+
+	it("keeps apart the hospitals and clinics whose legal status is not known", async () =>
+	{
+		const { facilities, unsorted } = await readFacilities(lines(
+			finessLine({ categorieentiteGeographiqueExercice: "355", statutJuridiqueEj: "13", informationsGeneralesEGE: { numFinessEge: "750000002" } }),
+			finessLine({ categorieentiteGeographiqueExercice: "365", statutJuridiqueEj: "000", informationsGeneralesEGE: { numFinessEge: "750000003", nomEgeLong: "CLINIQUE SANS STATUT" } }),
+			finessLine({ statutJuridiqueEj: "000" }),
+		));
+
+		assert.deepEqual(facilities.map((facility) => [facility.finess, facility.kind]), [["750000002", "hospital"], ["750000001", "health-centre"]]);
+		assert.deepEqual(unsorted.map((site) => [site.finess, site.name, site.status]), [["750000003", "CLINIQUE SANS STATUT", "000"]]);
 	});
 
 	it("says at which line a line that is not JSON stops the read", async () =>
@@ -134,7 +147,7 @@ describe("geocoding requests", () =>
 			rppsLine({ "Identifiant PP": "10000000002", "Code profession": "28" }),
 			rppsLine({ "Identifiant PP": "10000000003", "Libellé Voie (coord. structure)": "AUTRE" }),
 		));
-		const facilities = await readFacilities(lines(finessLine()));
+		const { facilities } = await readFacilities(lines(finessLine()));
 
 		return { practices, facilities };
 	}

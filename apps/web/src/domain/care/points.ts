@@ -1,7 +1,7 @@
 import { parisDistrict } from "./address.ts";
 import { FACILITY_CATEGORIES } from "./finess.ts";
 import { addressKey, type Place } from "./geocode.ts";
-import type { Facility, FacilityKind, Position, Practice, Profession } from "./types.ts";
+import type { Facility, FacilityKind, Position, Practice, Profession, Sector } from "./types.ts";
 
 /** A door where practitioners of one profession work: how many, never who. */
 export type SpecialistPoint = {
@@ -18,7 +18,7 @@ export type SpecialistPoint = {
 export type FacilityPoint = {
 	kind: FacilityKind;
 	name: string;
-	/** Category label of the TRE_R66 table, as the page shows it. */
+	/** Category label of the TRE_R66 table and who runs the site, as the page shows them. */
 	category: string;
 	address: string;
 	district: number;
@@ -38,7 +38,22 @@ export type GatheredPoints = {
 };
 
 /** The kinds of points, in the order the map lists them in a district. */
-export const KIND_ORDER: readonly CarePoint["kind"][] = ["hospital", "health-centre", "dentist", "optician", "audiologist"];
+export const KIND_ORDER: readonly CarePoint["kind"][] = ["hospital", "clinic", "health-centre", "dentist", "optician", "audiologist"];
+
+/** Who runs a site, in the words written after its category. */
+const SECTOR_WORDS: Readonly<Record<Sector, string>> = {
+	public: "public",
+	"non-profit": "privé à but non lucratif",
+	commercial: "privé",
+};
+
+/** The category of a site as the page shows it: "Centre hospitalier, public", or the category alone when no one knows who runs it. */
+function categoryOf(facility: Facility): string
+{
+	const label = FACILITY_CATEGORIES[facility.category]?.label ?? facility.category;
+
+	return facility.sector === null ? label : `${label}, ${SECTOR_WORDS[facility.sector]}`;
+}
 
 // Five decimals keep the door (about a metre) and drop digits that only weigh on the file.
 function rounded(value: number): number
@@ -126,7 +141,7 @@ export function gatherPoints(input: {
 		points.push({
 			kind: facility.kind,
 			name: facility.name,
-			category: FACILITY_CATEGORIES[facility.category]?.label ?? facility.category,
+			category: categoryOf(facility),
 			address: place?.label ?? `${facility.street}, ${facility.postcode} Paris`,
 			district,
 			...located(position),

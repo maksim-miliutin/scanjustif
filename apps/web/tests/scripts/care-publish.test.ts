@@ -45,10 +45,33 @@ async function node(script: string, args: string[]): Promise<Result>
 
 const hasJq = spawnSync("jq", ["--version"]).status === 0;
 
-/** The FINESS+ document as the service publishes it: legal entities, each with its sites. */
-function document(sites: object[]): string
+/** A site as FINESS+ writes it, without the legal status that the filter copies there. */
+function bare(site: object): object
 {
-	return JSON.stringify({ schemaVersion: "1", generatedAt: "2026-12-01", pmej: [{ numFinessEj: "750000000", ege: sites.slice(0, 2) }, { numFinessEj: "690000000", ege: sites.slice(2) }], gco: [], gcc: [] });
+	const { statutJuridiqueEj: _copied, ...rest } = site as Record<string, unknown>;
+
+	return rest;
+}
+
+/**
+ * The FINESS+ document as the service publishes it: two legal entities, the first with the
+ * first two sites, the second with the others, each with its legal status or without one.
+ */
+function document(sites: object[], statuses: readonly (string | undefined)[] = ["60", "60"]): string
+{
+	const entity = (numFinessEj: string, status: string | undefined, ege: object[]) => ({
+		numFinessEj,
+		...(status === undefined ? {} : { informationsGeneralesPMEJ: { numFinessPm: numFinessEj, statutJuridique: status } }),
+		ege: ege.map(bare),
+	});
+
+	return JSON.stringify({
+		schemaVersion: "1",
+		generatedAt: "2026-12-01",
+		pmej: [entity("750000000", statuses[0], sites.slice(0, 2)), entity("690000000", statuses[1], sites.slice(2))],
+		gco: [],
+		gcc: [],
+	});
 }
 
 const site = (changes: Record<string, unknown> = {}, address = {}) => JSON.parse(finessLine(changes, address)) as Record<string, unknown>;
@@ -69,11 +92,21 @@ describe("the filter of FINESS+", { skip: hasJq ? false : "jq is not installed" 
 	const number = site({ informationsGeneralesEGE: { numFinessEge: "750000006" } }, { cogCommune: 75112 });
 	const postal = site({ informationsGeneralesEGE: { numFinessEge: "690000002" }, adresse: [{ usageAdresse: "01", cogCommune: "75101" }, { usageAdresse: "03", ligneQuatre: "1 RUE LOIN", cogCommune: "69123" }] });
 
-	it("keeps the sites that have an address in Paris, one on each line and unchanged", () =>
+	it("keeps the sites that have an address in Paris, one on each line, with the legal status of their entity", () =>
 	{
 		const sites = [site(), lyon, alone, none, number];
 		const lines = cut(document(sites));
 		assert.deepEqual(lines.map((line) => JSON.parse(line)), [sites[0], sites[2], sites[4]]);
+	});
+
+	it("copies on each site the legal status of the entity that runs it, or nothing when the entity has none", () =>
+	{
+		const sites = [site(), site({ informationsGeneralesEGE: { numFinessEge: "750000007" } }), alone];
+		const statuses = (found: string[]) => found.map((line) => (JSON.parse(line) as { statutJuridiqueEj: string }).statutJuridiqueEj);
+
+		assert.deepEqual(statuses(cut(document(sites, ["13", "95"]))), ["13", "13", "95"]);
+		assert.deepEqual(statuses(cut(document(sites, ["13", undefined]))), ["13", "13", ""]);
+		assert.equal(readFinessLine(cut(document([site({ categorieentiteGeographiqueExercice: "365" })], ["95"]))[0]!)?.kind, "clinic");
 	});
 
 	it("leaves out the towns round Paris, whose codes start like those of the city", () =>
@@ -155,23 +188,25 @@ describe("the publication, rehearsed", () =>
 		const out = join(dir, "out");
 
 		// FINESS+: the document, cut by jq when it is there, else as the filter would cut it.
+		// A health centre and a hospital run by an association; a site in Lyon and a clinic run by a company.
 		const sites = [
 			site(),
 			site({ categorieentiteGeographiqueExercice: "355", informationsGeneralesEGE: { numFinessEge: "750000002", nomEgeLong: "HOPITAL FICTIF" } }, { ligneQuatre: "3 RUE PLACEE", cogCommune: "75105", codePostal: "75005" }),
 			site({ informationsGeneralesEGE: { numFinessEge: "690000001" } }, { cogCommune: "69123", codePostal: "69001" }),
+			site({ categorieentiteGeographiqueExercice: "128", informationsGeneralesEGE: { numFinessEge: "750000004", nomEgeLong: "CLINIQUE FICTIVE" } }, { ligneQuatre: "8 RUE CLINIQUE", cogCommune: "75114", codePostal: "75014" }),
 		];
 		const finess = join(dir, "finess.ndjson");
 		if (hasJq)
 		{
-			writeFileSync(join(dir, "finess.json.gz"), gzipSync(document(sites)));
+			writeFileSync(join(dir, "finess.json.gz"), gzipSync(document(sites, ["60", "95"])));
 			const cut = spawnSync("sh", ["-c", `gunzip --stdout "${join(dir, "finess.json.gz")}" | jq --compact-output --from-file "${filter}" > "${finess}"`]);
 			assert.equal(cut.status, 0, String(cut.stderr));
 		}
 		else
 		{
-			writeFileSync(finess, sites.slice(0, 2).map((each) => JSON.stringify(each)).join("\n") + "\n");
+			writeFileSync(finess, [sites[0], sites[1], { ...sites[3], statutJuridiqueEj: "95" }].map((each) => JSON.stringify(each)).join("\n") + "\n");
 		}
-		assert.equal(readFileSync(finess, "utf8").trim().split("\n").length, 2);
+		assert.equal(readFileSync(finess, "utf8").trim().split("\n").length, 3);
 
 		// RPPS: two dentists at one address, an optician and an audiologist at others.
 		const rpps = join(dir, "rpps.txt");
@@ -223,7 +258,7 @@ describe("the publication, rehearsed", () =>
 		}
 		const site92 = await node(publish, ["site", "--dist", dist, "--max-zoom", String(MAX_ZOOM)]);
 		assert.equal(site92.code, 0, site92.stderr);
-		assert.match(site92.stdout, /^site .* MB; 5 points \(FINESS\+ 2026-10, RPPS 2026-12-05\); archive .* MB$/m);
+		assert.match(site92.stdout, /^site .* MB; 6 points \(FINESS\+ 2026-10, RPPS 2026-12-05\); archive .* MB$/m);
 
 		// Nothing of the directories is in what leaves: not a name, not a firm, not a number of RPPS.
 		const leaving = readFileSync(join(dist, "care/care-points.json"), "utf8");
@@ -232,7 +267,7 @@ describe("the publication, rehearsed", () =>
 			assert.ok(!leaving.includes(secret), secret);
 		}
 		const read = parseCareFile(JSON.parse(leaving)).points;
-		assert.deepEqual(read.map((point) => point.kind).sort(), ["audiologist", "dentist", "health-centre", "hospital", "optician"]);
+		assert.deepEqual(read.map((point) => point.kind).sort(), ["audiologist", "clinic", "dentist", "health-centre", "hospital", "optician"]);
 		const dentists = read.find((point) => point.kind === "dentist");
 		assert.ok(dentists?.kind === "dentist" && dentists.count === 2, "two dentists share one address");
 
@@ -270,7 +305,7 @@ describe("the publication, rehearsed", () =>
 		{
 			const live = await node(publish, ["live", "--site", `${host.url}/scanjustif/`]);
 			assert.equal(live.code, 0, live.stderr);
-			assert.match(live.stdout, /care\/care-points\.json: 5 points, FINESS\+ 2026-10, RPPS 2026-12-05\ncare\/paris\.pmtiles: 206 for 100 bytes/);
+			assert.match(live.stdout, /care\/care-points\.json: 6 points, FINESS\+ 2026-10, RPPS 2026-12-05\ncare\/paris\.pmtiles: 206 for 100 bytes/);
 		}
 		finally
 		{

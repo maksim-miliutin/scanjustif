@@ -8,7 +8,8 @@ export const KIND_CHOICES: readonly { kind: CarePoint["kind"]; label: string }[]
 	{ kind: "dentist", label: "Chirurgiens-dentistes" },
 	{ kind: "optician", label: "Opticiens-lunetiers" },
 	{ kind: "audiologist", label: "Audioprothésistes" },
-	{ kind: "hospital", label: "Hôpitaux et cliniques" },
+	{ kind: "hospital", label: "Hôpitaux" },
+	{ kind: "clinic", label: "Cliniques" },
 	{ kind: "health-centre", label: "Centres de santé" },
 ];
 

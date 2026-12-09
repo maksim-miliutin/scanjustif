@@ -22,6 +22,7 @@ const CENTRE: Facility = {
 	name: "CENTRE DE SANTE FICTIF",
 	category: "124",
 	kind: "health-centre",
+	sector: "non-profit",
 	street: "12 bis RUE FICTIVE",
 	postcode: "75015",
 	citycode: "75115",
@@ -135,12 +136,29 @@ describe("sites on the map", () =>
 		assert.deepEqual(points, [{
 			kind: "health-centre",
 			name: "CENTRE DE SANTE FICTIF",
-			category: "Centre de santé",
+			category: "Centre de santé, privé à but non lucratif",
 			address: "12 bis Rue Fictive 75015 Paris",
 			district: 15,
 			lat: 48.84123,
 			lon: 2.30123,
 		}]);
+	});
+
+	it("says who runs a site after its category, and nothing when it is not known", () =>
+	{
+		const category = (facility: Facility) => (gatherPoints({ practices: [], facilities: [facility], places: new Map() }).points[0] as { category: string }).category;
+
+		assert.equal(category({ ...CENTRE, category: "355", kind: "hospital", sector: "public" }), "Centre hospitalier, public");
+		assert.equal(category({ ...CENTRE, category: "365", kind: "hospital", sector: "non-profit" }), "Établissement de soins pluridisciplinaire, privé à but non lucratif");
+		assert.equal(category({ ...CENTRE, category: "128", kind: "clinic", sector: "commercial" }), "Établissement de soins chirurgicaux, privé");
+		assert.equal(category({ ...CENTRE, sector: null }), "Centre de santé");
+	});
+
+	it("keeps the kind of a clinic", () =>
+	{
+		const { points } = gatherPoints({ practices: [], facilities: [{ ...CENTRE, category: "128", kind: "clinic", sector: "commercial" }], places: new Map() });
+
+		assert.equal(points[0]?.kind, "clinic");
 	});
 
 	it("writes the address itself when the address base did not find it", () =>
@@ -182,7 +200,7 @@ describe("sites on the map", () =>
 
 describe("order of the points", () =>
 {
-	it("goes by district, then hospitals, health centres, dentists, opticians, hearing aids, then address", () =>
+	it("goes by district, then hospitals, clinics, health centres, dentists, opticians, hearing aids, then address", () =>
 	{
 		const door = (id: string, label: string): Place => ({ id, label, position: { lat: 48.86, lon: 2.35 } });
 		const { points } = gatherPoints({
@@ -193,7 +211,8 @@ describe("order of the points", () =>
 				{ person: "4", profession: "optician", street: "1 Rue É", postcode: "75020", citycode: "75120" },
 			],
 			facilities: [
-				{ ...CENTRE, finess: "750000002", name: "HOPITAL FICTIF", category: "355", kind: "hospital", street: "5 Rue H", postcode: "75020", citycode: "75120" },
+				{ ...CENTRE, finess: "750000002", name: "HOPITAL FICTIF", category: "355", kind: "hospital", sector: "public", street: "5 Rue H", postcode: "75020", citycode: "75120" },
+				{ ...CENTRE, finess: "750000003", name: "CLINIQUE FICTIVE", category: "128", kind: "clinic", sector: "commercial", street: "6 Rue K", postcode: "75001", citycode: "75101" },
 				{ ...CENTRE, street: "3 Rue C", postcode: "75001", citycode: "75101" },
 			],
 			places: places(
@@ -205,6 +224,7 @@ describe("order of the points", () =>
 		});
 
 		assert.deepEqual(points.map((point: CarePoint) => `${point.district} ${point.kind} ${point.address}`), [
+			"1 clinic 6 Rue K, 75001 Paris",
 			"1 health-centre 3 Rue C, 75001 Paris",
 			"1 dentist 1 Rue A 75001 Paris",
 			"1 dentist 9 Rue Z 75001 Paris",

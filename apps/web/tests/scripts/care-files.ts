@@ -75,7 +75,7 @@ const CENTRE_ADDRESS: Address = {
 	},
 };
 
-/** One line of the NDJSON cut from FINESS+: an open health centre in the 15th district. */
+/** One line of the NDJSON cut from FINESS+: an open health centre in the 15th district, run by an association. */
 export function finessLine(changes: Record<string, unknown> = {}, address: Partial<Address> = {}): string
 {
 	return JSON.stringify({
@@ -87,6 +87,8 @@ export function finessLine(changes: Record<string, unknown> = {}, address: Parti
 		categorieentiteGeographiqueExercice: "124",
 		etatObjet: "A",
 		adresse: [{ ...CENTRE_ADDRESS, ...address }],
+		// Copied by the filter from the legal entity: an association.
+		statutJuridiqueEj: "60",
 		...changes,
 	});
 }

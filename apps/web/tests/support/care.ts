@@ -11,6 +11,7 @@ export const CARE_FILE: CareFile = {
 		{ kind: "dentist", count: 1, address: "2 Rue Imaginaire 75011 Paris", district: 11, lat: 48.8576, lon: 2.3792 },
 		{ kind: "optician", count: 1, address: "8 Rue Imaginaire 75011 Paris", district: 11, lat: 48.8581, lon: 2.3799 },
 		{ kind: "audiologist", count: 2, address: "9 Rue Imaginaire 75011 Paris", district: 11, lat: 48.8583, lon: 2.3801 },
+		{ kind: "clinic", name: "CLINIQUE FICTIVE", category: "Établissement de soins chirurgicaux, privé", address: "6 Rue Inventée 75020 Paris", district: 20, lat: 48.8639, lon: 2.3979 },
 		{ kind: "health-centre", name: "CENTRE DE SANTE FICTIF", category: "Centre de santé", address: "3 Rue Inventée 75020 Paris", district: 20, lat: 48.8644, lon: 2.3987 },
 		{ kind: "dentist", count: 2, address: "4 Rue Inventée 75020 Paris", district: 20, lat: 48.8651, lon: 2.3994 },
 	],

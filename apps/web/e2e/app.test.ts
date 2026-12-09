@@ -761,7 +761,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await page.getByRole("heading", { name: "Carte des soins, Paris", exact: true }).waitFor();
 			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
 			assert.equal(await page.title(), "Carte des soins, Paris · ScanJustif");
-			await careCount(page, "7 adresses.").waitFor();
+			await careCount(page, "8 adresses.").waitFor();
 
 			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Chirurgiens-dentistes" });
 			await careCount(page, "3 adresses.").waitFor();
@@ -784,9 +784,15 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			]);
 
 			await page.getByLabel("Où ?").selectOption({ label: "1er arrondissement" });
-			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Hôpitaux et cliniques" });
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Hôpitaux" });
 			await careCount(page, "1 adresse.").waitFor();
 			assert.deepEqual(await careRows(page).allInnerTexts(), ["HOPITAL FICTIF\nCentre hospitalier\n1 Rue Fictive 75001 Paris"]);
+
+			// Clinics are a kind of their own, and say who runs them.
+			await page.getByLabel("Où ?").selectOption({ label: "Tous les arrondissements" });
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Cliniques" });
+			await careCount(page, "1 adresse.").waitFor();
+			assert.deepEqual(await careRows(page).allInnerTexts(), ["CLINIQUE FICTIVE\nÉtablissement de soins chirurgicaux, privé\n6 Rue Inventée 75020 Paris"]);
 
 			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Opticiens-lunetiers" });
 			await page.getByLabel("Où ?").selectOption({ label: "20e arrondissement" });
@@ -847,7 +853,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await page.unroute("**/care/care-points.json");
 			await serveCare(page);
 			await button(page, "Réessayer").click();
-			await careCount(page, "7 adresses.").waitFor();
+			await careCount(page, "8 adresses.").waitFor();
 			assert.equal(await alert.count(), 0);
 		}, {}, ["/care/care-points.json"]));
 
@@ -864,13 +870,14 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 				return;
 			}
 
-			await mapShows(page, "7 adresses.").waitFor();
+			await mapShows(page, "8 adresses.").waitFor();
 			assert.equal(await page.locator(".care-map canvas").count(), 1);
 			assert.deepEqual(await page.locator(".care-map .legend li").allInnerTexts(), [
 				"Chirurgiens-dentistes",
 				"Opticiens-lunetiers",
 				"Audioprothésistes",
-				"Hôpitaux et cliniques",
+				"Hôpitaux",
+				"Cliniques",
 				"Centres de santé",
 			]);
 			await button(page, "Zoom avant").waitFor();
@@ -908,7 +915,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 				return;
 			}
 
-			await mapShows(page, "7 adresses.").waitFor();
+			await mapShows(page, "8 adresses.").waitFor();
 			await Promise.all(glyphs);
 			assert.ok(archive.length >= 2, `${archive.length} reads of the archive`);
 			assert.ok(archive.every((range) => /^bytes=\d+-\d+$/.test(range)), `the archive is read whole: ${archive.join(", ")}`);
@@ -936,10 +943,10 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 						return;
 					}
 
-					await mapShows(page, "7 adresses.").waitFor();
+					await mapShows(page, "8 adresses.").waitFor();
 					await page.getByText(MISSING).waitFor();
 					assert.equal(await page.locator(".care-map canvas").count(), 1);
-					await careCount(page, "7 adresses.").waitFor();
+					await careCount(page, "8 adresses.").waitFor();
 				}, {}, ["/care/paris.pmtiles"]);
 			}
 		});
@@ -964,10 +971,10 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 				return;
 			}
 
-			await mapShows(page, "7 adresses.").waitFor();
+			await mapShows(page, "8 adresses.").waitFor();
 
 			// A single address is brought to the middle of the map: a site, with its name and category.
-			await choose("Hôpitaux et cliniques", "1er arrondissement", "1 adresse.");
+			await choose("Hôpitaux", "1er arrondissement", "1 adresse.");
 			await frame.click();
 			await popup.waitFor();
 			assert.equal(await popup.locator("strong").innerText(), "HOPITAL FICTIF");
@@ -989,7 +996,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 			// Nothing found, nothing drawn: a tap in the middle of the map finds no point.
 			await choose("Tous les types", "11e arrondissement", "3 adresses.");
-			await choose("Tous les types", "20e arrondissement", "2 adresses.");
+			await choose("Tous les types", "20e arrondissement", "3 adresses.");
 			await choose("Opticiens-lunetiers", "20e arrondissement", "Aucune adresse.");
 			await frame.click();
 			assert.equal(await popup.count(), 0);
@@ -1005,7 +1012,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await documentLink(page, "Carte des soins, Paris").click();
 			if (await canDraw(page))
 			{
-				await mapShows(page, "7 adresses.").waitFor();
+				await mapShows(page, "8 adresses.").waitFor();
 				assert.ok((await fetched()).length >= 2, "the page and its worker are not fetched");
 			}
 
@@ -1020,8 +1027,8 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			});
 			await page.reload();
 			await page.getByText(NO_WEBGL).waitFor();
-			await careCount(page, "7 adresses.").waitFor();
-			assert.equal(await careRows(page).count(), 7);
+			await careCount(page, "8 adresses.").waitFor();
+			assert.equal(await careRows(page).count(), 8);
 			assert.equal(await page.locator(".care-map").count(), 0);
 			assert.deepEqual(await fetched(), [], "a browser without WebGL 2 fetches the map");
 		}));
@@ -1030,21 +1037,21 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		{
 			await serveCare(page, crowdedCareFile(3));
 			await documentLink(page, "Carte des soins, Paris").click();
-			await careCount(page, "10 adresses.").waitFor();
+			await careCount(page, "11 adresses.").waitFor();
 			const drawn = await canDraw(page);
 			if (drawn)
 			{
-				await mapShows(page, "10 adresses.").waitFor();
+				await mapShows(page, "11 adresses.").waitFor();
 				const frame = await page.locator(".care-map .frame").boundingBox();
 				assert.ok(frame !== null && frame.x >= 0 && frame.x + frame.width <= 320, "the map is wider than the screen");
 			}
 			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the list scrolls sideways");
 
 			await page.getByLabel("Où ?").selectOption({ label: "20e arrondissement" });
-			await careCount(page, "2 adresses.").waitFor();
+			await careCount(page, "3 adresses.").waitFor();
 			if (drawn)
 			{
-				await mapShows(page, "2 adresses.").waitFor();
+				await mapShows(page, "3 adresses.").waitFor();
 			}
 
 			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the filtered list scrolls sideways");

@@ -39,6 +39,7 @@ export const KIND_COLORS: Record<Kind, string> = {
 	optician: "#E69F00",
 	audiologist: "#CC79A7",
 	hospital: "#D55E00",
+	clinic: "#56B4E9",
 	"health-centre": "#009E73",
 };
 

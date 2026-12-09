@@ -112,7 +112,7 @@ describe("checkLive", () =>
 		{
 			const found = await checkLive(url, options);
 			assert.equal(found.length, 2);
-			assert.match(found[0]!, /^care\/care-points\.json: 7 points, FINESS\+ 2026-12, RPPS 2026-12-05$/);
+			assert.match(found[0]!, /^care\/care-points\.json: 8 points, FINESS\+ 2026-12, RPPS 2026-12-05$/);
 			assert.match(found[1]!, /^care\/paris\.pmtiles: 206 for 100 bytes, 0\.0 MB in all$/);
 		});
 	});

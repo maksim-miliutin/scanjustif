@@ -44,7 +44,7 @@ function readPoint(value: unknown): CarePoint | null
 		return null;
 	}
 
-	if (kind === "hospital" || kind === "health-centre")
+	if (kind === "hospital" || kind === "clinic" || kind === "health-centre")
 	{
 		const { name, category } = found;
 
