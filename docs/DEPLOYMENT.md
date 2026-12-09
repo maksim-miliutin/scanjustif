@@ -60,7 +60,7 @@ Le site reste alors celui d’avant : `publish` ne démarre pas.
 | `find the files…` | data.gouv.fr ne répond pas, ou le jeu a changé de forme (« no monthly snapshot », « no longer in its dataset ») | Relancer ; si le message persiste, corriger `scripts/care-sources.ts` |
 | `download RPPS` | Fichier coupé ou page d’erreur | Relancer |
 | `look the addresses up…` | Le service a refusé le formulaire (le texte de sa réponse est dans l’erreur), ou il est en panne | Relancer ; si le refus est le même, vérifier les paramètres dans `scripts/care-geocode.ts` |
-| `build the points…` | Un arrêt de la préparation (voir CARE-MAP.md, « Arrêts ») | Lire le message : il dit la ligne ou le type en cause |
+| `build the points…` | Un arrêt de la préparation (voir CARE-MAP.md, « Arrêts ») | Lire le message : il dit la ligne ou le type en cause. « hospitals and clinics have no known legal status » : comparer `scripts/finess-paris.jq` au schéma de FINESS+ (le statut juridique de l’entité a peut-être changé de place) |
 | `cut Paris…` | Construction de Protomaps absente ou plus vieille d’une semaine | Relancer sans `protomaps_build` |
 | `check the archive…` | Archive trop lourde, zoom trop bas, couches absentes | Choisir un `max_zoom` plus bas, ou lire le problème nommé |
 | `check the site…` | Fichier de trop dans `care/`, site de plus de 900 Mo | Lire le problème nommé |

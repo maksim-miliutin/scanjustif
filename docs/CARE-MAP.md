@@ -3,7 +3,7 @@
 ## Ce que contiendra la carte
 
 Les chirurgiens-dentistes, opticiens-lunetiers et audioprothésistes qui soignent à
-Paris, les hôpitaux et cliniques, les centres et maisons de santé. Pour un
+Paris, les hôpitaux, les cliniques, les centres et maisons de santé. Pour un
 professionnel, la carte donne sa profession et l’adresse de son cabinet, jamais son
 nom ni celui du cabinet : un point dit « 3 chirurgiens-dentistes » à une adresse.
 Un établissement garde son nom, qui est celui d’une structure.
@@ -20,13 +20,14 @@ publication (flux de travail `deploy`), la page qui les liste et la carte qui le
 | Source | Éditeur | Licence | Ce qui est lu |
 | --- | --- | --- | --- |
 | Annuaire Santé, extraction en libre accès RPPS, fichier `ps-libreacces-personne-activite.txt` | Agence du numérique en santé, sur data.gouv.fr | Licence Ouverte 2.0 | Identifiant PP, profession, genre d’activité, adresse de la structure |
-| FINESS+, jeu « FINESS - Structures », instantané mensuel JSON | Agence du numérique en santé, sur data.gouv.fr | Licence Ouverte 2.0 | Numéro FINESS, nom, catégorie, état, adresse géographique, coordonnées |
+| FINESS+, jeu « FINESS - Structures », instantané mensuel JSON | Agence du numérique en santé, sur data.gouv.fr | Licence Ouverte 2.0 | Numéro FINESS, nom, catégorie, état, adresse géographique, coordonnées ; statut juridique de l’entité qui gère le site |
 | Géocodeur de la Géoplateforme (`data.geopf.fr/geocodage/search/csv`) | IGN, Base Adresse Nationale | Licence Ouverte 2.0 | Position et libellé d’une adresse |
 | Fond de carte Protomaps | Données OpenStreetMap | ODbL, mention « © OpenStreetMap contributors » toujours visible | Plan de Paris |
 
 Le schéma de FINESS+ est publié par l’ANS dans le dépôt `ansforge/finess`
 (`schema-structures-v1.json`). Les catégories sont celles de la table TRE_R66 de la
-nomenclature NOS, mise à jour le 2 novembre 2026.
+nomenclature NOS, mise à jour le 2 novembre 2026, et les statuts juridiques ceux de la
+table TRE_R400 (`smt.esante.gouv.fr/fhir/CodeSystem/tre-r400-finess-statut-juridique`).
 
 ## Professionnels (RPPS)
 
@@ -64,12 +65,29 @@ le tableau ci-dessous et si son adresse géographique (usage `03`, « adresse
 géographique du lieu d’exercice », table TRE_R377) est dans Paris. Une adresse
 postale ou d’accueil seule ne suffit pas.
 
-| Sur la carte | Catégories |
-| --- | --- |
-| Hôpitaux et cliniques | 101, 106, 114, 122, 128, 129, 131, 355, 365 |
-| Centres de santé | 124 centre de santé, 125 centre de santé dentaire, 603 maison de santé |
+| Sur la carte | Catégories | Statut juridique de l’entité |
+| --- | --- | --- |
+| Hôpitaux | 101, 106, 114, 122, 128, 129, 131, 355, 365 | Public (groupe 1000 : 01 à 08, 10 à 30) ou privé à but non lucratif (groupe 2100 : 40 à 52, 60 à 66, 89) |
+| Cliniques | Les mêmes | Privé à caractère commercial (groupe 2200 : 70 à 80, 85 à 88, 91, 93, 95) |
+| Centres de santé | 124 centre de santé, 125 centre de santé dentaire, 603 maison de santé | Tous |
 
-La carte affiche le libellé officiel de la catégorie. La catégorie 355 (centre
+Le statut juridique n’est pas sur l’EGE mais sur l’entité juridique qui la gère
+(`pmej[].informationsGeneralesPMEJ.statutJuridique`) : `finess-paris.jq` le recopie sur
+chaque EGE dans un champ à lui, `statutJuridiqueEj`, vide si l’entité n’en donne pas.
+Un hôpital public ou d’une fondation (Hôpital Foch, Institut Curie) est donc un hôpital,
+une société (S.A.S., S.A.R.L., S.A.) une clinique. Les espaces autour du code sont
+ignorés.
+
+Un site de ces neuf catégories dont le statut ne dit ni l’un ni l’autre (`000` « en
+cours de vérification », 90 « organisme de droit étranger », vide, inconnu) n’est pas
+sur la carte : il serait faux de l’appeler hôpital ou clinique. Le rapport de
+préparation le liste (`unsorted`, avec le statut lu). Un centre de santé reste un centre
+de santé, même sans statut connu.
+
+La carte affiche le libellé officiel de la catégorie, suivi de qui gère le site :
+« Centre hospitalier, public », « Établissement de soins pluridisciplinaire, privé à but
+non lucratif », « Établissement de soins chirurgicaux, privé ». Sans statut connu, le
+libellé seul. La catégorie 355 (centre
 hospitalier) regroupe à Paris surtout des sites de psychiatrie ; elle est gardée.
 Les soins de suite (109), les longs séjours (362), l’imagerie (698), les pharmacies
 et les laboratoires ne sont pas sur la carte.
@@ -101,7 +119,7 @@ rapport de préparation : le nombre d’activités et la liste des établissemen
 
 ## Ordre
 
-Les points sont rangés par arrondissement, puis hôpitaux et cliniques, centres de
+Les points sont rangés par arrondissement, puis hôpitaux, cliniques, centres de
 santé, chirurgiens-dentistes, opticiens, audioprothésistes, puis par adresse, le
 numéro 9 avant le numéro 10.
 
@@ -126,11 +144,12 @@ sont donnés, les réponses du géocodeur aussi. `--rpps` est l’extraction RPP
      l’extraction RPPS et le mois de l’instantané FINESS+) et `points` ;
    - `care-report.json`, le journal de la publication : lignes lues, adresses envoyées
      et placées, points par type, activités et établissements laissés hors de la
-     carte. Il n’est pas publié.
+     carte, hôpitaux et cliniques sans statut connu (`unsorted`). Il n’est pas publié.
 
 Un point de professionnel a `kind` (`dentist`, `optician` ou `audiologist`), `count`,
-`address`, `district`, `lat` et `lon`. Un point d’établissement a `kind` (`hospital` ou
-`health-centre`), `name`, `category`, `address`, `district`, `lat` et `lon`.
+`address`, `district`, `lat` et `lon`. Un point d’établissement a `kind` (`hospital`,
+`clinic` ou `health-centre`), `name`, `category` (le libellé et qui gère le site),
+`address`, `district`, `lat` et `lon`.
 
 ### Arrêts
 
@@ -142,8 +161,10 @@ vide :
 - une ligne de FINESS+ n’est pas du JSON ;
 - une réponse du géocodeur manque, ou n’a pas autant de lignes que sa requête ;
 - le géocodeur a trouvé moins de la moitié des adresses envoyées ;
-- un type de point (hôpital, centre de santé, dentiste, opticien, audioprothésiste)
-  n’aurait aucun point ;
+- plus d’un hôpital ou d’une clinique sur vingt n’a pas de statut juridique connu : le
+  filtre ou le fichier a sans doute changé, le message donne les statuts lus ;
+- un type de point (hôpital, clinique, centre de santé, dentiste, opticien,
+  audioprothésiste) n’aurait aucun point ;
 - une date n’est pas de la forme `2026-12` ou `2026-12-05`.
 
 ## Publication
@@ -155,7 +176,7 @@ garde rien dans git.
 | Script | Rôle |
 | --- | --- |
 | `care-sources.ts` | Trouve dans l’API de data.gouv.fr l’instantané mensuel le plus récent de FINESS+ (`finess-structures-mensuel-AAAAMM.json.gz`, date `AAAA-MM`) et le fichier RPPS (par son identifiant, date de sa dernière modification). Ne prend qu’une adresse de `static.data.gouv.fr`, que le shell ne peut pas lire comme autre chose. Choisit la construction de Protomaps : le jour demandé, sinon le plus récent de la semaine qu’elle garde, en partant d’aujourd’hui. |
-| `finess-paris.jq` | Coupe le fichier FINESS+ (un seul document, environ 540 Mo décompressé) en une structure par ligne, celles qui ont une adresse à Paris. Le choix des catégories, de l’état et de l’adresse d’usage reste au script de préparation. Mesuré sur un fichier inventé de 540 Mo : 2 Go de mémoire, 8 secondes. |
+| `finess-paris.jq` | Coupe le fichier FINESS+ (un seul document, environ 540 Mo décompressé) en une structure par ligne, celles qui ont une adresse à Paris, chacune avec le statut juridique de son entité (`statutJuridiqueEj`). Le choix des catégories, de l’état et de l’adresse d’usage reste au script de préparation. Mesuré sur un fichier inventé de 540 Mo : 2 Go de mémoire, 8 secondes. |
 | `care-geocode.ts` | Envoie chaque `request-NN.csv` au géocodeur (formulaire `data`, `columns=street`, `postcode=postcode`, `citycode=citycode`), reprend après une réponse « occupé » ou « trop de requêtes », s’arrête sur un refus en disant ce que le service a répondu, et refuse une réponse qui n’est pas un CSV géocodé. Les limites du service (UTF-8, moins de 50 Mo ou 200 000 lignes, 50 requêtes par seconde) sont très au-dessus de quelques centaines de lignes par arrondissement, envoyées l’une après l’autre. |
 | `care-archive.ts` | Lit l’archive comme le fera la carte (en-tête, métadonnées, tuile du milieu de Paris) et refuse : des tuiles qui ne sont pas vectorielles, une archive vide ou de plus de 150 Mo, un premier zoom au-dessus de 9, un dernier zoom plus bas que demandé, un cadre qui ne couvre pas Paris, une tuile du milieu de Paris sans la terre (`earth`) ou les rues (`roads`). Elle note, sans refuser, les couches du style que les métadonnées ne listent pas. |
 | `care-site.ts` | Vérifie le site construit avec `care/` : `care-points.json` lu par le code de la page (`parseCareFile`), l’archive comme ci-dessus, rien d’autre dans `care/` que le fichier, l’archive et les polices, un site de moins de 900 Mo (Pages en accepte 1 Go). |
@@ -231,7 +252,9 @@ les mêmes que celles de la liste. Elle est la lecture rapide ; la liste reste c
   puis un cercle par adresse. La couleur dit le type (palette d’Okabe et Ito, lisible pour
   les yeux daltoniens) ; la taille dit le nombre de professionnels à l’adresse (1, 2 ou 3,
   4 ou plus) ; hôpitaux, cliniques et centres de santé sont plus grands, dessinés
-  au-dessus, et un contour sombre cerne chaque cercle. `features/care/mapData.ts` fait des
+  au-dessus, et un contour sombre cerne chaque cercle. Les hôpitaux (#D55E00, vermillon) et
+  les cliniques (#56B4E9, bleu ciel), cercles de même taille, ont deux couleurs éloignées de
+  la palette, pas deux nuances d’une même. `features/care/mapData.ts` fait des
   points les objets que la carte lit, avec le titre, l’adresse et la catégorie, sans autre
   champ.
 - Le fond de carte (`features/care/mapFlavor.ts`) part de la déclinaison la plus claire du
