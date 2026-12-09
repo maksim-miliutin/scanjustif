@@ -73,6 +73,32 @@ d’octets (réponse 200 au lieu de 206). Dans ce dernier cas, la carte garde se
 une feuille unie et la page le dit : il faut alors héberger `paris.pmtiles` ailleurs. À la
 main, `curl -r 0-99 -I https://scanjustif.org/care/paris.pmtiles` doit répondre 206.
 
+Chaque réponse refusée est suivie de ceux qui ont répondu, tirés de ses en-têtes :
+`server`, `cf-mitigated`, `cf-ray`, `x-github-request-id`. Le job se présente sous le nom
+`scanjustif-deploy-check`.
+
+| Ce que dit le job | Ce que cela veut dire | Que faire |
+| --- | --- | --- |
+| `answers 404` | Le nouveau site n’a pas encore atteint les serveurs, ou le fichier n’a pas été publié | Le job reprend six fois, à 15 secondes d’écart ; sinon relancer `live` (`Re-run failed jobs`) |
+| `answers 403 (server: cloudflare, cf-mitigated: challenge, …)` | Cloudflare, qui est devant le site, prend la machine de GitHub pour un robot et lui demande une épreuve. Les fichiers, eux, sont publiés | Voir ci-dessous |
+| `answers 403 (server: GitHub.com, …)` | Le refus vient de GitHub Pages | Lire `x-github-request-id` et regarder la page d’état de GitHub |
+| `answers 403` sans rien entre parenthèses | Un intermédiaire sans en-tête connu | Faire la demande à la main, depuis un autre ordinateur |
+
+#### Le refus de Cloudflare
+
+Un visiteur normal n’a pas d’épreuve : on le voit en demandant à la main, depuis son
+ordinateur, `curl.exe -s -D - -o NUL -r 0-99 https://scanjustif.org/care/paris.pmtiles`.
+La première ligne doit être `HTTP/1.1 206`. Si l’ordinateur obtient 206 et le job 403, la
+carte marche pour les visiteurs et c’est seulement la vérification qui est refusée.
+
+Cloudflare propose, dans le tableau de bord du domaine, `Security`, `Settings`, filtre
+`Bot traffic`, le réglage `Bot fight mode`. Sur l’offre gratuite, une règle personnalisée
+ne peut pas le contourner : il faut l’éteindre pour tout le domaine, ou passer à une offre
+payante (`Super Bot Fight Mode`), ou encore passer les enregistrements `A` et `CNAME` de la
+page « Le domaine » en `DNS only` (nuage gris), ce qui retire Cloudflare du chemin : GitHub
+Pages sert déjà le site par son propre réseau. Ce choix revient au propriétaire du
+domaine : le job ne le fait pas.
+
 ### À la première publication
 
 Les tailles ne sont pas mesurées avant : lire le résumé du job (poids de l’archive en

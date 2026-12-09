@@ -140,6 +140,27 @@ describe("checkLive", () =>
 		}
 	});
 
+	it("says what it is on both requests, as a check of this site and not as a browser", async () =>
+	{
+		const agents: (string | undefined)[] = [];
+		const inner = handler();
+		const server = await serve((request, response) =>
+		{
+			agents.push(request.headers["user-agent"]);
+
+			return inner(request, response);
+		});
+		try
+		{
+			await checkLive(server.url, options);
+			assert.deepEqual(agents, ["scanjustif-deploy-check", "scanjustif-deploy-check"]);
+		}
+		finally
+		{
+			await server.close();
+		}
+	});
+
 	it("tries again while the new site reaches the servers, and waits between the tries", async () =>
 	{
 		await against({ notYet: 2 }, async (url) =>

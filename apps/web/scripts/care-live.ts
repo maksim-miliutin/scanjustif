@@ -9,6 +9,9 @@ const MAGIC = "PMTiles";
 /** How many bytes the check asks of the archive: its header is 127. */
 const PROBE_LENGTH = 100;
 
+/** What the check calls itself: a service in front of the site can tell it from a browser, and the log of the site shows what asked. */
+const AGENT = "scanjustif-deploy-check";
+
 /** The headers that say who answered: the host of the site, or a service that stands in front of it. */
 const ANSWERERS = ["server", "cf-mitigated", "cf-ray", "x-github-request-id"] as const;
 
@@ -34,7 +37,7 @@ const CHALLENGE = "cf-mitigated: challenge";
 
 async function pointsFile(fetcher: Fetch, base: URL): Promise<string>
 {
-	const response = await fetcher(new URL("care/care-points.json", base).href);
+	const response = await fetcher(new URL("care/care-points.json", base).href, { headers: { "user-agent": AGENT } });
 	if (response.status !== 200)
 	{
 		await response.body?.cancel();
@@ -53,7 +56,7 @@ async function pointsFile(fetcher: Fetch, base: URL): Promise<string>
 // The map reads the archive by ranges of bytes: a host that sends the whole file, or no file, leaves the map without its background.
 async function archiveRanges(fetcher: Fetch, base: URL): Promise<string>
 {
-	const response = await fetcher(new URL("care/paris.pmtiles", base).href, { headers: { range: `bytes=0-${PROBE_LENGTH - 1}` } });
+	const response = await fetcher(new URL("care/paris.pmtiles", base).href, { headers: { range: `bytes=0-${PROBE_LENGTH - 1}`, "user-agent": AGENT } });
 	if (response.status !== 206)
 	{
 		await response.body?.cancel();
