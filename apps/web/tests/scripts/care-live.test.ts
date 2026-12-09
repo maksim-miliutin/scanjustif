@@ -249,6 +249,18 @@ describe("checkLive", () =>
 			});
 		});
 
+		it("does not blame the ranges for a refusal or a missing file", async () =>
+		{
+			await against({ refusal: challenge }, async (url) =>
+			{
+				await assert.rejects(checkLive(url, options), (error: Error) => !/does not serve ranges/.test(error.message));
+			});
+			await against({ notYet: 99 }, async (url) =>
+			{
+				await assert.rejects(checkLive(url, options), (error: Error) => /care\/paris\.pmtiles answers 404 to a request of 100 bytes, 206 was expected$/m.test(error.message) && !/does not serve ranges/.test(error.message));
+			});
+		});
+
 		it("names the edge of GitHub when the refusal comes from there, and gives no hint about Cloudflare", async () =>
 		{
 			await against({ refusal: { status: 403, headers: { server: "GitHub.com", "x-github-request-id": "ABCD:1234:5678" } } }, async (url) =>

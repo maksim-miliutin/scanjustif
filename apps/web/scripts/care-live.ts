@@ -60,7 +60,9 @@ async function archiveRanges(fetcher: Fetch, base: URL): Promise<string>
 	if (response.status !== 206)
 	{
 		await response.body?.cancel();
-		throw new Error(`care/paris.pmtiles answers ${response.status}${answeredBy(response)} to a request of ${PROBE_LENGTH} bytes, 206 was expected: the host does not serve ranges`);
+		// Only a whole file sent for a range says that the host does not serve ranges: a refusal or a missing file says nothing of them.
+		const cause = response.status === 200 ? ": the host does not serve ranges" : "";
+		throw new Error(`care/paris.pmtiles answers ${response.status}${answeredBy(response)} to a request of ${PROBE_LENGTH} bytes, 206 was expected${cause}`);
 	}
 
 	const range = /^bytes 0-(\d+)\/(\d+)$/.exec(response.headers.get("content-range") ?? "");
