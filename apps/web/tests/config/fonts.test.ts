@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, it } from "node:test";
 
 const css = readFileSync(new URL("../../src/styles.css", import.meta.url), "utf8");
@@ -13,17 +13,25 @@ describe("fonts", () =>
 		assert.doesNotMatch(css, /url\(\s*["']?(https?:)?\/\//);
 		for (const face of faces)
 		{
-			const source = /url\("\.\/(fonts\/[a-z0-9-]+\.woff)"\)/.exec(face)?.[1];
+			const source = /url\("\.\/(fonts\/[a-z0-9-]+\.woff2)"\) format\("woff2"\)/.exec(face)?.[1];
 			assert.ok(source !== undefined, face);
 			assert.ok(statSync(new URL(`../../src/${source}`, import.meta.url)).size < 80_000, source);
 			assert.match(face, /font-display:\s*swap/);
 		}
 	});
 
+	it("are the ones the page asks for, and no others are left in the folder", () =>
+	{
+		const used = new Set(faces.map((face) => /url\("\.\/fonts\/([^"]+)"\)/.exec(face)?.[1]));
+		assert.deepEqual(readdirSync(new URL("../../src/fonts/", import.meta.url)).sort(), [...used].sort());
+		assert.match(css, /:root\s*\{[^}]*font-family:\s*"Atkinson Hyperlegible Next"/);
+	});
+
 	it("are published with the licence of their family", () =>
 	{
 		const families = new Set(faces.map((face) => /font-family:\s*"([^"]+)"/.exec(face)?.[1] ?? ""));
-		assert.deepEqual([...families].sort(), ["Bitter", "Fira Sans"]);
+		// Titles in a grotesque with character; text, fields and figures in a face drawn to tell 0 from O and 1 from l.
+		assert.deepEqual([...families].sort(), ["Atkinson Hyperlegible Next", "Bricolage Grotesque"]);
 		for (const family of families)
 		{
 			const licence = new URL(`../../public/fonts/OFL-${family.toLowerCase().replaceAll(" ", "-")}.txt`, import.meta.url);

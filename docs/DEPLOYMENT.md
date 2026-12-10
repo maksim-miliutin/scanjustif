@@ -14,11 +14,12 @@ disponible que pour un dépôt public.
 1. Les changements sont sur `main` et le workflow `check` a réussi.
 2. `Actions`, `deploy`, `Run workflow`, sur la branche `main`. Deux choix, qu’on laisse
    d’ordinaire tels quels :
-   - `protomaps_build` : le jour (`AAAAMMJJ`) de la carte du monde de Protomaps d’où Paris
-     est découpé. Vide, c’est la plus récente de la semaine. Protomaps ne garde ses
+   - `protomaps_build` : le jour (`AAAAMMJJ`) de la carte du monde de Protomaps d’où
+     l’Île-de-France est découpée. Vide, c’est la plus récente de la semaine. Protomaps ne garde ses
      constructions qu’une semaine : un jour plus ancien est refusé.
-   - `max_zoom` : le dernier niveau de zoom de l’archive de tuiles, 15 par défaut. Plus
-     bas, l’archive est plus légère.
+   - `max_zoom` : le dernier niveau de zoom de l’archive de tuiles, 14 par défaut. Plus
+     bas, l’archive est plus légère ; 15 est le plus fin, mais la région entière risque
+     alors de dépasser les 500 Mo admis.
 3. Le job `care` prépare les données de la carte (voir plus bas). Le job `build` vérifie
    les types, lance les tests, construit le site pour son adresse et l’essaie dans
    Chromium et WebKit, puis y ajoute les deux fichiers de la carte et vérifie le site
@@ -37,15 +38,15 @@ après le 1er, quand FINESS+ publie son instantané.
 | Étape | Source | Ce qui est pris |
 | --- | --- | --- |
 | `find the files to download` | API de data.gouv.fr, Protomaps | L’instantané mensuel le plus récent de FINESS+, le fichier des activités RPPS, la construction de Protomaps (celle du jour, sinon la veille, jusqu’à une semaine) |
-| `download FINESS+…` | static.data.gouv.fr | Environ 50 Mo compressés, coupés par `jq` en une structure par ligne, Paris seulement |
+| `download FINESS+…` | static.data.gouv.fr | Environ 50 Mo compressés, coupés par `jq` en une structure par ligne, Île-de-France seulement (avec le statut juridique de l’entité) |
 | `download RPPS` | static.data.gouv.fr | Environ 830 Mo ; moins de 300 Mo arrête le job |
-| `look the addresses up…` | Géocodeur de la Géoplateforme | Une requête par arrondissement, des adresses seulement |
+| `look the addresses up…` | Géocodeur de la Géoplateforme | Une requête par département, des adresses seulement |
 | `build the points…` | | `care-points.json` et `care-report.json` |
-| `install pmtiles`, `cut Paris…` | GitHub (go-pmtiles 1.31.2, somme SHA-256 vérifiée), Protomaps | Seules les tuiles du cadre de Paris sont lues, par plages d’octets |
-| `check the archive…` | | Type, zooms, cadre, couches, poids (150 Mo au plus) |
+| `install pmtiles`, `cut Île-de-France…` | GitHub (go-pmtiles 1.31.2, somme SHA-256 vérifiée), Protomaps | Seules les tuiles du cadre de l’Île-de-France sont lues, par plages d’octets |
+| `check the archive…` | | Type, zooms, cadre, couches, poids (500 Mo au plus) |
 
 Rien de personnel ne sort du job : le fichier RPPS reste sur la machine, et seuls
-`care-points.json` et `paris.pmtiles` vont au site. Le dépôt étant public, l’artefact
+`care-points.json` et `region.pmtiles` vont au site. Le dépôt étant public, l’artefact
 `care-log` (30 jours : `care-report.json`, `archive.json`, `sources.txt`) peut être lu par
 tout compte GitHub ; les tests s’assurent qu’aucun nom ni numéro RPPS n’est dans ce que le
 job écrit. Le résumé du job donne les dates des sources, le nombre de points, la part des
@@ -60,7 +61,7 @@ Le site reste alors celui d’avant : `publish` ne démarre pas.
 | `find the files…` | data.gouv.fr ne répond pas, ou le jeu a changé de forme (« no monthly snapshot », « no longer in its dataset ») | Relancer ; si le message persiste, corriger `scripts/care-sources.ts` |
 | `download RPPS` | Fichier coupé ou page d’erreur | Relancer |
 | `look the addresses up…` | Le service a refusé le formulaire (le texte de sa réponse est dans l’erreur), ou il est en panne | Relancer ; si le refus est le même, vérifier les paramètres dans `scripts/care-geocode.ts` |
-| `build the points…` | Un arrêt de la préparation (voir CARE-MAP.md, « Arrêts ») | Lire le message : il dit la ligne ou le type en cause. « hospitals and clinics have no known legal status » : comparer `scripts/finess-paris.jq` au schéma de FINESS+ (le statut juridique de l’entité a peut-être changé de place) |
+| `build the points…` | Un arrêt de la préparation (voir CARE-MAP.md, « Arrêts ») | Lire le message : il dit la ligne ou le type en cause. « hospitals and clinics have no known legal status » : comparer `scripts/finess-region.jq` au schéma de FINESS+ (le statut juridique de l’entité a peut-être changé de place) |
 | `cut Paris…` | Construction de Protomaps absente ou plus vieille d’une semaine | Relancer sans `protomaps_build` |
 | `check the archive…` | Archive trop lourde, zoom trop bas, couches absentes | Choisir un `max_zoom` plus bas, ou lire le problème nommé |
 | `check the site…` | Fichier de trop dans `care/`, site de plus de 900 Mo | Lire le problème nommé |
@@ -70,8 +71,8 @@ Le site reste alors celui d’avant : `publish` ne démarre pas.
 
 Il dit lequel des deux fichiers manque, ou que l’hébergement ne sert pas les plages
 d’octets (réponse 200 au lieu de 206). Dans ce dernier cas, la carte garde ses cercles sur
-une feuille unie et la page le dit : il faut alors héberger `paris.pmtiles` ailleurs. À la
-main, `curl -r 0-99 -I https://scanjustif.org/care/paris.pmtiles` doit répondre 206.
+une feuille unie et la page le dit : il faut alors héberger `region.pmtiles` ailleurs. À la
+main, `curl -r 0-99 -I https://scanjustif.org/care/region.pmtiles` doit répondre 206.
 
 Chaque réponse refusée est suivie de ceux qui ont répondu, tirés de ses en-têtes :
 `server`, `cf-mitigated`, `cf-ray`, `x-github-request-id`. Le job se présente sous le nom
@@ -87,7 +88,7 @@ Chaque réponse refusée est suivie de ceux qui ont répondu, tirés de ses en-t
 #### Le refus de Cloudflare
 
 Un visiteur normal n’a pas d’épreuve : on le voit en demandant à la main, depuis son
-ordinateur, `curl.exe -s -D - -o NUL -r 0-99 https://scanjustif.org/care/paris.pmtiles`.
+ordinateur, `curl.exe -s -D - -o NUL -r 0-99 https://scanjustif.org/care/region.pmtiles`.
 La première ligne doit être `HTTP/1.1 206`. Si l’ordinateur obtient 206 et le job 403, la
 carte marche pour les visiteurs et c’est seulement la vérification qui est refusée.
 
@@ -101,9 +102,10 @@ domaine : le job ne le fait pas.
 
 ### À la première publication
 
-Les tailles ne sont pas mesurées avant : lire le résumé du job (poids de l’archive en
-zoom 15), regarder la carte sur un téléphone, et ajuster `features/care/mapFlavor.ts` ou
-`max_zoom` si besoin. Les paramètres du formulaire du géocodeur (`data`, `columns`,
+Les tailles ne sont pas mesurées avant : lire le résumé du job (poids de l’archive, nombre
+d’adresses, durée du géocodage), regarder la carte sur un téléphone, et ajuster
+`features/care/mapFlavor.ts` ou `max_zoom` si besoin. Si `check the archive…` dit que
+l’archive pèse plus de 500 Mo, relancer avec `max_zoom` 13. Les paramètres du formulaire du géocodeur (`data`, `columns`,
 `postcode`, `citycode`) viennent de la description d’Addok, le moteur du service : le
 swagger du service n’a pas pu être lu, la première publication le confirmera.
 

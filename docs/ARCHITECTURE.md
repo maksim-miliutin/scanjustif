@@ -223,7 +223,7 @@ L’hébergement doit servir les fichiers `.mjs` avec un type JavaScript.
 
 ## MapLibre
 
-La carte de la page « Carte des soins, Paris » est dessinée par MapLibre GL JS 6, qui
+La carte de la page « Carte des soins, Île-de-France » est dessinée par MapLibre GL JS 6, qui
 demande WebGL 2. La bibliothèque, sa feuille de style et la page de la carte forment un
 fichier à part, téléchargé à l’ouverture de cette page seulement et seulement si le
 navigateur offre WebGL 2 (`integrations/map/webgl.ts`). Le worker de la bibliothèque
@@ -232,7 +232,7 @@ indique avec `setWorkerUrl` : par défaut, la bibliothèque le cherche à côté
 principal, que la construction déplace. Comme pour PDF.js, l’hébergement doit servir les
 fichiers `.mjs` avec un type JavaScript.
 
-Le fond de carte vient d’une archive PMTiles du site (`care/paris.pmtiles`), que le
+Le fond de carte vient d’une archive PMTiles du site (`care/region.pmtiles`), que le
 protocole `pmtiles://` de la bibliothèque `pmtiles` lit par plages d’octets : l’hébergement
 doit répondre aux requêtes `Range`, et ne le fait pas sur un serveur qui renvoie tout le
 fichier. Le style est celui du paquet `@protomaps/basemaps`, avec les polices de

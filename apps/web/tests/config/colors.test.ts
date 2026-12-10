@@ -49,6 +49,23 @@ describe("colours", () =>
 		check("heading", "icon-fill", 3);
 	});
 
+	it("give each document its own colour, readable on its tint and on paper", () =>
+	{
+		const documents = ["dental", "optical", "hearing", "invoice", "care", "receipt"];
+		for (const document of documents)
+		{
+			check(document, `${document}-tint`, 4.5);
+			check(document, "paper", 4.5);
+			check("text", `${document}-tint`, 4.5);
+			check("muted", `${document}-tint`, 4.5);
+		}
+		// Six colours that are told apart: no two the same, in either theme.
+		for (const theme of [0, 1])
+		{
+			assert.equal(new Set(documents.map((document) => tokens.get(document)![theme]!.toLowerCase())).size, documents.length);
+		}
+	});
+
 	it("keep the edge of a field visible", () =>
 	{
 		for (const surface of ["paper", "desk", "tint", "field"])

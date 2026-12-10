@@ -1,9 +1,11 @@
-# Carte des soins, Paris : données
+# Carte des soins, Île-de-France : données
 
 ## Ce que contiendra la carte
 
-Les chirurgiens-dentistes, opticiens-lunetiers et audioprothésistes qui soignent à
-Paris, les hôpitaux, les cliniques, les centres et maisons de santé. Pour un
+Les chirurgiens-dentistes, opticiens-lunetiers et audioprothésistes qui soignent en
+Île-de-France, les hôpitaux, les cliniques, les centres et maisons de santé : les vingt
+arrondissements de Paris et les communes de ses huit départements (75, 77, 78, 91, 92,
+93, 94, 95). Pour un
 professionnel, la carte donne sa profession et l’adresse de son cabinet, jamais son
 nom ni celui du cabinet : un point dit « 3 chirurgiens-dentistes » à une adresse.
 Un établissement garde son nom, qui est celui d’une structure.
@@ -22,7 +24,8 @@ publication (flux de travail `deploy`), la page qui les liste et la carte qui le
 | Annuaire Santé, extraction en libre accès RPPS, fichier `ps-libreacces-personne-activite.txt` | Agence du numérique en santé, sur data.gouv.fr | Licence Ouverte 2.0 | Identifiant PP, profession, genre d’activité, adresse de la structure |
 | FINESS+, jeu « FINESS - Structures », instantané mensuel JSON | Agence du numérique en santé, sur data.gouv.fr | Licence Ouverte 2.0 | Numéro FINESS, nom, catégorie, état, adresse géographique, coordonnées ; statut juridique de l’entité qui gère le site |
 | Géocodeur de la Géoplateforme (`data.geopf.fr/geocodage/search/csv`) | IGN, Base Adresse Nationale | Licence Ouverte 2.0 | Position et libellé d’une adresse |
-| Fond de carte Protomaps | Données OpenStreetMap | ODbL, mention « © OpenStreetMap contributors » toujours visible | Plan de Paris |
+| Fond de carte Protomaps | Données OpenStreetMap | ODbL, mention « © OpenStreetMap contributors » toujours visible | Plan de l’Île-de-France |
+| Paquet `@etalab/decoupage-administratif` 6.1.0 (publié le 23/11/2026) | Etalab, d’après le Code officiel géographique de l’INSEE | MIT | Code INSEE, nom et type des communes, membres de la Métropole du Grand Paris |
 
 Le schéma de FINESS+ est publié par l’ANS dans le dépôt `ansforge/finess`
 (`schema-structures-v1.json`). Les catégories sont celles de la table TRE_R66 de la
@@ -42,7 +45,8 @@ Une ligne est gardée si :
   26 (audioprothésiste), table TRE_G15 ;
 - le genre d’activité est `GENR01`, activité standard de soin : les adresses
   d’enseignement ou de direction ne sont pas des lieux de soins ;
-- la commune est un arrondissement de Paris, codes INSEE 75101 à 75120 ;
+- la commune est un arrondissement de Paris (codes INSEE 75101 à 75120) ou une
+  commune de la région connue de la table des communes (voir « Communes ») ;
 - la voie a un nom.
 
 Seuls sont lus l’identifiant, la profession, le genre d’activité et l’adresse. Le
@@ -62,8 +66,8 @@ publication. Une ligne qui n’est pas du JSON arrête la préparation.
 
 Une EGE est gardée si elle est en activité (`etatObjet` `A`), si sa catégorie est dans
 le tableau ci-dessous et si son adresse géographique (usage `03`, « adresse
-géographique du lieu d’exercice », table TRE_R377) est dans Paris. Une adresse
-postale ou d’accueil seule ne suffit pas.
+géographique du lieu d’exercice », table TRE_R377) est dans un arrondissement de Paris
+ou une commune de la table. Une adresse postale ou d’accueil seule ne suffit pas.
 
 | Sur la carte | Catégories | Statut juridique de l’entité |
 | --- | --- | --- |
@@ -72,7 +76,7 @@ postale ou d’accueil seule ne suffit pas.
 | Centres de santé | 124 centre de santé, 125 centre de santé dentaire, 603 maison de santé | Tous |
 
 Le statut juridique n’est pas sur l’EGE mais sur l’entité juridique qui la gère
-(`pmej[].informationsGeneralesPMEJ.statutJuridique`) : `finess-paris.jq` le recopie sur
+(`pmej[].informationsGeneralesPMEJ.statutJuridique`) : `finess-region.jq` le recopie sur
 chaque EGE dans un champ à lui, `statutJuridiqueEj`, vide si l’entité n’en donne pas.
 Un hôpital public ou d’une fondation (Hôpital Foch, Institut Curie) est donc un hôpital,
 une société (S.A.S., S.A.R.L., S.A.) une clinique. Les espaces autour du code sont
@@ -106,7 +110,8 @@ score d’au moins 0,8 :
 - un professionnel prend celle du géocodeur, qui ne donne aucune position dans le
   fichier RPPS ;
 - le géocodeur doit avoir trouvé le numéro (`result_type` `housenumber`), pas
-  seulement la rue ou la ville, dans l’arrondissement envoyé.
+  seulement la rue ou la ville, dans l’arrondissement ou la commune envoyés (même code
+  INSEE).
 
 Chaque adresse est envoyée une seule fois, sans tenir compte des majuscules, des
 accents et des espaces. Les professionnels d’une même profession que la Base Adresse
@@ -115,13 +120,41 @@ adresse de deux façons. Les coordonnées sont arrondies à cinq décimales, env
 mètre.
 
 Ce qui n’est pas placé n’est pas montré. `gatherPoints` en rend le compte pour le
-rapport de préparation : le nombre d’activités et la liste des établissements.
+rapport de préparation : le nombre d’activités et la liste des établissements. Un
+établissement que le géocodeur n’a pas trouvé et dont FINESS+ ne donne pas de position
+n’est pas placé non plus ; l’adresse écrite dans le fichier (« rue, code postal,
+commune ») ne sert qu’au rapport.
+
+## Communes
+
+`src/domain/care/communes.ts` est la table des 20 arrondissements de Paris et des 1 265
+communes des sept autres départements, avec leur nom et leur appartenance à la Métropole
+du Grand Paris (les arrondissements, les communes des Hauts-de-Seine, de la
+Seine-Saint-Denis et du Val-de-Marne, Argenteuil et six communes de l’Essonne). Elle est
+écrite par `scripts/care-communes.ts` depuis le paquet `@etalab/decoupage-administratif`
+et ne se modifie pas à la main. Paris entier (75056), les communes déléguées et associées
+n’y sont pas : ce ne sont pas des lieux où un point se place.
+
+Des communes fusionnent presque chaque année. Quand le paquet a une nouvelle version :
+
+```sh
+npm pack @etalab/decoupage-administratif && tar xzf etalab-decoupage-administratif-*.tgz
+node scripts/care-communes.ts --package package --out src/domain/care/communes.ts
+```
+
+Un annuaire qui garde le code d’une ancienne commune n’est pas lu pour cette adresse :
+elle ne serait plus dans la table, ni dans la réponse du géocodeur.
+
+`src/domain/care/region.ts` nomme les huit départements et les trois zones de la page :
+Paris (le département 75), le Grand Paris (la Métropole) et l’Île-de-France entière,
+chacune avec son cadre.
 
 ## Ordre
 
-Les points sont rangés par arrondissement, puis hôpitaux, cliniques, centres de
-santé, chirurgiens-dentistes, opticiens, audioprothésistes, puis par adresse, le
-numéro 9 avant le numéro 10.
+Les points sont rangés par code INSEE de leur lieu (les arrondissements de Paris
+d’abord, dans leur ordre), puis hôpitaux, cliniques, centres de santé,
+chirurgiens-dentistes, opticiens, audioprothésistes, puis par adresse, le numéro 9 avant
+le numéro 10.
 
 ## Préparation des points
 
@@ -132,7 +165,8 @@ sont donnés, les réponses du géocodeur aussi. `--rpps` est l’extraction RPP
 
 1. `node scripts/care-points.ts request --rpps FICHIER --finess FICHIER --work DOSSIER`
    lit les deux annuaires et écrit dans le dossier de travail un `request-NN.csv` par
-   arrondissement qui a une adresse (colonnes `key`, `street`, `postcode`, `citycode`).
+   département qui a une adresse, NN son numéro (colonnes `key`, `street`, `postcode`,
+   `citycode`).
    Le géocodeur ne reçoit que des adresses, ni identifiant ni nom.
 2. Chaque requête est envoyée au géocodeur, et sa réponse enregistrée sous
    `answer-NN.csv` dans le même dossier (`node scripts/care-publish.ts geocode`, voir
@@ -147,9 +181,13 @@ sont donnés, les réponses du géocodeur aussi. `--rpps` est l’extraction RPP
      carte, hôpitaux et cliniques sans statut connu (`unsorted`). Il n’est pas publié.
 
 Un point de professionnel a `kind` (`dentist`, `optician` ou `audiologist`), `count`,
-`address`, `district`, `lat` et `lon`. Un point d’établissement a `kind` (`hospital`,
+`address`, `place`, `lat` et `lon`. Un point d’établissement a `kind` (`hospital`,
 `clinic` ou `health-centre`), `name`, `category` (le libellé et qui gère le site),
-`address`, `district`, `lat` et `lon`.
+`address`, `place`, `lat` et `lon`. `place` est le code INSEE de l’arrondissement ou de
+la commune. Le fichier a aussi `places` : pour chaque lieu qui a au moins un point, son
+nom (« 14e arrondissement », « Boulogne-Billancourt »), son département (`department`)
+et s’il est dans le Grand Paris (`grandParis`). La page n’a pas besoin de la table
+entière des communes.
 
 ### Arrêts
 
@@ -176,19 +214,22 @@ garde rien dans git.
 | Script | Rôle |
 | --- | --- |
 | `care-sources.ts` | Trouve dans l’API de data.gouv.fr l’instantané mensuel le plus récent de FINESS+ (`finess-structures-mensuel-AAAAMM.json.gz`, date `AAAA-MM`) et le fichier RPPS (par son identifiant, date de sa dernière modification). Ne prend qu’une adresse de `static.data.gouv.fr`, que le shell ne peut pas lire comme autre chose. Choisit la construction de Protomaps : le jour demandé, sinon le plus récent de la semaine qu’elle garde, en partant d’aujourd’hui. |
-| `finess-paris.jq` | Coupe le fichier FINESS+ (un seul document, environ 540 Mo décompressé) en une structure par ligne, celles qui ont une adresse à Paris, chacune avec le statut juridique de son entité (`statutJuridiqueEj`). Le choix des catégories, de l’état et de l’adresse d’usage reste au script de préparation. Mesuré sur un fichier inventé de 540 Mo : 2 Go de mémoire, 8 secondes. |
-| `care-geocode.ts` | Envoie chaque `request-NN.csv` au géocodeur (formulaire `data`, `columns=street`, `postcode=postcode`, `citycode=citycode`), reprend après une réponse « occupé » ou « trop de requêtes », s’arrête sur un refus en disant ce que le service a répondu, et refuse une réponse qui n’est pas un CSV géocodé. Les limites du service (UTF-8, moins de 50 Mo ou 200 000 lignes, 50 requêtes par seconde) sont très au-dessus de quelques centaines de lignes par arrondissement, envoyées l’une après l’autre. |
-| `care-archive.ts` | Lit l’archive comme le fera la carte (en-tête, métadonnées, tuile du milieu de Paris) et refuse : des tuiles qui ne sont pas vectorielles, une archive vide ou de plus de 150 Mo, un premier zoom au-dessus de 9, un dernier zoom plus bas que demandé, un cadre qui ne couvre pas Paris, une tuile du milieu de Paris sans la terre (`earth`) ou les rues (`roads`). Elle note, sans refuser, les couches du style que les métadonnées ne listent pas. |
+| `finess-region.jq` | Coupe le fichier FINESS+ (un seul document, environ 540 Mo décompressé) en une structure par ligne, celles qui ont une adresse dans un arrondissement de Paris ou une commune des départements 77, 78, 91, 92, 93, 94 et 95, chacune avec le statut juridique de son entité (`statutJuridiqueEj`). Le choix des catégories, de l’état et de l’adresse d’usage reste au script de préparation. Mesuré sur un fichier inventé de 540 Mo : 2 Go de mémoire, 8 secondes. |
+| `care-geocode.ts` | Envoie chaque `request-NN.csv` au géocodeur (formulaire `data`, `columns=street`, `postcode=postcode`, `citycode=citycode`), reprend après une réponse « occupé » ou « trop de requêtes », s’arrête sur un refus en disant ce que le service a répondu, et refuse une réponse qui n’est pas un CSV géocodé. Les limites du service (UTF-8, moins de 50 Mo ou 200 000 lignes, 50 requêtes par seconde) sont très au-dessus de quelques milliers de lignes par département, envoyées l’une après l’autre. |
+| `care-archive.ts` | Lit l’archive comme le fera la carte (en-tête, métadonnées, tuile du milieu de Paris) et refuse : des tuiles qui ne sont pas vectorielles, une archive vide ou de plus de 500 Mo, un premier zoom au-dessus de 8, un dernier zoom plus bas que demandé, un cadre qui ne couvre pas l’Île-de-France, une tuile du milieu de Paris sans la terre (`earth`) ou les rues (`roads`). Elle note, sans refuser, les couches du style que les métadonnées ne listent pas. |
 | `care-site.ts` | Vérifie le site construit avec `care/` : `care-points.json` lu par le code de la page (`parseCareFile`), l’archive comme ci-dessus, rien d’autre dans `care/` que le fichier, l’archive et les polices, un site de moins de 900 Mo (Pages en accepte 1 Go). |
-| `care-live.ts` | Après la publication, demande au site `care/care-points.json` en entier et `care/paris.pmtiles` pour 100 octets : la réponse doit être 206, avec `Content-Range`, et commencer par `PMTiles`. Reprend six fois, à 15 secondes d’écart, le temps que le nouveau site atteigne les serveurs. Se présente sous le nom `scanjustif-deploy-check`. Un refus est suivi de ceux qui ont répondu (`server`, `cf-mitigated`, `cf-ray`, `x-github-request-id`) ; devant un défi de Cloudflare, le message donne la commande à lancer à la main. N’importe rien de `node_modules` : le job qui le lance n’a rien installé. |
-| `care-publish.ts` | Ligne de commande de ces étapes : `sources`, `geocode`, `bbox` (le cadre de Paris, `PARIS_BOX`, pour `pmtiles extract`), `archive`, `site`, `live`. |
+| `care-live.ts` | Après la publication, demande au site `care/care-points.json` en entier et `care/region.pmtiles` pour 100 octets : la réponse doit être 206, avec `Content-Range`, et commencer par `PMTiles`. Reprend six fois, à 15 secondes d’écart, le temps que le nouveau site atteigne les serveurs. Se présente sous le nom `scanjustif-deploy-check`. Un refus est suivi de ceux qui ont répondu (`server`, `cf-mitigated`, `cf-ray`, `x-github-request-id`) ; devant un défi de Cloudflare, le message donne la commande à lancer à la main. N’importe rien de `node_modules` : le job qui le lance n’a rien installé. |
+| `care-publish.ts` | Ligne de commande de ces étapes : `sources`, `geocode`, `bbox` (le cadre de l’Île-de-France, `ZONE_BOXES`, pour `pmtiles extract`), `archive`, `site`, `live`. |
 
 L’archive est découpée avec `pmtiles extract` (go-pmtiles, version et somme SHA-256 fixées
-dans le flux de travail) : seules les tuiles du cadre de Paris sont lues dans la carte du
-monde de Protomaps. La construction employée, avec sa date et son adresse, est écrite dans
+dans le flux de travail) : seules les tuiles du cadre de l’Île-de-France sont lues dans la
+carte du monde de Protomaps. La construction employée, avec sa date et son adresse, est écrite dans
 `archive.json` et dans `sources.txt` (artefact `care-log`), et sa date dans le résumé du
-job. Le niveau de zoom maximal se choisit à chaque publication, de 12 à 15 (15 par
-défaut, le plus fin que les constructions de Protomaps contiennent).
+job. Le niveau de zoom maximal se choisit à chaque publication, de 12 à 15. Il est de 14
+par défaut : la région entière au niveau 15 risque de peser plus que les 500 Mo admis
+(GitHub Pages prend des sites jusqu’à 1 Go, Cloudflare ne met en cache que les fichiers
+de moins de 512 Mo). Le poids n’a pas été mesuré : le résumé du job le donne. Au-delà
+de 14, la carte agrandit les tuiles du niveau 14.
 
 Limites : la taille réelle de l’archive, la durée du job, la forme exacte de la réponse
 du géocodeur et le service des plages d’octets par GitHub Pages ne se connaissent qu’à la
@@ -198,24 +239,32 @@ inventés. Le job `care` n’a pas non plus de reprise : un échec relance tout.
 
 ## Page
 
-`Carte des soins, Paris` est un document de la liste, dans le groupe santé, à l’adresse
+`Carte des soins, Île-de-France` est un document de la liste, dans le groupe santé, à l’adresse
 `#carte-des-soins`. Sa page lit `care/care-points.json` à côté du site (le fichier que
 produit la préparation, copié dans le dossier publié) à la première ouverture, puis
 liste les adresses :
 
 - `domain/care/file.ts` (`parseCareFile`) vérifie le fichier avant tout usage : des
-  dates dans `sources`, une liste de points, un type connu, une adresse, un
-  arrondissement de 1 à 20, des coordonnées, un nom et une catégorie pour un
-  établissement, un nombre d’au moins 1 pour des professionnels. Un point reconstruit
+  dates dans `sources`, des lieux (`places`) dont le code est celui d’un arrondissement
+  ou d’une commune d’un des huit départements et commence par le numéro de leur
+  département, une liste de points, un type connu, une adresse, un lieu de la liste,
+  des coordonnées, un nom et une catégorie pour un établissement, un nombre d’au moins 1
+  pour des professionnels. Un point reconstruit
   ne garde que ces champs : un nom ou un numéro glissé dans le fichier n’est pas
   affiché. Un fichier illisible se lit comme un fichier absent.
-- `domain/care/filter.ts` (`filterPoints`) garde les points du type et de
-  l’arrondissement choisis, dans l’ordre du fichier. « Tous » ne filtre rien.
+- `domain/care/filter.ts` (`filterPoints`) garde les points du type, de la zone et du
+  lieu choisis, dans l’ordre du fichier. « Tous » ne filtre rien ; un point dont le lieu
+  n’est pas dans la liste n’est jamais montré.
 - `features/care/text.ts` écrit les phrases : « 3 chirurgiens-dentistes »,
-  « 11e arrondissement », « 2 513 adresses. », et la ligne des sources avec leurs dates.
-- `features/care/CarePage.tsx` montre deux listes de choix (type, arrondissement), le
-  nombre d’adresses trouvées, puis les adresses par groupes de 50 ; un bouton affiche
-  les suivantes, et un nouveau choix repart du début. Si le fichier manque, répond par
+  « 2 513 adresses. », la ligne des sources avec leurs dates, et la liste des lieux
+  (`placeGroups`) : en zone Paris, les arrondissements dans leur ordre ; en Grand Paris
+  et en Île-de-France, un groupe par département (« Hauts-de-Seine (92) »), les
+  arrondissements d’abord, les communes par ordre alphabétique français (É avec E).
+- `features/care/CarePage.tsx` montre la liste des types, les trois zones « Où ? »
+  (Paris, coché d’abord, Grand Paris, Île-de-France), la liste « Arrondissement ou
+  commune » des seuls lieux de la zone qui ont une adresse, le nombre d’adresses trouvées, puis les adresses par groupes de 50 ; un bouton affiche
+  les suivantes, et un nouveau choix repart du début. Changer de zone efface le lieu
+  choisi. Si le fichier manque, répond par
   une erreur ou n’est pas celui d’une carte, la page dit que les adresses ne sont pas
   disponibles et propose de réessayer.
 
@@ -224,9 +273,10 @@ type : « Trouver un autre dentiste, opticien ou audioprothésiste à Paris » e
 `#carte-des-soins` qui, en plus, dit à l’application (`App`, `careWish`) ce que la
 personne cherche. Le bloc est écrit une fois, dans `features/care/SecondOpinion.tsx`, avec
 ses phrases dans `features/care/text.ts` (`SECOND_OPINION`, `offersSecondOpinion`). `CarePage` reçoit ce souhait (`CareWish`,
-un objet neuf à chaque clic) et choisit alors le type, sans arrondissement : ce qui avait
-été choisi avant s’efface, et un second clic rouvre les dentistes de tout Paris même si
-un autre choix a été fait entre-temps. Ouvrir la page par la liste des documents, ou par
+un objet neuf à chaque clic) et choisit alors le type, sans arrondissement ni commune,
+dans la zone déjà choisie (Paris à l’ouverture) : le lieu choisi avant s’efface, et un
+second clic rouvre les dentistes de toute la zone même si un autre choix a été fait
+entre-temps. Ouvrir la page par la liste des documents, ou par
 son adresse, ne change aucun choix. Le lien n’est offert que quand le devis pose une
 question (voir [Un second avis](DENTAL-QUOTE.md#un-second-avis)) ; il ne porte rien du
 devis, et la page n’en sait rien. Seuls les types des trois professions ont un lien.
@@ -245,9 +295,11 @@ les mêmes que celles de la liste. Elle est la lecture rapide ; la liste reste c
   style) n’est téléchargé qu’à l’ouverture de la page, quand les adresses sont là et que
   le navigateur offre WebGL 2. Sinon, la liste seule reste, avec une phrase qui le dit.
   Voir « MapLibre » dans `ARCHITECTURE.md`.
-- `domain/care/area.ts` donne le cadre de Paris, `PARIS_BOX` : la carte ne sort pas de ce
-  cadre, et les tuiles seront découpées au même cadre. La vue s’ajuste aux adresses
-  trouvées (`boxOf`), jamais plus près que le niveau 15.
+- `domain/care/region.ts` donne le cadre de chaque zone (`ZONE_BOXES`) : la carte s’ouvre
+  sur Paris, ne sort pas du cadre de l’Île-de-France, où les tuiles sont découpées, et ne
+  descend pas sous le niveau 8 (`MAP_MIN_ZOOM`, la région entière tient sur un
+  téléphone). La vue s’ajuste aux adresses trouvées (`boxOf`), jamais plus près que le
+  niveau 15.
 - `features/care/mapStyle.ts` : le fond de carte de Protomaps, en français et très pâle,
   puis un cercle par adresse. La couleur dit le type (palette d’Okabe et Ito, lisible pour
   les yeux daltoniens) ; la taille dit le nombre de professionnels à l’adresse (1, 2 ou 3,
@@ -263,11 +315,11 @@ les mêmes que celles de la liste. Elle est la lecture rapide ; la liste reste c
   vert, orange, rose ni bleu vif : ce sont les couleurs des cercles. Les couches à icône
   (points d’intérêt, sens uniques, écussons) sont retirées : les cercles sont les seuls
   symboles de la carte, et aucune planche d’icônes n’est servie.
-- Les tuiles viennent d’une seule archive du site, `care/paris.pmtiles`, lue par plages
+- Les tuiles viennent d’une seule archive du site, `care/region.pmtiles`, lue par plages
   d’octets (protocole `pmtiles://` de la bibliothèque `pmtiles`, enregistré dans
   `integrations/map/maplibre.ts`). L’hébergement doit donc répondre aux requêtes `Range`
   (code 206). La publication la découpe dans la carte du monde de Protomaps au cadre de
-  Paris (voir « Publication »).
+  l’Île-de-France (voir « Publication »).
 - Les noms des lieux sont écrits avec trois polices Noto Sans (régulière, moyenne,
   italique), servies par le site dans `public/care/fonts` : les plages de glyphes du latin
   (0-255, 256-511) et de la ponctuation (8192-8447, où se trouve l’apostrophe courbe). Un
@@ -289,7 +341,8 @@ les mêmes que celles de la liste. Elle est la lecture rapide ; la liste reste c
 
 Limites : sur la carte, la couleur seule distingue les trois professions, et les fenêtres
 ne s’ouvrent pas au clavier. La liste dit tout cela en toutes lettres, avec le clavier et
-le lecteur d’écran. Le fichier de la carte pèse environ 1,15 Mo (315 Ko compressés), plus
+le lecteur d’écran. La liste des lieux de la zone Île-de-France est longue (plusieurs
+centaines de communes) : le choix de la zone la raccourcit. Le fichier de la carte pèse environ 1,15 Mo (315 Ko compressés), plus
 0,5 Mo de worker ; les polices pèsent 0,8 Mo en tout, lues à la demande. Tant que la
 publication n’a pas déposé l’archive sur le site, la carte montre les cercles sur la
 feuille unie, avec la phrase ci-dessus.
@@ -303,10 +356,15 @@ Les tests du navigateur (`e2e/app.test.ts`) servent à la page un fichier invent
 `page.route` : le dépôt ne contient aucun `care-points.json`. L’un d’eux suit le lien du
 devis dentaire (ordinateur et téléphone) : rien n’est offert sur un formulaire vide, le
 lien ouvre la page sur les trois adresses de dentistes, et un second clic, après un autre
-choix, les rouvre. L’archive de tuiles est
+choix, les rouvre. Un autre passe de Paris au Grand Paris puis à l’Île-de-France : le
+fichier inventé a une adresse à Boulogne-Billancourt et une à Versailles. La table des
+communes est vérifiée par `tests/care/region.test.ts` (nombre de communes par département,
+membres du Grand Paris), et son écriture par `tests/scripts/care-communes.test.ts` sur un
+morceau inventé du paquet. L’archive de tuiles est
 inventée de la même façon : `tests/support/tiles.ts` écrit, au format PMTiles 3, une ville
 imaginaire (de la terre, une bande d’eau, une route et une seule étiquette,
-« Cœur d’essai », qui demande les trois plages de glyphes), et `page.route` la sert par
+« Cœur d’essai », qui demande les trois plages de glyphes ; son en-tête annonce le cadre
+de la région, ses tuiles restent autour de Paris), et `page.route` la sert par
 plages d’octets, comme le ferait l’hébergement. `tests/care/tiles.test.ts` la relit avec la
 vraie bibliothèque `pmtiles`.
 
