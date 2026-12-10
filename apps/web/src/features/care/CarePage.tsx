@@ -77,7 +77,7 @@ export function CarePage({ wish }: { wish: CareWish | null })
 
 	return (
 		<div className="care">
-			<h2>Carte des soins, Île-de-France</h2>
+			<h2 className="title">Carte des soins, Île-de-France</h2>
 			<p>
 				Chirurgiens-dentistes, opticiens-lunetiers, audioprothésistes, hôpitaux, cliniques et centres de santé de Paris et
 				d’Île-de-France.

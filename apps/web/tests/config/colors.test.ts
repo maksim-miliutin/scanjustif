@@ -44,9 +44,6 @@ describe("colours", () =>
 		check("on-action", "action", 4.5);
 		// The sign of the bar is drawn, not read: 3 to 1 is enough.
 		check("bar-sign", "action", 3);
-		// So are the drawings of the list, over their tile and their filled shapes.
-		check("heading", "icon-tile", 3);
-		check("heading", "icon-fill", 3);
 	});
 
 	it("give each document its own colour, readable on its tint and on paper", () =>
@@ -56,13 +53,25 @@ describe("colours", () =>
 		{
 			check(document, `${document}-tint`, 4.5);
 			check(document, "paper", 4.5);
-			check("text", `${document}-tint`, 4.5);
-			check("muted", `${document}-tint`, 4.5);
+			// The answer of a document stands on its tint, with its signs and their words.
+			for (const text of ["text", "heading", "muted", "ok", "ask", "skip", "error"])
+			{
+				check(text, `${document}-tint`, 4.5);
+			}
 		}
 		// Six colours that are told apart: no two the same, in either theme.
 		for (const theme of [0, 1])
 		{
 			assert.equal(new Set(documents.map((document) => tokens.get(document)![theme]!.toLowerCase())).size, documents.length);
+		}
+	});
+
+	it("dress each document of the list and each page of a document in its colour", () =>
+	{
+		for (const document of ["dental", "optical", "hearing", "invoice", "care", "receipt"])
+		{
+			const rule = new RegExp(`\\[data-document="${document}"\\][^{]*\\{[^}]*--doc:\\s*var\\(--${document}\\);[^}]*--doc-tint:\\s*var\\(--${document}-tint\\);`);
+			assert.match(css, rule, document);
 		}
 	});
 

@@ -191,7 +191,7 @@ export function DentalPage({ onBusyChange, onFindDentist }: Props)
 		<div className="quote" ref={page}>
 			<Workspace {...bar} answer={answer}>
 				<form noValidate onSubmit={(event) => event.preventDefault()}>
-					<h2>Devis dentaire</h2>
+					<h2 className="title">Devis dentaire</h2>
 					<p>
 						Lisez le PDF ou la photo du devis, ou recopiez ses valeurs : le résultat se met à jour pendant la saisie. Rien
 						n’est envoyé ni enregistré.

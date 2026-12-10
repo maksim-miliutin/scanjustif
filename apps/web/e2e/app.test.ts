@@ -262,6 +262,23 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the page scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
+		it("gives each document of the list its own colour, and the page of the document the same", () => visit(async (page) =>
+		{
+			const colour = (element: Locator) => element.evaluate((node) => getComputedStyle(node).getPropertyValue("--doc").trim());
+			const row = (title: string) => page.locator("li", { has: documentLink(page, title) });
+			const colours = [];
+			for (const title of ["Devis dentaire", "Devis d’optique", "Devis d’aides auditives", "Facture de soins", "Carte des soins, Île-de-France", "Ticket de caisse"])
+			{
+				colours.push(await colour(row(title)));
+			}
+			assert.equal(new Set(colours).size, 6, colours.join(", "));
+
+			await documentLink(page, "Devis d’optique").click();
+			const title = page.getByRole("heading", { name: "Devis d’optique", exact: true });
+			await title.waitFor();
+			assert.equal(await colour(title), colours[1]);
+		}));
+
 		it("opens a document from the list or its address, and the back button returns to the list", () => visit(async (page) =>
 		{
 			const focused = () => page.evaluate(() => document.activeElement?.textContent ?? "");

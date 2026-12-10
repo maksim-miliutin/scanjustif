@@ -83,9 +83,6 @@
 	--mark: light-dark(#ffe17a, #5c4a12);
 	/* The question sign on the bar, on --action. */
 	--bar-sign: light-dark(#ffe17a, #0e141c);
-	/* The drawings of the list: lines in --heading over a soft blue, on a blue tile. */
-	--icon-tile: light-dark(#edf3fb, #1b273a);
-	--icon-fill: light-dark(#c9dcf4, #33517f);
 	/*
 	 * One colour for each document, the same family as the circles of its profession on
 	 * the care map: blue for teeth, amber for glasses, pink for hearing, green for the map.
@@ -601,28 +598,104 @@ legend
 	text-decoration: underline;
 }
 
-/* The first screen: one sheet per group, one row per document, the whole row a link. */
-.choice
+/*
+ * Each document has its colour, the one of its profession on the care map. A row of the
+ * list, the title of the page and the ground of the answer take it.
+ */
+[data-document="dental"]
 {
-	max-width: 40rem;
+	--doc: var(--dental);
+	--doc-tint: var(--dental-tint);
+}
+
+[data-document="optical"]
+{
+	--doc: var(--optical);
+	--doc-tint: var(--optical-tint);
+}
+
+[data-document="hearing"]
+{
+	--doc: var(--hearing);
+	--doc-tint: var(--hearing-tint);
+}
+
+[data-document="invoice"]
+{
+	--doc: var(--invoice);
+	--doc-tint: var(--invoice-tint);
+}
+
+[data-document="care"]
+{
+	--doc: var(--care);
+	--doc-tint: var(--care-tint);
+}
+
+[data-document="receipt"]
+{
+	--doc: var(--receipt);
+	--doc-tint: var(--receipt-tint);
+}
+
+/* The title of a document's page: a tab of its colour above it, as on a binder's divider. */
+.title
+{
+	color: var(--doc, var(--heading));
+	font-size: clamp(1.6rem, 4vw, 2.4rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+}
+
+.title::before
+{
+	content: "";
+	display: block;
+	width: 2.75rem;
+	height: 0.4rem;
+	margin-block-end: 0.6rem;
+	border-radius: 0.2rem;
+	background: var(--doc, var(--heading));
+}
+
+/*
+ * The first screen: one row per document, the whole row a link, on the tint of its colour
+ * and edged with it. On a computer the rows become tiles, three abreast.
+ */
+.choice > h2
+{
+	font-size: clamp(1.7rem, 5vw, 3.2rem);
+	font-weight: 800;
+	letter-spacing: -0.025em;
+	line-height: 1.05;
+}
+
+.choice .lede
+{
+	display: none;
+	max-width: 38rem;
+	margin: 0.75rem 0 0;
+	color: var(--muted);
+	font-size: 1.1rem;
 }
 
 .choice h3
 {
 	margin-block: 1rem 0.4rem;
 	color: var(--muted);
+	font-family: inherit;
 	font-size: 1rem;
+	letter-spacing: normal;
 }
 
 .choice ul
 {
+	display: grid;
+	gap: 0.45rem;
 	margin: 0;
 	padding: 0;
-	overflow: hidden;
 	list-style: none;
-	border: 1px solid var(--rule);
-	border-radius: 1rem;
-	background: var(--paper);
 }
 
 .choice li
@@ -632,10 +705,13 @@ legend
 	grid-template-columns: 2.75rem minmax(0, 1fr);
 	column-gap: 0.85rem;
 	align-items: center;
-	padding: 0.6rem 2.5rem 0.65rem 0.85rem;
+	padding: 0.55rem 2.5rem 0.6rem 0.7rem;
+	border-inline-start: 0.4rem solid var(--doc);
+	border-radius: 0.35rem 0.9rem 0.9rem 0.35rem;
+	background: var(--doc-tint);
 }
 
-/* Each drawing sits on a blue tile, its main shape filled with a softer blue. */
+/* Each drawing sits on a paper tile, drawn in the colour of its document. */
 .choice svg
 {
 	grid-row: 1 / span 2;
@@ -643,10 +719,10 @@ legend
 	width: 2.75rem;
 	height: 2.75rem;
 	padding: 0.45rem;
-	border-radius: 0.8rem;
-	background: var(--icon-tile);
+	border-radius: 0.7rem;
+	background: var(--paper);
 	fill: none;
-	stroke: var(--heading);
+	stroke: var(--doc);
 	stroke-width: 1.5;
 	stroke-linecap: round;
 	stroke-linejoin: round;
@@ -654,7 +730,7 @@ legend
 
 .choice svg .fill
 {
-	fill: var(--icon-fill);
+	fill: var(--doc-tint);
 	stroke: none;
 }
 
@@ -662,11 +738,6 @@ legend
 .choice li p
 {
 	grid-column: 2;
-}
-
-.choice li + li
-{
-	border-block-start: 1px solid var(--rule);
 }
 
 /* A chevron at the end of each row says that it opens something. */
@@ -677,15 +748,18 @@ legend
 	inset-block: 0;
 	inset-inline-end: 1rem;
 	width: 0.6rem;
-	background: var(--heading);
+	background: var(--doc);
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M2 2l6 6-6 6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .choice a
 {
 	color: var(--heading);
+	font-family: "Bricolage Grotesque", system-ui, sans-serif;
 	font-size: 1.15rem;
-	font-weight: 600;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	line-height: 1.2;
 	text-decoration: none;
 }
 
@@ -697,9 +771,12 @@ legend
 	inset: 0;
 }
 
-.choice li:hover
+.choice li:hover a
 {
-	background: var(--tint);
+	text-decoration: underline;
+	text-decoration-color: var(--doc);
+	text-decoration-thickness: 0.12em;
+	text-underline-offset: 0.2em;
 }
 
 .choice a:focus-visible
@@ -710,10 +787,10 @@ legend
 .choice li:has(a:focus-visible)
 {
 	outline: 3px solid var(--focus);
-	outline-offset: -3px;
+	outline-offset: 2px;
 }
 
-.choice p
+.choice li p
 {
 	margin: 0.1rem 0 0;
 	color: var(--muted);
@@ -732,6 +809,67 @@ legend
 	.choice svg
 	{
 		grid-row: auto;
+	}
+}
+
+@media (min-width: 48rem)
+{
+	.choice
+	{
+		padding-block-start: 1.5rem;
+	}
+
+	.choice .lede
+	{
+		display: block;
+	}
+
+	.choice h3
+	{
+		margin-block-start: 2rem;
+	}
+
+	.choice ul
+	{
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.choice li
+	{
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		row-gap: 0.35rem;
+		min-height: 10rem;
+		padding: 1.25rem 1.25rem 1.4rem;
+		border-inline-start: 0;
+		border-block-start: 0.5rem solid var(--doc);
+		border-radius: 0.35rem 0.35rem 1rem 1rem;
+	}
+
+	.choice svg
+	{
+		grid-row: auto;
+		width: 3.25rem;
+		height: 3.25rem;
+		margin-block-end: 0.75rem;
+		padding: 0.55rem;
+	}
+
+	.choice a,
+	.choice li p
+	{
+		grid-column: 1;
+	}
+
+	.choice a
+	{
+		font-size: 1.3rem;
+	}
+
+	.choice li::after
+	{
+		display: none;
 	}
 }
 
@@ -934,7 +1072,7 @@ legend
 		overflow: auto;
 		padding: 0.25rem 1.25rem 1rem;
 		border-radius: 1rem;
-		background: var(--tint);
+		background: var(--doc-tint, var(--tint));
 	}
 }
 
