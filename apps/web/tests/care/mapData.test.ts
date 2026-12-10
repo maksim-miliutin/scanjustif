@@ -73,7 +73,7 @@ describe("the colours of the map", () =>
 
 describe("the style of the map", () =>
 {
-	const files = { tiles: "https://site.test/care/paris.pmtiles", glyphs: "https://site.test/care/fonts/{fontstack}/{range}.pbf" };
+	const files = { tiles: "https://site.test/care/region.pmtiles", glyphs: "https://site.test/care/fonts/{fontstack}/{range}.pbf" };
 	const style = careStyle(files);
 	const basemap = style.layers.filter((layer) => layer.id !== "care");
 

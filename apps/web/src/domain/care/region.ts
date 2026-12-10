@@ -41,6 +41,9 @@ export const ZONE_BOXES: Readonly<Record<Zone, Box>> = {
 	"ile-de-france": { west: 1.4, south: 48.09, east: 3.6, north: 49.27 },
 };
 
+/** The map starts at this zoom: the whole region fits a phone at 8. The archive of tiles must hold it. */
+export const MAP_MIN_ZOOM = 8;
+
 /** Whether a place, by its department and its membership of the Grand Paris, is in a zone. */
 export function inZone(place: { department: string; grandParis: boolean }, zone: Zone): boolean
 {

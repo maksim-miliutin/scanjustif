@@ -2,8 +2,8 @@
 export type Box = { west: number; south: number; east: number; north: number };
 
 /**
- * The frame of the map: the twenty districts of Paris with a margin, the frame that
- * location maps of the city use. The tiles of the map are cut to the same frame.
+ * The frame of Paris: the twenty districts with a margin, the frame that location maps of
+ * the city use. The map opens on it; the tiles are cut to the frame of the region (region.ts).
  */
 export const PARIS_BOX: Box = { west: 2.2125, south: 48.8, east: 2.475, north: 48.9125 };
 

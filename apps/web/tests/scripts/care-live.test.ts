@@ -65,7 +65,7 @@ function handler({ folder = "", notYet = 0, noRanges = false, contentRange, arch
 			response.setHeader("content-type", "application/json");
 			response.end(points);
 		}
-		else if (path === `${folder}/care/paris.pmtiles`)
+		else if (path === `${folder}/care/region.pmtiles`)
 		{
 			const range = /^bytes=(\d+)-(\d+)$/.exec(request.headers.range ?? "");
 			if (!range || noRanges)
@@ -113,7 +113,7 @@ describe("checkLive", () =>
 			const found = await checkLive(url, options);
 			assert.equal(found.length, 2);
 			assert.match(found[0]!, /^care\/care-points\.json: 10 points, FINESS\+ 2026-12, RPPS 2026-12-05$/);
-			assert.match(found[1]!, /^care\/paris\.pmtiles: 206 for 100 bytes, 0\.0 MB in all$/);
+			assert.match(found[1]!, /^care\/region\.pmtiles: 206 for 100 bytes, 0\.0 MB in all$/);
 		});
 	});
 
@@ -132,7 +132,7 @@ describe("checkLive", () =>
 		try
 		{
 			await checkLive(server.url, options);
-			assert.deepEqual(server.requests, ["GET /care/care-points.json", "GET /care/paris.pmtiles"]);
+			assert.deepEqual(server.requests, ["GET /care/care-points.json", "GET /care/region.pmtiles"]);
 		}
 		finally
 		{
@@ -179,7 +179,7 @@ describe("checkLive", () =>
 			await assert.rejects(checkLive(url, options), (error: Error) =>
 				/does not serve the map files/.test(error.message)
 				&& /care\/care-points\.json answers 404/.test(error.message)
-				&& /care\/paris\.pmtiles answers 404 to a request of 100 bytes, 206 was expected/.test(error.message));
+				&& /care\/region\.pmtiles answers 404 to a request of 100 bytes, 206 was expected/.test(error.message));
 		});
 	});
 
@@ -229,7 +229,7 @@ describe("checkLive", () =>
 			{
 				await assert.rejects(checkLive(url, options), (error: Error) =>
 					error.message.includes("- care/care-points.json answers 403 (server: cloudflare, cf-mitigated: challenge, cf-ray: 8a1b2c3d4e5f6789-CDG)")
-					&& error.message.includes("- care/paris.pmtiles answers 403 (server: cloudflare, cf-mitigated: challenge, cf-ray: 8a1b2c3d4e5f6789-CDG) to a request of 100 bytes, 206 was expected"));
+					&& error.message.includes("- care/region.pmtiles answers 403 (server: cloudflare, cf-mitigated: challenge, cf-ray: 8a1b2c3d4e5f6789-CDG) to a request of 100 bytes, 206 was expected"));
 			});
 		});
 
@@ -243,7 +243,7 @@ describe("checkLive", () =>
 					const hint = lines.filter((line) => /challenge of Cloudflare/.test(line));
 					return hint.length === 1
 						&& /automated traffic/.test(hint[0]!)
-						&& error.message.includes(`curl.exe -s -D - -o NUL -r 0-99 ${url}/care/paris.pmtiles`)
+						&& error.message.includes(`curl.exe -s -D - -o NUL -r 0-99 ${url}/care/region.pmtiles`)
 						&& lines.at(-1) === hint[0];
 				});
 			});
@@ -257,7 +257,7 @@ describe("checkLive", () =>
 			});
 			await against({ notYet: 99 }, async (url) =>
 			{
-				await assert.rejects(checkLive(url, options), (error: Error) => /care\/paris\.pmtiles answers 404 to a request of 100 bytes, 206 was expected$/m.test(error.message) && !/does not serve ranges/.test(error.message));
+				await assert.rejects(checkLive(url, options), (error: Error) => /care\/region\.pmtiles answers 404 to a request of 100 bytes, 206 was expected$/m.test(error.message) && !/does not serve ranges/.test(error.message));
 			});
 		});
 

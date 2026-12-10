@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { PMTiles, type RangeResponse, type Source, TileType, zxyToTileId } from "pmtiles";
 
 import { PARIS_BOX } from "../../src/domain/care/area.ts";
+import { ZONE_BOXES } from "../../src/domain/care/region.ts";
 import { fictitiousArchive, LABEL_NAME, MAX_ZOOM, MIN_ZOOM } from "../support/tiles.ts";
 
 /** An archive read from memory, as the library reads one from a file or an address. */
@@ -30,14 +31,15 @@ const text = (data: ArrayBuffer) => new TextDecoder("utf-8").decode(data);
 
 describe("the invented archive of tiles", () =>
 {
-	it("opens as an archive of vector tiles with the zooms and the box of Paris", async () =>
+	it("opens as an archive of vector tiles with the zooms and the box of the region", async () =>
 	{
 		const header = await openArchive(fictitiousArchive()).getHeader();
+		const region = ZONE_BOXES["ile-de-france"];
 		assert.equal(header.specVersion, 3);
 		assert.equal(header.tileType, TileType.Mvt);
 		assert.equal(header.minZoom, MIN_ZOOM);
 		assert.equal(header.maxZoom, MAX_ZOOM);
-		assert.ok(Math.abs(header.minLon - PARIS_BOX.west) < 1e-6 && Math.abs(header.maxLat - PARIS_BOX.north) < 1e-6);
+		assert.ok(Math.abs(header.minLon - region.west) < 1e-6 && Math.abs(header.maxLat - region.north) < 1e-6);
 	});
 
 	it("holds the tile of the middle of Paris at every zoom, with earth, water and a road", async () =>

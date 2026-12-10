@@ -147,7 +147,7 @@ describe("care-publish", () =>
 {
 	it("prints the box of Paris as west, south, east, north", async () =>
 	{
-		assert.deepEqual(await node(publish, ["bbox"]), { code: 0, stdout: "2.2125,48.8,2.475,48.9125\n", stderr: "" });
+		assert.deepEqual(await node(publish, ["bbox"]), { code: 0, stdout: "1.4,48.09,3.6,49.27\n", stderr: "" });
 	});
 
 	it("tells its use when it is called wrong", async () =>
@@ -163,8 +163,8 @@ describe("care-publish", () =>
 	it("checks an archive, writes its log, and fails with the problems when it is not right", async () =>
 	{
 		const dir = folder();
-		writeFileSync(join(dir, "paris.pmtiles"), fictitiousArchive());
-		const good = await node(publish, ["archive", "--file", join(dir, "paris.pmtiles"), "--max-zoom", String(MAX_ZOOM), "--source-url", "https://build.protomaps.com/20261206.pmtiles", "--source-date", "2026-12-06", "--log", join(dir, "archive.json")]);
+		writeFileSync(join(dir, "region.pmtiles"), fictitiousArchive());
+		const good = await node(publish, ["archive", "--file", join(dir, "region.pmtiles"), "--max-zoom", String(MAX_ZOOM), "--source-url", "https://build.protomaps.com/20261206.pmtiles", "--source-date", "2026-12-06", "--log", join(dir, "archive.json")]);
 		assert.equal(good.code, 0, good.stderr);
 		assert.match(good.stdout, /tiles, zoom 0 to 12, layers of the middle tile: earth, water, roads, places/);
 		const log = JSON.parse(readFileSync(join(dir, "archive.json"), "utf8"));
@@ -172,7 +172,7 @@ describe("care-publish", () =>
 		assert.deepEqual(log.problems, []);
 		assert.equal(log.archive.maxZoom, MAX_ZOOM);
 
-		const bad = await node(publish, ["archive", "--file", join(dir, "paris.pmtiles"), "--max-zoom", "15", "--log", join(dir, "bad.json")]);
+		const bad = await node(publish, ["archive", "--file", join(dir, "region.pmtiles"), "--max-zoom", "15", "--log", join(dir, "bad.json")]);
 		assert.equal(bad.code, 1);
 		assert.match(bad.stderr, /The archive cannot be published:\n- it stops at zoom 12, 15 was asked/);
 		assert.deepEqual(JSON.parse(readFileSync(join(dir, "bad.json"), "utf8")).problems, ["it stops at zoom 12, 15 was asked"]);
@@ -246,7 +246,7 @@ describe("the publication, rehearsed", () =>
 		assert.deepEqual(readdirSync(out).sort(), ["care-points.json", "care-report.json"]);
 
 		// The archive, as pmtiles would cut it, and the site as the workflow assembles it.
-		const archive = join(out, "paris.pmtiles");
+		const archive = join(out, "region.pmtiles");
 		writeFileSync(archive, fictitiousArchive());
 		const checked = await node(publish, ["archive", "--file", archive, "--max-zoom", String(MAX_ZOOM), "--log", join(out, "archive.json")]);
 		assert.equal(checked.code, 0, checked.stderr);
@@ -255,7 +255,7 @@ describe("the publication, rehearsed", () =>
 		mkdirSync(join(dist, "care/fonts"), { recursive: true });
 		writeFileSync(join(dist, "index.html"), "<!doctype html>");
 		writeFileSync(join(dist, "care/fonts/glyphs.pbf"), "glyphs");
-		for (const name of ["care-points.json", "paris.pmtiles"])
+		for (const name of ["care-points.json", "region.pmtiles"])
 		{
 			copyFileSync(join(out, name), join(dist, "care", name));
 		}
@@ -308,7 +308,7 @@ describe("the publication, rehearsed", () =>
 		{
 			const live = await node(publish, ["live", "--site", `${host.url}/scanjustif/`]);
 			assert.equal(live.code, 0, live.stderr);
-			assert.match(live.stdout, /care\/care-points\.json: 6 points, FINESS\+ 2026-10, RPPS 2026-12-05\ncare\/paris\.pmtiles: 206 for 100 bytes/);
+			assert.match(live.stdout, /care\/care-points\.json: 6 points, FINESS\+ 2026-10, RPPS 2026-12-05\ncare\/region\.pmtiles: 206 for 100 bytes/);
 		}
 		finally
 		{

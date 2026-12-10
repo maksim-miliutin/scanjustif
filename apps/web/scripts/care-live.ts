@@ -56,28 +56,28 @@ async function pointsFile(fetcher: Fetch, base: URL): Promise<string>
 // The map reads the archive by ranges of bytes: a host that sends the whole file, or no file, leaves the map without its background.
 async function archiveRanges(fetcher: Fetch, base: URL): Promise<string>
 {
-	const response = await fetcher(new URL("care/paris.pmtiles", base).href, { headers: { range: `bytes=0-${PROBE_LENGTH - 1}`, "user-agent": AGENT } });
+	const response = await fetcher(new URL("care/region.pmtiles", base).href, { headers: { range: `bytes=0-${PROBE_LENGTH - 1}`, "user-agent": AGENT } });
 	if (response.status !== 206)
 	{
 		await response.body?.cancel();
 		// Only a whole file sent for a range says that the host does not serve ranges: a refusal or a missing file says nothing of them.
 		const cause = response.status === 200 ? ": the host does not serve ranges" : "";
-		throw new Error(`care/paris.pmtiles answers ${response.status}${answeredBy(response)} to a request of ${PROBE_LENGTH} bytes, 206 was expected${cause}`);
+		throw new Error(`care/region.pmtiles answers ${response.status}${answeredBy(response)} to a request of ${PROBE_LENGTH} bytes, 206 was expected${cause}`);
 	}
 
 	const range = /^bytes 0-(\d+)\/(\d+)$/.exec(response.headers.get("content-range") ?? "");
 	if (!range || Number(range[1]) !== PROBE_LENGTH - 1)
 	{
-		throw new Error(`care/paris.pmtiles answers with the range "${response.headers.get("content-range")}"`);
+		throw new Error(`care/region.pmtiles answers with the range "${response.headers.get("content-range")}"`);
 	}
 
 	const bytes = new Uint8Array(await response.arrayBuffer());
 	if (bytes.length !== PROBE_LENGTH || new TextDecoder("utf-8").decode(bytes.subarray(0, MAGIC.length)) !== MAGIC)
 	{
-		throw new Error(`care/paris.pmtiles does not start like an archive of PMTiles (${bytes.length} bytes)`);
+		throw new Error(`care/region.pmtiles does not start like an archive of PMTiles (${bytes.length} bytes)`);
 	}
 
-	return `care/paris.pmtiles: 206 for ${PROBE_LENGTH} bytes, ${(Number(range[2]) / 1e6).toFixed(1)} MB in all`;
+	return `care/region.pmtiles: 206 for ${PROBE_LENGTH} bytes, ${(Number(range[2]) / 1e6).toFixed(1)} MB in all`;
 }
 
 export type LiveOptions = { fetch?: Fetch; wait?: Wait; tries?: number; pause?: number };
@@ -121,7 +121,7 @@ export async function checkLive(site: string, options: LiveOptions = {}): Promis
 	}
 
 	const challenged = problems.some((problem) => problem.includes(CHALLENGE));
-	const hint = `The host answers with a challenge of Cloudflare: it takes this check for automated traffic and refuses it, whatever the files are. Ask from another computer: curl.exe -s -D - -o NUL -r 0-99 ${new URL("care/paris.pmtiles", base).href}`;
+	const hint = `The host answers with a challenge of Cloudflare: it takes this check for automated traffic and refuses it, whatever the files are. Ask from another computer: curl.exe -s -D - -o NUL -r 0-99 ${new URL("care/region.pmtiles", base).href}`;
 
 	throw new Error(`The published site does not serve the map files:\n- ${problems.join("\n- ")}${challenged ? `\n${hint}` : ""}`);
 }

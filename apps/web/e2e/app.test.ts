@@ -107,7 +107,7 @@ const ARCHIVE = fictitiousArchive();
 /** The map reads its archive of tiles by ranges of bytes, as the library asks. The answer is the bytes asked for, or the whole archive when no range is asked. */
 async function serveTiles(page: Page)
 {
-	await page.route("**/care/paris.pmtiles", (route) =>
+	await page.route("**/care/region.pmtiles", (route) =>
 	{
 		const headers = { "Content-Type": "application/octet-stream", "Accept-Ranges": "bytes" };
 		const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers()["range"] ?? "");
@@ -934,7 +934,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			const archive: string[] = [];
 			page.on("request", (request) =>
 			{
-				if (request.url().endsWith("/care/paris.pmtiles"))
+				if (request.url().endsWith("/care/region.pmtiles"))
 				{
 					archive.push(request.headers()["range"] ?? "none");
 				}
@@ -970,7 +970,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 				await visit(async (page) =>
 				{
 					await serveCare(page);
-					await page.route("**/care/paris.pmtiles", (route) => route.fulfill(answer));
+					await page.route("**/care/region.pmtiles", (route) => route.fulfill(answer));
 					await documentLink(page, "Carte des soins, Île-de-France").click();
 					if (!(await canDraw(page)))
 					{
@@ -983,7 +983,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 					await page.getByText(MISSING).waitFor();
 					assert.equal(await page.locator(".care-map canvas").count(), 1);
 					await careCount(page, "8 adresses.").waitFor();
-				}, {}, ["/care/paris.pmtiles"]);
+				}, {}, ["/care/region.pmtiles"]);
 			}
 		});
 
@@ -1041,7 +1041,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		it("fetches the map only for the care page, and only for a browser that can draw it", () => visit(async (page) =>
 		{
 			const fetched = () => page.evaluate(() =>
-				performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /CareMap|maplibre|\/care\/(paris\.pmtiles|fonts\/)/.test(name)));
+				performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => /CareMap|maplibre|\/care\/(region\.pmtiles|fonts\/)/.test(name)));
 
 			await serveCare(page);
 			assert.deepEqual(await fetched(), [], "the first screen fetches the map");
