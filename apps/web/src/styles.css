@@ -999,6 +999,159 @@ legend
 	width: 100%;
 }
 
+/*
+ * The kinds of addresses, a row of buttons, each with the colour of its circles on the
+ * map; the zones, three buttons joined. The real radio buttons stay under them, for the
+ * keyboard and the screen reader.
+ */
+.care .kinds,
+.care .zones
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-block-end: 1rem;
+}
+
+.care .kinds legend,
+.care .zones legend
+{
+	width: 100%;
+	margin-block-end: 0.5rem;
+	font-size: 1.05rem;
+}
+
+.care .chip,
+.care .segment
+{
+	position: relative;
+	display: inline-flex;
+	gap: 0.45rem;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0.3rem 0.75rem;
+	border-radius: 0.6rem;
+	color: var(--heading);
+	background: var(--field);
+	font-size: 0.95rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.care .chip input,
+.care .segment input
+{
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.care .chip .dot
+{
+	flex: none;
+	width: 0.85rem;
+	height: 0.85rem;
+	border: 1.5px solid #13294b;
+	border-radius: 50%;
+}
+
+.care .chip:has(input:checked),
+.care .segment:has(input:checked)
+{
+	color: var(--on-action);
+	background: var(--action);
+}
+
+.care .chip:has(input:checked) .dot
+{
+	border-color: var(--on-action);
+}
+
+.care .chip:has(input:focus-visible),
+.care .segment:has(input:focus-visible)
+{
+	outline: 3px solid var(--focus);
+	outline-offset: 2px;
+}
+
+.care .zones
+{
+	gap: 0;
+}
+
+.care .segment
+{
+	border-radius: 0;
+}
+
+.care .segment:first-of-type
+{
+	border-start-start-radius: 0.6rem;
+	border-end-start-radius: 0.6rem;
+}
+
+.care .segment:last-of-type
+{
+	border-start-end-radius: 0.6rem;
+	border-end-end-radius: 0.6rem;
+}
+
+.care .segment + .segment
+{
+	border-inline-start: 1px solid var(--rule);
+}
+
+/*
+ * On a computer the list and its choices stand on the left, and the map fills the right,
+ * as high as the screen, and stays in sight while the list scrolls.
+ */
+@media (min-width: 64rem)
+{
+	.care
+	{
+		max-width: none;
+	}
+
+	.care > p
+	{
+		max-width: 44rem;
+	}
+
+	.care-layout
+	{
+		display: grid;
+		grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+		column-gap: 2rem;
+		align-items: start;
+	}
+
+	.care-layout > *
+	{
+		grid-column: 1;
+	}
+
+	.care-layout > .map-slot
+	{
+		position: sticky;
+		top: 1rem;
+		grid-column: 2;
+		grid-row: 1 / span 6;
+	}
+
+	.care-layout .care-map
+	{
+		margin-block: 0;
+	}
+
+	.care-layout .care-map .frame
+	{
+		height: calc(100vh - 9rem);
+		min-height: 24rem;
+	}
+}
+
 .care .count,
 .care .sources
 {

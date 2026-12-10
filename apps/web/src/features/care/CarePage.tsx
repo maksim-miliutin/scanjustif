@@ -5,6 +5,7 @@ import { filterPoints } from "../../domain/care/filter.ts";
 import type { CarePoint } from "../../domain/care/points.ts";
 import { type Zone, ZONES, zoneLabel } from "../../domain/care/region.ts";
 import { hasWebGl2 } from "../../integrations/map/webgl.ts";
+import { KIND_COLORS } from "./mapData.ts";
 import { allPlacesLabel, KIND_CHOICES, placeGroups, pointTitle, resultsLine, sourcesLine } from "./text.ts";
 
 /** The file the publication puts on the site, next to the page. */
@@ -20,11 +21,6 @@ type Loaded = { status: "loading" } | { status: "failed" } | { status: "ready"; 
 
 /** What a link of another page asks the list for. A new object at each click, so that a second ask is heard like the first. */
 export type CareWish = { kind: CarePoint["kind"] };
-
-function kindOf(value: string): CarePoint["kind"] | null
-{
-	return KIND_CHOICES.find((choice) => choice.kind === value)?.kind ?? null;
-}
 
 export function CarePage({ wish }: { wish: CareWish | null })
 {
@@ -96,31 +92,32 @@ export function CarePage({ wish }: { wish: CareWish | null })
 				</div>
 			)}
 			{loaded.status === "ready" && (
-				<>
+				<div className="care-layout">
 					<form noValidate onSubmit={(event) => event.preventDefault()}>
-						<div className="field">
-							<label htmlFor="care-kind">Que cherchez-vous ?</label>
-							<select
-								id="care-kind"
-								value={kind ?? ""}
-								onChange={(event) =>
-								{
-									setKind(kindOf(event.target.value));
-									setShown(PAGE_SIZE);
-								}}
-							>
-								<option value="">Tous les types</option>
-								{KIND_CHOICES.map((choice) => (
-									<option key={choice.kind} value={choice.kind}>
-										{choice.label}
-									</option>
-								))}
-							</select>
-						</div>
+						<fieldset className="kinds">
+							<legend>Que cherchez-vous ?</legend>
+							{[{ kind: null, label: "Tous les types" }, ...KIND_CHOICES].map((choice) => (
+								<label key={choice.kind ?? "all"} className="chip">
+									<input
+										type="radio"
+										name="care-kind"
+										value={choice.kind ?? ""}
+										checked={kind === choice.kind}
+										onChange={() =>
+										{
+											setKind(choice.kind);
+											setShown(PAGE_SIZE);
+										}}
+									/>
+									{choice.kind !== null && <span className="dot" style={{ background: KIND_COLORS[choice.kind] }} aria-hidden="true" />}
+									{choice.label}
+								</label>
+							))}
+						</fieldset>
 						<fieldset className="zones">
 							<legend>Où ?</legend>
 							{ZONES.map((each) => (
-								<label key={each}>
+								<label key={each} className="segment">
 									<input
 										type="radio"
 										name="care-zone"
@@ -165,13 +162,16 @@ export function CarePage({ wish }: { wish: CareWish | null })
 					<p role="status" className="count">
 						{resultsLine(found.length)}
 					</p>
-					{hasWebGl2()
-						? (
-							<Suspense fallback={<p role="status">Chargement de la carte…</p>}>
-								<CareMap points={found} />
-							</Suspense>
-						)
-						: <p>La carte demande WebGL 2, que ce navigateur n’offre pas : la liste donne les mêmes adresses.</p>}
+					{/* Beside the list on a computer, and there it stays in sight; above the list on a phone. */}
+					<div className="map-slot">
+						{hasWebGl2()
+							? (
+								<Suspense fallback={<p role="status">Chargement de la carte…</p>}>
+									<CareMap points={found} />
+								</Suspense>
+							)
+							: <p>La carte demande WebGL 2, que ce navigateur n’offre pas : la liste donne les mêmes adresses.</p>}
+					</div>
 					{found.length > 0 && (
 						<ul className="places" aria-label="Adresses">
 							{found.slice(0, shown).map((point, index) => (
@@ -191,7 +191,7 @@ export function CarePage({ wish }: { wish: CareWish | null })
 						</div>
 					)}
 					<p className="sources">{sourcesLine(loaded.file.sources)}</p>
-				</>
+				</div>
 			)}
 		</div>
 	);
