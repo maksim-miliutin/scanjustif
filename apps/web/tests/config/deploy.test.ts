@@ -143,7 +143,7 @@ describe("the deploy workflow", () =>
 		assert.equal(uploads.length, 2);
 		const [files, log] = uploads as [string, string];
 		assert.match(files, /name: care-files/);
-		assert.deepEqual([...files.matchAll(/^\s+(apps\/web\/out\/\S+)$/gm)].map((found) => found[1]), ["apps/web/out/care-points.json", "apps/web/out/paris.pmtiles"]);
+		assert.deepEqual([...files.matchAll(/^\s+(apps\/web\/out\/\S+)$/gm)].map((found) => found[1]), ["apps/web/out/care-points.json", "apps/web/out/region.pmtiles"]);
 		assert.match(log, /name: care-log/);
 		assert.deepEqual([...log.matchAll(/^\s+(apps\/web\/out\/\S+)$/gm)].map((found) => found[1]), ["apps/web/out/care-report.json", "apps/web/out/archive.json", "apps/web/out/sources.txt"]);
 		for (const body of uploads)
@@ -166,6 +166,8 @@ describe("the deploy workflow", () =>
 		assert.ok(options.length >= 2 && options.every((zoom) => Number.isInteger(zoom) && zoom >= 12 && zoom <= 15), options.join(","));
 		const given = /max_zoom:[\s\S]*?default: "(\d+)"/.exec(workflow)![1];
 		assert.ok(options.includes(Number(given)));
+		// The whole region at 15 would weigh more than a site may: 14 is the zoom chosen without a measure.
+		assert.equal(given, "14");
 		assert.match(script("care-publish.ts"), /zoom < 12 \|\| zoom > 15/);
 	});
 

@@ -32,7 +32,7 @@ function site({ points = JSON.stringify(CARE_FILE), archive = fictitiousArchive(
 	}
 	if (archive !== null)
 	{
-		files["care/paris.pmtiles"] = archive;
+		files["care/region.pmtiles"] = archive;
 	}
 	for (const [name, content] of Object.entries(files))
 	{
@@ -87,7 +87,7 @@ describe("checkSite", () =>
 		const problems = await problemsOf(site({ points: null, archive: null }));
 		assert.equal(problems.length, 2);
 		assert.match(problems[0]!, /^care\/care-points\.json: .*ENOENT/);
-		assert.match(problems[1]!, /^care\/paris\.pmtiles: .*ENOENT/);
+		assert.match(problems[1]!, /^care\/region\.pmtiles: .*ENOENT/);
 	});
 
 	it("reads the points as the page does, and refuses what the page would refuse", async () =>
@@ -95,23 +95,23 @@ describe("checkSite", () =>
 		assert.deepEqual(await problemsOf(site({ points: JSON.stringify({ ...CARE_FILE, points: [] }) })), ["care/care-points.json has no point"]);
 		assert.match((await problemsOf(site({ points: "<html>" })))[0]!, /^care\/care-points\.json: /);
 		assert.deepEqual(await problemsOf(site({ points: JSON.stringify({ ...CARE_FILE, sources: { finess: "last month", rpps: "2026-12-05" } }) })), ["care/care-points.json: Care points file: its sources are not dates"]);
-		const broken = { ...CARE_FILE, points: [{ ...CARE_FILE.points[1], district: 21 }] };
+		const broken = { ...CARE_FILE, points: [{ ...CARE_FILE.points[1], place: "75121" }] };
 		assert.deepEqual(await problemsOf(site({ points: JSON.stringify(broken) })), ["care/care-points.json: Care points file: point 0 cannot be read"]);
 	});
 
 	it("checks the archive as the map will read it", async () =>
 	{
-		assert.match((await problemsOf(site({ archive: "<html>Not found</html>".repeat(20) })))[0]!, /^care\/paris\.pmtiles: /);
-		assert.deepEqual(await problemsOf(site(), { maxZoom: MAX_ZOOM + 1 }), [`care/paris.pmtiles: it stops at zoom ${MAX_ZOOM}, ${MAX_ZOOM + 1} was asked`]);
+		assert.match((await problemsOf(site({ archive: "<html>Not found</html>".repeat(20) })))[0]!, /^care\/region\.pmtiles: /);
+		assert.deepEqual(await problemsOf(site(), { maxZoom: MAX_ZOOM + 1 }), [`care/region.pmtiles: it stops at zoom ${MAX_ZOOM}, ${MAX_ZOOM + 1} was asked`]);
 	});
 
 	it("refuses an archive that is too heavy, and a site that does not fit on Pages, and says both", async () =>
 	{
 		const dist = site();
-		truncateSync(join(dist, "care/paris.pmtiles"), MAX_ARCHIVE_BYTES + 1);
+		truncateSync(join(dist, "care/region.pmtiles"), MAX_ARCHIVE_BYTES + 1);
 		truncateSync(join(dist, "assets/app.js"), MAX_SITE_BYTES);
 		const problems = await problemsOf(dist);
-		assert.ok(problems.some((problem) => /^care\/paris\.pmtiles: the archive weighs 150 MB, over the 150 MB allowed/.test(problem)), problems.join("; "));
+		assert.ok(problems.some((problem) => /^care\/region\.pmtiles: the archive weighs 500 MB, over the 500 MB allowed/.test(problem)), problems.join("; "));
 		assert.ok(problems.some((problem) => /^the site weighs \d+ MB, over the 900 MB kept for Pages$/.test(problem)), problems.join("; "));
 	});
 

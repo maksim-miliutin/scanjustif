@@ -14,7 +14,7 @@ export const ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright"
 const WITH_ICONS = new Set(["pois", "roads_oneway", "roads_shields"]);
 
 /** The kinds that are a site rather than practitioners: larger, and drawn over the others. */
-const SITES: ExpressionSpecification = ["match", ["get", "kind"], ["hospital", "health-centre"], true, false];
+const SITES: ExpressionSpecification = ["match", ["get", "kind"], ["hospital", "clinic", "health-centre"], true, false];
 
 /**
  * The style of the map: the basemap of Protomaps in French, which the archive of tiles
@@ -50,6 +50,8 @@ export function careStyle({ tiles, glyphs }: MapFiles): StyleSpecification
 						KIND_COLORS.audiologist,
 						"hospital",
 						KIND_COLORS.hospital,
+						"clinic",
+						KIND_COLORS.clinic,
 						"health-centre",
 						KIND_COLORS["health-centre"],
 						OUTLINE_COLOR,

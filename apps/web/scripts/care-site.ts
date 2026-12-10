@@ -9,7 +9,7 @@ import { type ArchiveInfo, checkArchive, describeArchive } from "./care-archive.
 export const MAX_SITE_BYTES = 900_000_000;
 
 /** What `dist/care` holds: the two files of the publication and the fonts of the site. Nothing of the directories may stay beside them. */
-const CARE_ENTRIES = new Set(["care-points.json", "paris.pmtiles", "fonts"]);
+const CARE_ENTRIES = new Set(["care-points.json", "region.pmtiles", "fonts"]);
 
 /** Layers the tile of the middle of Paris must have, whatever the build: the ground and the streets. */
 export const TILE_LAYERS = ["earth", "roads"] as const;
@@ -78,14 +78,14 @@ export async function checkSite(dist: string, options: { maxZoom: number }): Pro
 	let notes: string[] = [];
 	try
 	{
-		archive = await describeArchive(join(folder, "paris.pmtiles"));
+		archive = await describeArchive(join(folder, "region.pmtiles"));
 		const checked = checkArchive(archive, { maxZoom: options.maxZoom, tileLayers: TILE_LAYERS, styleLayers: styleLayers() });
-		problems.push(...checked.problems.map((problem) => `care/paris.pmtiles: ${problem}`));
+		problems.push(...checked.problems.map((problem) => `care/region.pmtiles: ${problem}`));
 		notes = checked.notes;
 	}
 	catch (error)
 	{
-		problems.push(`care/paris.pmtiles: ${error instanceof Error ? error.message : String(error)}`);
+		problems.push(`care/region.pmtiles: ${error instanceof Error ? error.message : String(error)}`);
 	}
 
 	const siteBytes = await sizeOf(dist);

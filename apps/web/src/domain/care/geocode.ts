@@ -64,8 +64,8 @@ function numberOf(value: string): number
 
 /**
  * The addresses the geocoder found at their very number, with a score of at least 0.8
- * and in the district they were sent with, by key. The others stay unplaced: a point at
- * the middle of a street or in the next district would send a patient to the wrong door.
+ * and in the district or commune they were sent with, by key. The others stay unplaced: a
+ * point at the middle of a street or in the next commune would send a patient to the wrong door.
  */
 export function readGeocoded(csv: string): Map<string, Place>
 {

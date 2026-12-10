@@ -6,10 +6,10 @@ import { CARE_FILE } from "../support/care.ts";
 
 describe("the box of the map", () =>
 {
-	it("holds every address of the care points, with room to spare", () =>
+	it("holds every address of the care points in Paris, with room to spare", () =>
 	{
 		assert.ok(PARIS_BOX.west < PARIS_BOX.east && PARIS_BOX.south < PARIS_BOX.north);
-		for (const point of CARE_FILE.points)
+		for (const point of CARE_FILE.points.filter((each) => each.place.startsWith("75")))
 		{
 			assert.ok(point.lon > PARIS_BOX.west && point.lon < PARIS_BOX.east, point.address);
 			assert.ok(point.lat > PARIS_BOX.south && point.lat < PARIS_BOX.north, point.address);

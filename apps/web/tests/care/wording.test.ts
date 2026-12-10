@@ -4,9 +4,10 @@ import { describe, it } from "node:test";
 import type { SpecialistPoint } from "../../src/domain/care/points.ts";
 import type { CheckStatus } from "../../src/domain/documents/types.ts";
 import {
-	districtName,
+	allPlacesLabel,
 	KIND_CHOICES,
 	offersSecondOpinion,
+	placeGroups,
 	pointTitle,
 	resultsLine,
 	SECOND_OPINION,
@@ -18,19 +19,20 @@ const point = (index: number) => CARE_FILE.points[index]!;
 
 function specialists(kind: SpecialistPoint["kind"], count: number): SpecialistPoint
 {
-	return { kind, count, address: "1 Rue Fictive 75001 Paris", district: 1, lat: 48.86, lon: 2.34 };
+	return { kind, count, address: "1 Rue Fictive 75001 Paris", place: "75101", lat: 48.86, lon: 2.34 };
 }
 
 describe("care wording", () =>
 {
 	it("offers the professions first, then the sites, as the file orders them", () =>
 	{
-		assert.deepEqual(KIND_CHOICES.map((choice) => choice.kind), ["dentist", "optician", "audiologist", "hospital", "health-centre"]);
+		assert.deepEqual(KIND_CHOICES.map((choice) => choice.kind), ["dentist", "optician", "audiologist", "hospital", "clinic", "health-centre"]);
 		assert.deepEqual(KIND_CHOICES.map((choice) => choice.label), [
 			"Chirurgiens-dentistes",
 			"Opticiens-lunetiers",
 			"Audioprothésistes",
-			"Hôpitaux et cliniques",
+			"Hôpitaux",
+			"Cliniques",
 			"Centres de santé",
 		]);
 	});
@@ -48,15 +50,48 @@ describe("care wording", () =>
 	it("names a site by its own name", () =>
 	{
 		assert.equal(pointTitle(point(0)), "HOPITAL FICTIF");
-		assert.equal(pointTitle(point(5)), "CENTRE DE SANTE FICTIF");
+		assert.equal(pointTitle(point(CARE_FILE.points.findIndex((each) => each.kind === "clinic"))), "CLINIQUE FICTIVE");
+		assert.equal(pointTitle(point(CARE_FILE.points.findIndex((each) => each.kind === "health-centre"))), "CENTRE DE SANTE FICTIF");
 	});
 
-	it("names the districts of Paris", () =>
+	it("lists the districts of Paris in their order, without a group", () =>
 	{
-		assert.equal(districtName(1), "1er arrondissement");
-		assert.equal(districtName(2), "2e arrondissement");
-		assert.equal(districtName(11), "11e arrondissement");
-		assert.equal(districtName(20), "20e arrondissement");
+		assert.deepEqual(placeGroups(CARE_FILE.places, "paris"), [{
+			label: null,
+			places: [
+				{ code: "75101", name: "1er arrondissement" },
+				{ code: "75111", name: "11e arrondissement" },
+				{ code: "75120", name: "20e arrondissement" },
+			],
+		}]);
+		assert.equal(allPlacesLabel("paris"), "Tous les arrondissements");
+	});
+
+	it("lists the places of a wider zone by department, the communes by name", () =>
+	{
+		const places = {
+			...CARE_FILE.places,
+			"92002": { name: "Antony", department: "92", grandParis: true },
+			"95018": { name: "Argenteuil", department: "95", grandParis: true },
+		};
+		assert.deepEqual(placeGroups(places, "grand-paris").map((group) => [group.label, group.places.map((place) => place.name)]), [
+			["Paris (75)", ["1er arrondissement", "11e arrondissement", "20e arrondissement"]],
+			["Hauts-de-Seine (92)", ["Antony", "Boulogne-Billancourt"]],
+			["Val-d’Oise (95)", ["Argenteuil"]],
+		]);
+		assert.deepEqual(placeGroups(places, "ile-de-france").map((group) => group.label), ["Paris (75)", "Yvelines (78)", "Hauts-de-Seine (92)", "Val-d’Oise (95)"]);
+		assert.equal(allPlacesLabel("grand-paris"), "Toutes les communes");
+		assert.equal(allPlacesLabel("ile-de-france"), "Toutes les communes");
+	});
+
+	it("sorts the names of communes as a French reader does", () =>
+	{
+		const places = {
+			"77001": { name: "Égreville", department: "77", grandParis: false },
+			"77002": { name: "Ecuelles", department: "77", grandParis: false },
+			"77003": { name: "Esbly", department: "77", grandParis: false },
+		};
+		assert.deepEqual(placeGroups(places, "ile-de-france")[0]?.places.map((place) => place.name), ["Ecuelles", "Égreville", "Esbly"]);
 	});
 
 	it("counts the addresses found, with a space between the thousands", () =>

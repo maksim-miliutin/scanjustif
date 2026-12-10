@@ -286,7 +286,7 @@ export function ReceiptPage({ onBusyChange }: Props)
 				read(text, false);
 			}}
 		>
-			<h2>Ticket de caisse</h2>
+			<h2 className="title">Ticket de caisse</h2>
 			{view.problem !== undefined && <p role="alert">{PROBLEM_MESSAGES[view.problem]}</p>}
 			<div className="actions">
 				<button type="button" onClick={() => setView({ name: "camera" })}>

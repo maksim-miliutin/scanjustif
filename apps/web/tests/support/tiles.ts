@@ -3,6 +3,7 @@ import { gzipSync } from "node:zlib";
 import { zxyToTileId } from "pmtiles";
 
 import { PARIS_BOX } from "../../src/domain/care/area.ts";
+import { ZONE_BOXES } from "../../src/domain/care/region.ts";
 
 /** The name on the one label of the archive: it needs the three ranges of glyphs that the site serves (letters, the ligature, the apostrophe). */
 export const LABEL_NAME = "Cœur d’essai";
@@ -175,7 +176,9 @@ function header(parts: { root: number; metadata: number; data: number; tiles: nu
 	view.setUint8(99, 1);
 	view.setUint8(100, MIN_ZOOM);
 	view.setUint8(101, MAX_ZOOM);
-	for (const [at, degrees] of [[102, PARIS_BOX.west], [106, PARIS_BOX.south], [110, PARIS_BOX.east], [114, PARIS_BOX.north]] as const)
+	// The header says it holds the region, as the published one does; its few tiles stay around Paris.
+	const region = ZONE_BOXES["ile-de-france"];
+	for (const [at, degrees] of [[102, region.west], [106, region.south], [110, region.east], [114, region.north]] as const)
 	{
 		view.setInt32(at, Math.round(degrees * 1e7), true);
 	}

@@ -53,7 +53,7 @@ export function InvoicePage()
 				}
 			>
 				<form noValidate onSubmit={(event) => event.preventDefault()}>
-					<h2>Facture de soins</h2>
+					<h2 className="title">Facture de soins</h2>
 					<p>
 						Recopiez la facture d’un cabinet, d’une clinique ou d’un hôpital, ligne par ligne : le résultat se met à jour
 						pendant la saisie. Rien n’est envoyé ni enregistré.

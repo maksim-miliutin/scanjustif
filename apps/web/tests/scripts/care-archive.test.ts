@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { type ArchiveInfo, type ArchiveRules, checkArchive, describeArchive, inspectedZoomOf, layersOf, MAX_ARCHIVE_BYTES, tileOf } from "../../scripts/care-archive.ts";
-import { PARIS_BOX } from "../../src/domain/care/area.ts";
+import { ZONE_BOXES } from "../../src/domain/care/region.ts";
+
+const REGION = ZONE_BOXES["ile-de-france"];
 import { fictitiousArchive, MAX_ZOOM, MIN_ZOOM } from "../support/tiles.ts";
 
 const root = mkdtempSync(join(tmpdir(), "care-archive-"));
@@ -33,7 +35,7 @@ describe("describeArchive", () =>
 		assert.equal(info.maxZoom, MAX_ZOOM);
 		assert.ok(info.tiles > 20);
 		assert.ok(info.bytes > 1000);
-		assert.ok(Math.abs(info.bounds.west - PARIS_BOX.west) < 1e-6 && Math.abs(info.bounds.north - PARIS_BOX.north) < 1e-6);
+		assert.ok(Math.abs(info.bounds.west - REGION.west) < 1e-6 && Math.abs(info.bounds.north - REGION.north) < 1e-6);
 	});
 
 	it("reads the layers of the tile of the middle of Paris, at the highest zoom up to 14", async () =>
@@ -150,30 +152,30 @@ describe("checkArchive", () =>
 		const info = await invented();
 		assert.deepEqual(checkArchive({ ...info, bytes: MAX_ARCHIVE_BYTES }, RULES).problems, []);
 		const [problem, ...others] = checkArchive({ ...info, bytes: MAX_ARCHIVE_BYTES + 1 }, RULES).problems;
-		assert.match(problem!, /weighs 150 MB, over the 150 MB allowed: ask for a lower maximum zoom/);
+		assert.match(problem!, /weighs 500 MB, over the 500 MB allowed: ask for a lower maximum zoom/);
 		assert.deepEqual(others, []);
 	});
 
 	it("refuses an archive that starts above the zoom of the map, or stops below the zoom asked", async () =>
 	{
 		const info = await invented();
-		assert.deepEqual(checkArchive({ ...info, minZoom: 9 }, RULES).problems, []);
-		assert.deepEqual(checkArchive({ ...info, minZoom: 10 }, RULES).problems, ["it starts at zoom 10, the map starts at 9"]);
+		assert.deepEqual(checkArchive({ ...info, minZoom: 8 }, RULES).problems, []);
+		assert.deepEqual(checkArchive({ ...info, minZoom: 9 }, RULES).problems, ["it starts at zoom 9, the map starts at 8"]);
 		assert.deepEqual(checkArchive(info, { ...RULES, maxZoom: MAX_ZOOM + 1 }).problems, [`it stops at zoom ${MAX_ZOOM}, ${MAX_ZOOM + 1} was asked`]);
 	});
 
-	it("refuses an archive whose box leaves a side of Paris out, and allows a little less than the box", async () =>
+	it("refuses an archive whose box leaves a side of the region out, and allows a little less than the box", async () =>
 	{
 		const info = await invented();
 		const wide = { ...info.bounds, west: info.bounds.west + 0.004 };
 		assert.deepEqual(checkArchive({ ...info, bounds: wide }, RULES).problems, []);
 		for (const side of ["west", "south"] as const)
 		{
-			assert.match(checkArchive({ ...info, bounds: { ...info.bounds, [side]: info.bounds[side] + 0.01 } }, RULES).problems[0]!, /does not cover Paris/, side);
+			assert.match(checkArchive({ ...info, bounds: { ...info.bounds, [side]: info.bounds[side] + 0.01 } }, RULES).problems[0]!, /does not cover Île-de-France/, side);
 		}
 		for (const side of ["east", "north"] as const)
 		{
-			assert.match(checkArchive({ ...info, bounds: { ...info.bounds, [side]: info.bounds[side] - 0.01 } }, RULES).problems[0]!, /does not cover Paris/, side);
+			assert.match(checkArchive({ ...info, bounds: { ...info.bounds, [side]: info.bounds[side] - 0.01 } }, RULES).problems[0]!, /does not cover Île-de-France/, side);
 		}
 	});
 
@@ -199,7 +201,7 @@ describe("a heavy archive", () =>
 	{
 		const bytes = fictitiousArchive();
 		const path = file(bytes);
-		truncateSync(path, bytes.length + 200_000_000);
+		truncateSync(path, bytes.length + 600_000_000);
 		const info = await describeArchive(path);
 		assert.ok(info.bytes > MAX_ARCHIVE_BYTES);
 		assert.match(checkArchive(info, RULES).problems[0]!, /allowed/);

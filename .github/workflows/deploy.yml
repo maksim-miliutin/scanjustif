@@ -5,15 +5,15 @@ on:
   workflow_dispatch:
     inputs:
       protomaps_build:
-        description: "Protomaps build to cut Paris from, a day written AAAAMMJJ. Empty: the newest of the last week."
+        description: "Protomaps build to cut Île-de-France from, a day written AAAAMMJJ. Empty: the newest of the last week."
         type: string
         required: false
         default: ""
       max_zoom:
-        description: "Last zoom of the map archive. 15 is the most detailed; a lower one makes a lighter site."
+        description: "Last zoom of the map archive. 15 is the most detailed; a lower one makes a lighter site. The whole region at 15 may weigh more than the 500 MB allowed."
         type: choice
         options: ["15", "14", "13", "12"]
-        default: "15"
+        default: "14"
 
 permissions:
   contents: read
@@ -45,7 +45,7 @@ jobs:
         working-directory: apps/web
 
     env:
-      # The tool that cuts Paris out of the planet build: a release of go-pmtiles, with the SHA-256 GitHub gives for it.
+      # The tool that cuts the region out of the planet build: a release of go-pmtiles, with the SHA-256 GitHub gives for it.
       PMTILES_VERSION: "1.31.2"
       PMTILES_SHA256: "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f"
       # What was asked, read by the scripts as variables and never written into a command.
@@ -72,13 +72,13 @@ jobs:
           node scripts/care-publish.ts sources --protomaps "$PROTOMAPS_BUILD" | tee out/sources.txt >> "$GITHUB_OUTPUT"
           cat out/sources.txt
 
-      - name: download FINESS+ and keep the sites of Paris
+      - name: download FINESS+ and keep the sites of the region
         env:
           FINESS_URL: ${{ steps.sources.outputs.finess_url }}
         run: |
           mkdir -p "$RUNNER_TEMP/care"
           curl --fail --silent --show-error --location --retry 5 --retry-all-errors --output "$RUNNER_TEMP/care/finess.json.gz" "$FINESS_URL"
-          gunzip --stdout "$RUNNER_TEMP/care/finess.json.gz" | jq --compact-output --from-file scripts/finess-paris.jq > "$RUNNER_TEMP/care/finess.ndjson"
+          gunzip --stdout "$RUNNER_TEMP/care/finess.json.gz" | jq --compact-output --from-file scripts/finess-region.jq > "$RUNNER_TEMP/care/finess.ndjson"
           test -s "$RUNNER_TEMP/care/finess.ndjson"
           wc --lines "$RUNNER_TEMP/care/finess.ndjson"
 
@@ -90,7 +90,7 @@ jobs:
           # The file weighs about 830 MB: a far smaller one is a cut download or a page of error.
           test "$(stat --format %s "$RUNNER_TEMP/care/rpps.txt")" -gt 300000000
 
-      - name: write the addresses to look up, one request for each district
+      - name: write the addresses to look up, one request for each department
         run: node scripts/care-points.ts request --rpps "$RUNNER_TEMP/care/rpps.txt" --finess "$RUNNER_TEMP/care/finess.ndjson" --work "$RUNNER_TEMP/care/work"
 
       - name: look the addresses up on the national address base
@@ -110,17 +110,17 @@ jobs:
           tar --extract --gzip --file "$RUNNER_TEMP/pmtiles.tar.gz" --directory "$RUNNER_TEMP/pmtiles-bin" pmtiles
           echo "$RUNNER_TEMP/pmtiles-bin" >> "$GITHUB_PATH"
 
-      # Only the tiles of the box of Paris are read from the planet build, by ranges of bytes.
-      - name: cut Paris out of the Protomaps build
+      # Only the tiles of the box of the region are read from the planet build, by ranges of bytes.
+      - name: cut Île-de-France out of the Protomaps build
         env:
           PROTOMAPS_URL: ${{ steps.sources.outputs.protomaps_url }}
-        run: pmtiles extract "$PROTOMAPS_URL" out/paris.pmtiles --bbox="$(node scripts/care-publish.ts bbox)" --maxzoom="$MAX_ZOOM"
+        run: pmtiles extract "$PROTOMAPS_URL" out/region.pmtiles --bbox="$(node scripts/care-publish.ts bbox)" --maxzoom="$MAX_ZOOM"
 
       - name: check the archive of tiles
         env:
           PROTOMAPS_URL: ${{ steps.sources.outputs.protomaps_url }}
           PROTOMAPS_DATE: ${{ steps.sources.outputs.protomaps_date }}
-        run: node scripts/care-publish.ts archive --file out/paris.pmtiles --max-zoom "$MAX_ZOOM" --source-url "$PROTOMAPS_URL" --source-date "$PROTOMAPS_DATE" --log out/archive.json
+        run: node scripts/care-publish.ts archive --file out/region.pmtiles --max-zoom "$MAX_ZOOM" --source-url "$PROTOMAPS_URL" --source-date "$PROTOMAPS_DATE" --log out/archive.json
 
       - name: summary
         env:
@@ -142,7 +142,7 @@ jobs:
           name: care-files
           path: |
             apps/web/out/care-points.json
-            apps/web/out/paris.pmtiles
+            apps/web/out/region.pmtiles
           if-no-files-found: error
           retention-days: 1
 

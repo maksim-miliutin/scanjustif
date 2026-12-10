@@ -4,20 +4,6 @@
  */
 export const MIN_ADDRESS_SCORE = 0.8;
 
-/** The district (1 to 20) of a Paris INSEE code, or null for any other code, Paris as a whole (75056) included. */
-export function parisDistrict(citycode: string): number | null
-{
-	const found = /^751(\d\d)$/.exec(citycode);
-	if (!found)
-	{
-		return null;
-	}
-
-	const district = Number(found[1]);
-
-	return district >= 1 && district <= 20 ? district : null;
-}
-
 // The directories write the repeat index as one letter; the geocoder reads the word.
 const REPEATS: Readonly<Record<string, string>> = {
 	B: "bis",

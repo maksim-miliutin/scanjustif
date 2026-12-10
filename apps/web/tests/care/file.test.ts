@@ -27,7 +27,38 @@ describe("care points file", () =>
 
 	it("reads a file without any point", () =>
 	{
-		assert.deepEqual(parseCareFile({ sources: CARE_FILE.sources, points: [] }), { sources: CARE_FILE.sources, points: [] });
+		assert.deepEqual(parseCareFile({ sources: CARE_FILE.sources, places: {}, points: [] }), { sources: CARE_FILE.sources, places: {}, points: [] });
+	});
+
+	it("reads the places of the points: their name, their department, and whether they are in the Grand Paris", () =>
+	{
+		assert.deepEqual(parseCareFile(received(CARE_FILE)).places, CARE_FILE.places);
+	});
+
+	it("refuses a place that is not a district of Paris or a commune of a department of the region", () =>
+	{
+		const withPlace = (code: string, place: unknown) => ({ ...(received(CARE_FILE) as object), places: { ...CARE_FILE.places, [code]: place } });
+		const good = { name: "Meaux", department: "77", grandParis: false };
+		assert.equal(parseCareFile(withPlace("77284", good)).places["77284"]?.name, "Meaux");
+		for (const [code, place] of [
+			["77284", { ...good, name: " " }],
+			["77284", { ...good, department: "78" }],
+			["77284", { ...good, grandParis: "non" }],
+			["69123", { ...good, department: "69" }],
+			["7728", { ...good }],
+			["77284", "Meaux"],
+		] as const)
+		{
+			assert.throws(() => parseCareFile(withPlace(code, place)), /place/i, `${code} ${JSON.stringify(place)}`);
+		}
+		assert.throws(() => parseCareFile({ sources: CARE_FILE.sources, points: [] }), /places/i);
+	});
+
+	it("keeps of a place only what the page shows", () =>
+	{
+		const file = received(CARE_FILE) as { places: Record<string, Record<string, unknown>> };
+		file.places["75101"] = { ...file.places["75101"], mayor: "FICTIVENOM" };
+		assert.doesNotMatch(JSON.stringify(parseCareFile(file)), /FICTIVENOM/);
 	});
 
 	it("keeps only what the map shows, so that a name sent by mistake is dropped", () =>
@@ -40,7 +71,7 @@ describe("care points file", () =>
 
 	it("refuses what is not an object, and a file without its sources or its points", () =>
 	{
-		for (const bad of [null, "text", 3, [], {}, { points: [] }, { sources: CARE_FILE.sources }, { sources: CARE_FILE.sources, points: {} }])
+		for (const bad of [null, "text", 3, [], {}, { points: [] }, { sources: CARE_FILE.sources }, { sources: CARE_FILE.sources, places: {}, points: {} }])
 		{
 			assert.throws(() => parseCareFile(bad), /care points file/i, JSON.stringify(bad));
 		}
@@ -50,21 +81,30 @@ describe("care points file", () =>
 	{
 		for (const sources of [{ finess: "2026-12", rpps: "hier" }, { finess: 202612, rpps: "2026-12-05" }, { rpps: "2026-12-05" }])
 		{
-			assert.throws(() => parseCareFile({ sources, points: [] }), /sources/i);
+			assert.throws(() => parseCareFile({ sources, places: {}, points: [] }), /sources/i);
 		}
+	});
+
+	it("reads a clinic as a site, and refuses one without its name or category", () =>
+	{
+		const clinic = CARE_FILE.points.findIndex((point) => point.kind === "clinic");
+		assert.ok(clinic >= 0);
+		assert.deepEqual(parseCareFile(received(CARE_FILE)).points[clinic], CARE_FILE.points[clinic]);
+		assert.throws(() => parseCareFile(withPoint({ name: undefined }, clinic)), new RegExp(`point ${clinic}`));
+		assert.throws(() => parseCareFile(withPoint({ category: " " }, clinic)), new RegExp(`point ${clinic}`));
 	});
 
 	it("names the point it cannot read", () =>
 	{
 		assert.throws(() => parseCareFile(withPoint({ kind: "pharmacy" }, 3)), /point 3/);
-		assert.throws(() => parseCareFile(withPoint({ district: 21 }, 2)), /point 2/);
+		assert.throws(() => parseCareFile(withPoint({ place: "75121" }, 2)), /point 2/);
 	});
 
-	it("refuses a district that is not one of the twenty", () =>
+	it("refuses a point whose place is not among the places of the file", () =>
 	{
-		for (const district of [0, 21, 1.5, "11", null])
+		for (const place of ["77284", "", 75101, null, undefined])
 		{
-			assert.throws(() => parseCareFile(withPoint({ district })), /point 1/, String(district));
+			assert.throws(() => parseCareFile(withPoint({ place })), /point 1/, String(place));
 		}
 	});
 

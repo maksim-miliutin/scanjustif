@@ -41,12 +41,13 @@ export function DocumentList({ heading }: { heading: Ref<HTMLHeadingElement> })
 			<h2 id="choice-title" ref={heading} tabIndex={-1}>
 				Que voulez-vous vérifier ?
 			</h2>
+			<p className="lede">Saisissez ou photographiez votre document : ScanJustif dit ce qui se vérifie et quelles questions poser.</p>
 			{GROUPS.map((group) => (
 				<section key={group.name} aria-label={group.name}>
 					<h3>{group.name}</h3>
 					<ul>
 						{group.documents.map((document) => (
-							<li key={document.kind}>
+							<li key={document.kind} data-document={document.kind}>
 								<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 									<path className="fill" d={SHAPES[document.kind].fill} />
 									<path d={SHAPES[document.kind].line} />

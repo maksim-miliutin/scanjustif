@@ -111,32 +111,32 @@ export function App()
 			)}
 			{kind === null && <DocumentList heading={listHeading} />}
 			{opened.has("dental") && (
-				<div ref={page("dental")} hidden={kind !== "dental"}>
+				<div ref={page("dental")} hidden={kind !== "dental"} data-document="dental">
 					<DentalPage onBusyChange={setDentalBusy} onFindDentist={() => setCareWish({ kind: "dentist" })} />
 				</div>
 			)}
 			{opened.has("optical") && (
-				<div ref={page("optical")} hidden={kind !== "optical"}>
+				<div ref={page("optical")} hidden={kind !== "optical"} data-document="optical">
 					<OpticalPage onFindOptician={() => setCareWish({ kind: "optician" })} />
 				</div>
 			)}
 			{opened.has("hearing") && (
-				<div ref={page("hearing")} hidden={kind !== "hearing"}>
+				<div ref={page("hearing")} hidden={kind !== "hearing"} data-document="hearing">
 					<HearingPage onFindAudiologist={() => setCareWish({ kind: "audiologist" })} />
 				</div>
 			)}
 			{opened.has("invoice") && (
-				<div ref={page("invoice")} hidden={kind !== "invoice"}>
+				<div ref={page("invoice")} hidden={kind !== "invoice"} data-document="invoice">
 					<InvoicePage />
 				</div>
 			)}
 			{opened.has("care") && (
-				<div ref={page("care")} hidden={kind !== "care"}>
+				<div ref={page("care")} hidden={kind !== "care"} data-document="care">
 					<CarePage wish={careWish} />
 				</div>
 			)}
 			{opened.has("receipt") && (
-				<div ref={page("receipt")} hidden={kind !== "receipt"}>
+				<div ref={page("receipt")} hidden={kind !== "receipt"} data-document="receipt">
 					<ReceiptPage onBusyChange={setReceiptBusy} />
 				</div>
 			)}

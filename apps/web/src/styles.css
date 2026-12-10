@@ -1,51 +1,58 @@
 /*
  * Fonts served by the site, Latin letters only, under the SIL Open Font License
- * (public/fonts). See docs/ARCHITECTURE.md to make them again.
+ * (public/fonts). Atkinson Hyperlegible Next for the text, the fields and the figures:
+ * drawn for readers who see poorly, it tells 0 from O (its zero is crossed) and 1 from l.
+ * Bricolage Grotesque for the titles. See docs/ARCHITECTURE.md to make them again.
  */
 @font-face
 {
-	font-family: "Fira Sans";
+	font-family: "Atkinson Hyperlegible Next";
 	font-style: normal;
 	font-weight: 400;
 	font-display: swap;
-	src: url("./fonts/fira-sans-400.woff") format("woff");
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+	src: url("./fonts/atkinson-400.woff2") format("woff2");
 }
 
 @font-face
 {
-	font-family: "Fira Sans";
+	font-family: "Atkinson Hyperlegible Next";
 	font-style: italic;
 	font-weight: 400;
 	font-display: swap;
-	src: url("./fonts/fira-sans-400-italic.woff") format("woff");
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+	src: url("./fonts/atkinson-400-italic.woff2") format("woff2");
 }
 
 @font-face
 {
-	font-family: "Fira Sans";
+	font-family: "Atkinson Hyperlegible Next";
 	font-style: normal;
-	font-weight: 600;
+	font-weight: 700;
 	font-display: swap;
-	src: url("./fonts/fira-sans-600.woff") format("woff");
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+	src: url("./fonts/atkinson-700.woff2") format("woff2");
 }
 
 @font-face
 {
-	font-family: "Bitter";
+	font-family: "Bricolage Grotesque";
 	font-style: normal;
-	font-weight: 100 900;
+	font-weight: 700;
 	font-display: swap;
-	src: url("./fonts/bitter.woff") format("woff");
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+	src: url("./fonts/bricolage-700.woff2") format("woff2");
+}
+
+@font-face
+{
+	font-family: "Bricolage Grotesque";
+	font-style: normal;
+	font-weight: 800;
+	font-display: swap;
+	src: url("./fonts/bricolage-800.woff2") format("woff2");
 }
 
 :root
 {
 	color-scheme: light dark;
-	font-family: "Fira Sans", system-ui, sans-serif;
+	font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
 	line-height: 1.5;
 	/* Keeps a focused field from hiding behind the sticky button. */
 	scroll-padding-bottom: 5rem;
@@ -76,9 +83,23 @@
 	--mark: light-dark(#ffe17a, #5c4a12);
 	/* The question sign on the bar, on --action. */
 	--bar-sign: light-dark(#ffe17a, #0e141c);
-	/* The drawings of the list: lines in --heading over a soft blue, on a blue tile. */
-	--icon-tile: light-dark(#edf3fb, #1b273a);
-	--icon-fill: light-dark(#c9dcf4, #33517f);
+	/*
+	 * One colour for each document, the same family as the circles of its profession on
+	 * the care map: blue for teeth, amber for glasses, pink for hearing, green for the map.
+	 * Each is dark enough to be read on paper and on its tint; the tint is its ground.
+	 */
+	--dental: light-dark(#005f96, #86c5f2);
+	--dental-tint: light-dark(#e6f1f9, #102437);
+	--optical: light-dark(#8a5400, #f1b65e);
+	--optical-tint: light-dark(#fdf1dc, #2a2113);
+	--hearing: light-dark(#983e74, #eca5cc);
+	--hearing-tint: light-dark(#f9e8f1, #2b1a25);
+	--invoice: light-dark(#284b7a, #a9c2ea);
+	--invoice-tint: light-dark(#e9eef6, #172236);
+	--care: light-dark(#00694f, #6fd6b0);
+	--care-tint: light-dark(#e0f3ec, #0f2a22);
+	--receipt: light-dark(#4e5c70, #b9c4d2);
+	--receipt-tint: light-dark(#eef1f4, #1c232c);
 	--radius: 0.75rem;
 
 	color: var(--text);
@@ -202,7 +223,9 @@ h2,
 h3,
 legend
 {
-	font-family: "Bitter", Georgia, serif;
+	font-family: "Bricolage Grotesque", system-ui, sans-serif;
+	font-weight: 700;
+	letter-spacing: -0.01em;
 }
 
 /* Figures of the same width keep amounts in line. */
@@ -575,28 +598,104 @@ legend
 	text-decoration: underline;
 }
 
-/* The first screen: one sheet per group, one row per document, the whole row a link. */
-.choice
+/*
+ * Each document has its colour, the one of its profession on the care map. A row of the
+ * list, the title of the page and the ground of the answer take it.
+ */
+[data-document="dental"]
 {
-	max-width: 40rem;
+	--doc: var(--dental);
+	--doc-tint: var(--dental-tint);
+}
+
+[data-document="optical"]
+{
+	--doc: var(--optical);
+	--doc-tint: var(--optical-tint);
+}
+
+[data-document="hearing"]
+{
+	--doc: var(--hearing);
+	--doc-tint: var(--hearing-tint);
+}
+
+[data-document="invoice"]
+{
+	--doc: var(--invoice);
+	--doc-tint: var(--invoice-tint);
+}
+
+[data-document="care"]
+{
+	--doc: var(--care);
+	--doc-tint: var(--care-tint);
+}
+
+[data-document="receipt"]
+{
+	--doc: var(--receipt);
+	--doc-tint: var(--receipt-tint);
+}
+
+/* The title of a document's page: a tab of its colour above it, as on a binder's divider. */
+.title
+{
+	color: var(--doc, var(--heading));
+	font-size: clamp(1.6rem, 4vw, 2.4rem);
+	font-weight: 800;
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+}
+
+.title::before
+{
+	content: "";
+	display: block;
+	width: 2.75rem;
+	height: 0.4rem;
+	margin-block-end: 0.6rem;
+	border-radius: 0.2rem;
+	background: var(--doc, var(--heading));
+}
+
+/*
+ * The first screen: one row per document, the whole row a link, on the tint of its colour
+ * and edged with it. On a computer the rows become tiles, three abreast.
+ */
+.choice > h2
+{
+	font-size: clamp(1.7rem, 5vw, 3.2rem);
+	font-weight: 800;
+	letter-spacing: -0.025em;
+	line-height: 1.05;
+}
+
+.choice .lede
+{
+	display: none;
+	max-width: 38rem;
+	margin: 0.75rem 0 0;
+	color: var(--muted);
+	font-size: 1.1rem;
 }
 
 .choice h3
 {
 	margin-block: 1rem 0.4rem;
 	color: var(--muted);
+	font-family: inherit;
 	font-size: 1rem;
+	letter-spacing: normal;
 }
 
 .choice ul
 {
+	display: grid;
+	gap: 0.45rem;
 	margin: 0;
 	padding: 0;
-	overflow: hidden;
 	list-style: none;
-	border: 1px solid var(--rule);
-	border-radius: 1rem;
-	background: var(--paper);
 }
 
 .choice li
@@ -606,10 +705,13 @@ legend
 	grid-template-columns: 2.75rem minmax(0, 1fr);
 	column-gap: 0.85rem;
 	align-items: center;
-	padding: 0.6rem 2.5rem 0.65rem 0.85rem;
+	padding: 0.55rem 2.5rem 0.6rem 0.7rem;
+	border-inline-start: 0.4rem solid var(--doc);
+	border-radius: 0.35rem 0.9rem 0.9rem 0.35rem;
+	background: var(--doc-tint);
 }
 
-/* Each drawing sits on a blue tile, its main shape filled with a softer blue. */
+/* Each drawing sits on a paper tile, drawn in the colour of its document. */
 .choice svg
 {
 	grid-row: 1 / span 2;
@@ -617,10 +719,10 @@ legend
 	width: 2.75rem;
 	height: 2.75rem;
 	padding: 0.45rem;
-	border-radius: 0.8rem;
-	background: var(--icon-tile);
+	border-radius: 0.7rem;
+	background: var(--paper);
 	fill: none;
-	stroke: var(--heading);
+	stroke: var(--doc);
 	stroke-width: 1.5;
 	stroke-linecap: round;
 	stroke-linejoin: round;
@@ -628,7 +730,7 @@ legend
 
 .choice svg .fill
 {
-	fill: var(--icon-fill);
+	fill: var(--doc-tint);
 	stroke: none;
 }
 
@@ -636,11 +738,6 @@ legend
 .choice li p
 {
 	grid-column: 2;
-}
-
-.choice li + li
-{
-	border-block-start: 1px solid var(--rule);
 }
 
 /* A chevron at the end of each row says that it opens something. */
@@ -651,15 +748,18 @@ legend
 	inset-block: 0;
 	inset-inline-end: 1rem;
 	width: 0.6rem;
-	background: var(--heading);
+	background: var(--doc);
 	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Cpath d='M2 2l6 6-6 6' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .choice a
 {
 	color: var(--heading);
+	font-family: "Bricolage Grotesque", system-ui, sans-serif;
 	font-size: 1.15rem;
-	font-weight: 600;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	line-height: 1.2;
 	text-decoration: none;
 }
 
@@ -671,9 +771,12 @@ legend
 	inset: 0;
 }
 
-.choice li:hover
+.choice li:hover a
 {
-	background: var(--tint);
+	text-decoration: underline;
+	text-decoration-color: var(--doc);
+	text-decoration-thickness: 0.12em;
+	text-underline-offset: 0.2em;
 }
 
 .choice a:focus-visible
@@ -684,10 +787,10 @@ legend
 .choice li:has(a:focus-visible)
 {
 	outline: 3px solid var(--focus);
-	outline-offset: -3px;
+	outline-offset: 2px;
 }
 
-.choice p
+.choice li p
 {
 	margin: 0.1rem 0 0;
 	color: var(--muted);
@@ -706,6 +809,67 @@ legend
 	.choice svg
 	{
 		grid-row: auto;
+	}
+}
+
+@media (min-width: 48rem)
+{
+	.choice
+	{
+		padding-block-start: 1.5rem;
+	}
+
+	.choice .lede
+	{
+		display: block;
+	}
+
+	.choice h3
+	{
+		margin-block-start: 2rem;
+	}
+
+	.choice ul
+	{
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.choice li
+	{
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		row-gap: 0.35rem;
+		min-height: 10rem;
+		padding: 1.25rem 1.25rem 1.4rem;
+		border-inline-start: 0;
+		border-block-start: 0.5rem solid var(--doc);
+		border-radius: 0.35rem 0.35rem 1rem 1rem;
+	}
+
+	.choice svg
+	{
+		grid-row: auto;
+		width: 3.25rem;
+		height: 3.25rem;
+		margin-block-end: 0.75rem;
+		padding: 0.55rem;
+	}
+
+	.choice a,
+	.choice li p
+	{
+		grid-column: 1;
+	}
+
+	.choice a
+	{
+		font-size: 1.3rem;
+	}
+
+	.choice li::after
+	{
+		display: none;
 	}
 }
 
@@ -835,6 +999,159 @@ legend
 	width: 100%;
 }
 
+/*
+ * The kinds of addresses, a row of buttons, each with the colour of its circles on the
+ * map; the zones, three buttons joined. The real radio buttons stay under them, for the
+ * keyboard and the screen reader.
+ */
+.care .kinds,
+.care .zones
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-block-end: 1rem;
+}
+
+.care .kinds legend,
+.care .zones legend
+{
+	width: 100%;
+	margin-block-end: 0.5rem;
+	font-size: 1.05rem;
+}
+
+.care .chip,
+.care .segment
+{
+	position: relative;
+	display: inline-flex;
+	gap: 0.45rem;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: 0.3rem 0.75rem;
+	border-radius: 0.6rem;
+	color: var(--heading);
+	background: var(--field);
+	font-size: 0.95rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.care .chip input,
+.care .segment input
+{
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.care .chip .dot
+{
+	flex: none;
+	width: 0.85rem;
+	height: 0.85rem;
+	border: 1.5px solid #13294b;
+	border-radius: 50%;
+}
+
+.care .chip:has(input:checked),
+.care .segment:has(input:checked)
+{
+	color: var(--on-action);
+	background: var(--action);
+}
+
+.care .chip:has(input:checked) .dot
+{
+	border-color: var(--on-action);
+}
+
+.care .chip:has(input:focus-visible),
+.care .segment:has(input:focus-visible)
+{
+	outline: 3px solid var(--focus);
+	outline-offset: 2px;
+}
+
+.care .zones
+{
+	gap: 0;
+}
+
+.care .segment
+{
+	border-radius: 0;
+}
+
+.care .segment:first-of-type
+{
+	border-start-start-radius: 0.6rem;
+	border-end-start-radius: 0.6rem;
+}
+
+.care .segment:last-of-type
+{
+	border-start-end-radius: 0.6rem;
+	border-end-end-radius: 0.6rem;
+}
+
+.care .segment + .segment
+{
+	border-inline-start: 1px solid var(--rule);
+}
+
+/*
+ * On a computer the list and its choices stand on the left, and the map fills the right,
+ * as high as the screen, and stays in sight while the list scrolls.
+ */
+@media (min-width: 64rem)
+{
+	.care
+	{
+		max-width: none;
+	}
+
+	.care > p
+	{
+		max-width: 44rem;
+	}
+
+	.care-layout
+	{
+		display: grid;
+		grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+		column-gap: 2rem;
+		align-items: start;
+	}
+
+	.care-layout > *
+	{
+		grid-column: 1;
+	}
+
+	.care-layout > .map-slot
+	{
+		position: sticky;
+		top: 1rem;
+		grid-column: 2;
+		grid-row: 1 / span 6;
+	}
+
+	.care-layout .care-map
+	{
+		margin-block: 0;
+	}
+
+	.care-layout .care-map .frame
+	{
+		height: calc(100vh - 9rem);
+		min-height: 24rem;
+	}
+}
+
 .care .count,
 .care .sources
 {
@@ -908,7 +1225,7 @@ legend
 		overflow: auto;
 		padding: 0.25rem 1.25rem 1rem;
 		border-radius: 1rem;
-		background: var(--tint);
+		background: var(--doc-tint, var(--tint));
 	}
 }
 
@@ -1310,10 +1627,11 @@ fieldset .ear legend
 .verdict-line
 {
 	color: var(--heading);
-	font-family: "Bitter", Georgia, serif;
-	font-size: 1.5rem;
-	font-weight: 600;
-	line-height: 1.2;
+	font-family: "Bricolage Grotesque", system-ui, sans-serif;
+	font-size: 1.55rem;
+	font-weight: 800;
+	letter-spacing: -0.015em;
+	line-height: 1.15;
 }
 
 .verdict-line span
@@ -1321,9 +1639,10 @@ fieldset .ear legend
 	display: block;
 	margin-block-start: 0.25rem;
 	color: var(--muted);
-	font-family: "Fira Sans", system-ui, sans-serif;
+	font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
 	font-size: 1rem;
 	font-weight: 400;
+	letter-spacing: normal;
 }
 
 .tally

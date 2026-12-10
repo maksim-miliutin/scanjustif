@@ -3,13 +3,13 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 
-import { parisDistrict } from "../src/domain/care/address.ts";
 import { readFinessLine } from "../src/domain/care/finess.ts";
 import { readCsv } from "../src/domain/care/csv.ts";
 import { type Address, geocodingRequest, type Place, readGeocoded } from "../src/domain/care/geocode.ts";
-import { type CarePoint, gatherPoints, KIND_ORDER } from "../src/domain/care/points.ts";
+import { type CarePoint, gatherPoints, KIND_ORDER, placesOf } from "../src/domain/care/points.ts";
+import { regionPlace } from "../src/domain/care/place.ts";
 import { type RppsColumns, readRppsHeader, readRppsLine } from "../src/domain/care/rpps.ts";
-import type { Facility, Practice } from "../src/domain/care/types.ts";
+import type { Facility, Practice, UnsortedSite } from "../src/domain/care/types.ts";
 
 /**
  * Prepares the points of the care map from the two directories and the geocoder. Run by
@@ -82,11 +82,15 @@ export async function readPractices(lines: Lines): Promise<RppsRead>
 	return { practices, lines: count };
 }
 
+/** The FINESS+ sites on the map, and the hospitals and clinics that could not be told apart. */
+export type FinessSites = { facilities: Facility[]; unsorted: UnsortedSite[] };
+
 /** Reads the FINESS+ sites, one per line, cut from the monthly file beforehand. */
-export async function readFacilities(lines: Lines): Promise<Facility[]>
+export async function readFacilities(lines: Lines): Promise<FinessSites>
 {
 	let number = 0;
 	const facilities: Facility[] = [];
+	const unsorted: UnsortedSite[] = [];
 
 	for await (const line of lines)
 	{
@@ -97,13 +101,17 @@ export async function readFacilities(lines: Lines): Promise<Facility[]>
 		}
 
 		const found = atLine("FINESS", number, () => readFinessLine(line));
-		if (found)
+		if (found?.kind === "unsorted")
+		{
+			unsorted.push(found);
+		}
+		else if (found)
 		{
 			facilities.push(found);
 		}
 	}
 
-	return facilities;
+	return { facilities, unsorted };
 }
 
 /** Where the two directories are. */
@@ -116,6 +124,7 @@ export type SourceFiles = {
 export type Sources = {
 	practices: Practice[];
 	facilities: Facility[];
+	unsorted: UnsortedSite[];
 	/** Lines of the RPPS extract, header excluded. */
 	rppsLines: number;
 };
@@ -123,65 +132,61 @@ export type Sources = {
 export async function readSources(files: SourceFiles): Promise<Sources>
 {
 	const { practices, lines } = await readPractices(linesOf(files.rpps));
-	const facilities = await readFacilities(linesOf(files.finess));
+	const { facilities, unsorted } = await readFacilities(linesOf(files.finess));
 
-	return { practices, facilities, rppsLines: lines };
+	return { practices, facilities, unsorted, rppsLines: lines };
 }
 
-function twoDigits(district: number): string
+/** Name of the file to send to the geocoder for a department, by its number. */
+export function requestName(department: string): string
 {
-	return String(district).padStart(2, "0");
+	return `request-${department}.csv`;
 }
 
-/** Name of the file to send to the geocoder for a district. */
-export function requestName(district: number): string
+/** Name of the file the geocoder's answer is saved under for a department. */
+export function answerName(department: string): string
 {
-	return `request-${twoDigits(district)}.csv`;
-}
-
-/** Name of the file the geocoder's answer is saved under for a district. */
-export function answerName(district: number): string
-{
-	return `answer-${twoDigits(district)}.csv`;
+	return `answer-${department}.csv`;
 }
 
 /**
- * The CSV to send to the geocoder for each district that has an address, by district. One
- * request per district keeps each file small, and a failed one can be sent again alone.
+ * The CSV to send to the geocoder for each department that has an address, by the number
+ * of the department. One request per department keeps each file well under the limits of
+ * the service, and a failed one can be sent again alone.
  */
-export function requestsByDistrict(practices: readonly Practice[], facilities: readonly Facility[]): Map<number, string>
+export function requestsByDepartment(practices: readonly Practice[], facilities: readonly Facility[]): Map<string, string>
 {
-	const byDistrict = new Map<number, Address[]>();
+	const byDepartment = new Map<string, Address[]>();
 	for (const address of [...practices, ...facilities])
 	{
-		const district = parisDistrict(address.citycode);
-		if (district === null)
+		const place = regionPlace(address.citycode);
+		if (place === null)
 		{
-			throw new Error(`Care addresses are for Paris, not for ${address.citycode}`);
+			throw new Error(`Care addresses are for Île-de-France, not for ${address.citycode}`);
 		}
 
-		const all = byDistrict.get(district) ?? [];
+		const all = byDepartment.get(place.department) ?? [];
 		all.push(address);
-		byDistrict.set(district, all);
+		byDepartment.set(place.department, all);
 	}
 
-	return new Map([...byDistrict]
-		.sort(([a], [b]) => a - b)
-		.map(([district, addresses]) => [district, geocodingRequest(addresses)]));
+	return new Map([...byDepartment]
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([department, addresses]) => [department, geocodingRequest(addresses)]));
 }
 
 /** Writes the geocoding requests into the work folder and returns their names. */
 export async function writeRequests(files: SourceFiles & { work: string }): Promise<string[]>
 {
 	const { practices, facilities } = await readSources(files);
-	const requests = requestsByDistrict(practices, facilities);
+	const requests = requestsByDepartment(practices, facilities);
 
 	await mkdir(files.work, { recursive: true });
 	const names: string[] = [];
-	for (const [district, csv] of requests)
+	for (const [department, csv] of requests)
 	{
-		await writeFile(join(files.work, requestName(district)), csv);
-		names.push(requestName(district));
+		await writeFile(join(files.work, requestName(department)), csv);
+		names.push(requestName(department));
 	}
 
 	return names;
@@ -205,24 +210,29 @@ export type CareReport = {
 		practices: number;
 		facilities: { finess: string; name: string; street: string; postcode: string }[];
 	};
+	/** Hospitals and clinics left off because their legal status says neither. */
+	unsorted: { finess: string; name: string; status: string }[];
 };
 
 /** Below this share of the addresses found, the geocoder's answers are taken for broken. */
 const MIN_PLACED_SHARE = 0.5;
 
+/** Above this share of hospitals and clinics without a known legal status, FINESS+ or its filter is taken for changed. */
+const MAX_UNSORTED_SHARE = 0.05;
+
 const DATE = /^\d{4}-\d{2}(-\d{2})?$/;
 
-async function readAnswer(work: string, district: number): Promise<string>
+async function readAnswer(work: string, department: string): Promise<string>
 {
 	try
 	{
-		return await readFile(join(work, answerName(district)), "utf8");
+		return await readFile(join(work, answerName(department)), "utf8");
 	}
 	catch (error)
 	{
 		if (error instanceof Error && "code" in error && error.code === "ENOENT")
 		{
-			throw new Error(`${answerName(district)} is missing: send ${requestName(district)} to the geocoder and save its answer there`);
+			throw new Error(`${answerName(department)} is missing: send ${requestName(department)} to the geocoder and save its answer there`);
 		}
 
 		throw error;
@@ -237,7 +247,7 @@ function rowsOf(csv: string): number
 /**
  * Builds care-points.json and care-report.json in the output folder from the two
  * directories and the geocoder's answers (answer-NN.csv in the work folder, one per
- * request-NN.csv). Stops, and writes nothing, on a missing or short answer, on answers
+ * request-NN.csv, NN the number of a department). Stops, and writes nothing, on a missing or short answer, on answers
  * that found too few addresses, and when a kind of point would be missing from the map.
  */
 export async function buildCarePoints(files: BuildFiles): Promise<CareReport>
@@ -251,16 +261,22 @@ export async function buildCarePoints(files: BuildFiles): Promise<CareReport>
 		}
 	}
 
-	const { practices, facilities, rppsLines } = await readSources(files);
+	const { practices, facilities, unsorted, rppsLines } = await readSources(files);
+	const sorted = facilities.filter((facility) => facility.kind !== "health-centre").length;
+	if (unsorted.length > MAX_UNSORTED_SHARE * (sorted + unsorted.length))
+	{
+		const statuses = [...new Set(unsorted.map((site) => JSON.stringify(site.status)))].join(", ");
+		throw new Error(`${unsorted.length} of ${sorted + unsorted.length} hospitals and clinics have no known legal status (${statuses}): the filter of FINESS+ may no longer copy it`);
+	}
 
 	const places = new Map<string, Place>();
 	let sent = 0;
-	for (const [district, request] of requestsByDistrict(practices, facilities))
+	for (const [department, request] of requestsByDepartment(practices, facilities))
 	{
-		const answer = await readAnswer(files.work, district);
+		const answer = await readAnswer(files.work, department);
 		if (rowsOf(answer) !== rowsOf(request))
 		{
-			throw new Error(`${answerName(district)} has ${rowsOf(answer)} rows, ${requestName(district)} has ${rowsOf(request)}`);
+			throw new Error(`${answerName(department)} has ${rowsOf(answer)} rows, ${requestName(department)} has ${rowsOf(request)}`);
 		}
 
 		sent += rowsOf(request);
@@ -298,10 +314,11 @@ export async function buildCarePoints(files: BuildFiles): Promise<CareReport>
 			practices: unplaced.practices,
 			facilities: unplaced.facilities.map(({ finess, name, street, postcode }) => ({ finess, name, street, postcode })),
 		},
+		unsorted: unsorted.map(({ finess, name, status }) => ({ finess, name, status })),
 	};
 
 	await mkdir(files.out, { recursive: true });
-	await writeFile(join(files.out, "care-points.json"), JSON.stringify({ sources: report.sources, points }) + "\n");
+	await writeFile(join(files.out, "care-points.json"), JSON.stringify({ sources: report.sources, places: placesOf(points), points }) + "\n");
 	await writeFile(join(files.out, "care-report.json"), JSON.stringify(report, null, "\t") + "\n");
 
 	return report;

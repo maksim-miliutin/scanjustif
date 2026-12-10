@@ -14,17 +14,18 @@ after(() => rmSync(root, { recursive: true, force: true }));
 
 let counter = 0;
 
-/** A work folder with the requests of these districts, each with its own invented addresses. */
-function folder(districts: number[]): string
+// One request for each department, of two addresses in one of its communes (a district for Paris).
+function folder(departments: string[]): string
 {
 	const dir = join(root, `case-${++counter}`);
 	mkdirSync(dir);
-	for (const district of districts)
+	for (const department of departments)
 	{
-		const name = `request-${String(district).padStart(2, "0")}.csv`;
-		writeFileSync(join(dir, name), geocodingRequest([
-			{ street: `${district} RUE FICTIVE`, postcode: `750${String(district).padStart(2, "0")}`, citycode: `751${String(district).padStart(2, "0")}` },
-			{ street: `${district + 1} AVENUE IMAGINAIRE`, postcode: `750${String(district).padStart(2, "0")}`, citycode: `751${String(district).padStart(2, "0")}` },
+		const citycode = department === "75" ? "75111" : `${department}001`;
+		const postcode = department === "75" ? "75011" : `${department}000`;
+		writeFileSync(join(dir, `request-${department}.csv`), geocodingRequest([
+			{ street: "3 RUE FICTIVE", postcode, citycode },
+			{ street: "4 AVENUE IMAGINAIRE", postcode, citycode },
 		]));
 	}
 
@@ -55,20 +56,20 @@ describe("geocodeRequests", () =>
 		});
 		try
 		{
-			const work = folder([11, 3]);
+			const work = folder(["92", "75"]);
 			const names = await geocodeRequests({ work, url: `${server.url}/geocodage/search/csv`, wait });
-			assert.deepEqual(names, ["answer-03.csv", "answer-11.csv"]);
-			assert.deepEqual(readdirSync(work).sort(), ["answer-03.csv", "answer-11.csv", "request-03.csv", "request-11.csv"]);
+			assert.deepEqual(names, ["answer-75.csv", "answer-92.csv"]);
+			assert.deepEqual(readdirSync(work).sort(), ["answer-75.csv", "answer-92.csv", "request-75.csv", "request-92.csv"]);
 			assert.deepEqual(server.requests, ["POST /geocodage/search/csv", "POST /geocodage/search/csv"]);
-			assert.deepEqual(forms.map((form) => form.file), ["request-03.csv", "request-11.csv"]);
+			assert.deepEqual(forms.map((form) => form.file), ["request-75.csv", "request-92.csv"]);
 			for (const form of forms)
 			{
 				assert.deepEqual(form.columns, ["street"]);
 				assert.equal(form.postcode, "postcode");
 				assert.equal(form.citycode, "citycode");
 			}
-			assert.equal(forms[0]!.text, readFileSync(join(work, "request-03.csv"), "utf8"));
-			assert.equal(readFileSync(join(work, "answer-11.csv"), "utf8"), geocoderAnswer(readFileSync(join(work, "request-11.csv"), "utf8")));
+			assert.equal(forms[0]!.text, readFileSync(join(work, "request-75.csv"), "utf8"));
+			assert.equal(readFileSync(join(work, "answer-92.csv"), "utf8"), geocoderAnswer(readFileSync(join(work, "request-92.csv"), "utf8")));
 		}
 		finally
 		{
@@ -95,11 +96,11 @@ describe("geocodeRequests", () =>
 		try
 		{
 			const pauses: number[] = [];
-			const work = folder([5]);
+			const work = folder(["93"]);
 			await geocodeRequests({ work, url: server.url, wait: async (milliseconds) => void pauses.push(milliseconds) });
 			assert.equal(calls, 3);
 			assert.deepEqual(pauses, [2000, 4000]);
-			assert.ok(readdirSync(work).includes("answer-05.csv"));
+			assert.ok(readdirSync(work).includes("answer-93.csv"));
 		}
 		finally
 		{
@@ -116,8 +117,8 @@ describe("geocodeRequests", () =>
 		});
 		try
 		{
-			const work = folder([5, 6]);
-			await assert.rejects(geocodeRequests({ work, url: server.url, wait }), /Geocoder, request-05\.csv: HTTP 422, \{"detail":"unknown column street"\}/);
+			const work = folder(["93", "94"]);
+			await assert.rejects(geocodeRequests({ work, url: server.url, wait }), /Geocoder, request-93\.csv: HTTP 422, \{"detail":"unknown column street"\}/);
 			assert.equal(server.requests.length, 1);
 			assert.deepEqual(readdirSync(work).filter((name) => name.startsWith("answer")), []);
 		}
@@ -136,7 +137,7 @@ describe("geocodeRequests", () =>
 		});
 		try
 		{
-			await assert.rejects(geocodeRequests({ work: folder([5]), url: server.url, wait }), /HTTP 503/);
+			await assert.rejects(geocodeRequests({ work: folder(["93"]), url: server.url, wait }), /HTTP 503/);
 			assert.equal(server.requests.length, 4);
 		}
 		finally
@@ -154,9 +155,9 @@ describe("geocodeRequests", () =>
 		});
 		try
 		{
-			const work = folder([5]);
-			await assert.rejects(geocodeRequests({ work, url: server.url, wait }), /request-05\.csv: the answer is not a geocoded CSV \(<html><body>Service en maintenance/);
-			assert.deepEqual(readdirSync(work), ["request-05.csv"]);
+			const work = folder(["93"]);
+			await assert.rejects(geocodeRequests({ work, url: server.url, wait }), /request-93\.csv: the answer is not a geocoded CSV \(<html><body>Service en maintenance/);
+			assert.deepEqual(readdirSync(work), ["request-93.csv"]);
 		}
 		finally
 		{
@@ -169,7 +170,7 @@ describe("geocodeRequests", () =>
 		const server = await serve((_request, response) => void response.end("key,street\n75105 1 rue fictive,1 RUE FICTIVE\n"));
 		try
 		{
-			await assert.rejects(geocodeRequests({ work: folder([5]), url: server.url, wait }), /not a geocoded CSV/);
+			await assert.rejects(geocodeRequests({ work: folder(["93"]), url: server.url, wait }), /not a geocoded CSV/);
 		}
 		finally
 		{

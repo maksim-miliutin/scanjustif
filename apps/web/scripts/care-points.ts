@@ -6,7 +6,7 @@ const USAGE = `Usage:
   node scripts/care-points.ts request --rpps FILE --finess FILE --work DIR
   node scripts/care-points.ts build --rpps FILE --finess FILE --work DIR --out DIR --rpps-date AAAA-MM-JJ --finess-date AAAA-MM
 
-request writes one request-NN.csv per district into DIR. Send each one to the geocoder
+request writes one request-NN.csv per department (NN: 75, 77, 78, 91 to 95) into DIR. Send each one to the geocoder
 and save its answer as answer-NN.csv in the same folder, then run build.
 FILE of --rpps is the RPPS extract, FILE of --finess has one FINESS+ site per line.`;
 
@@ -64,7 +64,7 @@ async function main(args: readonly string[]): Promise<void>
 	const { byKind } = report.points;
 	console.log(`${report.points.total} points (${Object.entries(byKind).map(([kind, count]) => `${count} ${kind}`).join(", ")})`);
 	console.log(`${report.addresses.placed} of ${report.addresses.sent} addresses placed`);
-	console.log(`left off the map: ${report.unplaced.practices} practices, ${report.unplaced.facilities.length} sites`);
+	console.log(`left off the map: ${report.unplaced.practices} practices, ${report.unplaced.facilities.length} sites, ${report.unsorted.length} hospitals and clinics without a known legal status`);
 }
 
 main(process.argv.slice(2)).catch((error: unknown) =>

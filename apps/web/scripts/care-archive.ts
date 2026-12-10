@@ -3,12 +3,14 @@ import { type FileHandle, open, stat } from "node:fs/promises";
 import { PMTiles, type RangeResponse, type Source, TileType } from "pmtiles";
 
 import { type Box, PARIS_BOX } from "../src/domain/care/area.ts";
+import { MAP_MIN_ZOOM, ZONE_BOXES } from "../src/domain/care/region.ts";
 
-/** The most the archive of Paris may weigh. GitHub Pages takes sites up to 1 GB; the map reads a few kilobytes of it at a time. */
-export const MAX_ARCHIVE_BYTES = 150_000_000;
+/**
+ * The most the archive of the region may weigh. GitHub Pages takes sites up to 1 GB, and
+ * Cloudflare keeps in its cache files up to 512 MB; the map reads a few kilobytes of it at a time.
+ */
+export const MAX_ARCHIVE_BYTES = 500_000_000;
 
-/** The map starts at this zoom (CareMap), so the archive must hold it. */
-export const MAP_MIN_ZOOM = 9;
 
 /** The tile of the middle of Paris is read at the highest zoom the archive has, up to this one: at 15 it holds little, and may hold no road. */
 const INSPECTED_ZOOM = 14;
@@ -218,9 +220,10 @@ export function checkArchive(info: ArchiveInfo, rules: ArchiveRules): { problems
 	}
 
 	const { bounds } = info;
-	if (bounds.west > PARIS_BOX.west + BOX_MARGIN || bounds.south > PARIS_BOX.south + BOX_MARGIN || bounds.east < PARIS_BOX.east - BOX_MARGIN || bounds.north < PARIS_BOX.north - BOX_MARGIN)
+	const region = ZONE_BOXES["ile-de-france"];
+	if (bounds.west > region.west + BOX_MARGIN || bounds.south > region.south + BOX_MARGIN || bounds.east < region.east - BOX_MARGIN || bounds.north < region.north - BOX_MARGIN)
 	{
-		problems.push(`its box (${bounds.west}, ${bounds.south}, ${bounds.east}, ${bounds.north}) does not cover Paris`);
+		problems.push(`its box (${bounds.west}, ${bounds.south}, ${bounds.east}, ${bounds.north}) does not cover Île-de-France`);
 	}
 
 	if (info.tileLayers.length === 0)

@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 
-import { PARIS_BOX } from "../src/domain/care/area.ts";
+import { ZONE_BOXES } from "../src/domain/care/region.ts";
 import { geocodeRequests } from "./care-geocode.ts";
 import { checkLive } from "./care-live.ts";
 import { resolveSources } from "./care-sources.ts";
@@ -12,7 +12,7 @@ const USAGE = `Usage, the steps of the publication of the care map (see docs/DEP
   node scripts/care-publish.ts geocode --work DIR [--url URL]
       sends each request-NN.csv of DIR to the geocoder and saves answer-NN.csv
   node scripts/care-publish.ts bbox
-      prints the box of Paris as west,south,east,north, for pmtiles extract
+      prints the box of Île-de-France as west,south,east,north, for pmtiles extract
   node scripts/care-publish.ts archive --file FILE --max-zoom N [--source-url URL --source-date DATE --log FILE]
       checks the archive of tiles, and writes what it found to the log
   node scripts/care-publish.ts site --dist DIR --max-zoom N
@@ -92,7 +92,8 @@ async function main(args: readonly string[]): Promise<void>
 		}
 
 		case "bbox":
-			console.log(`${PARIS_BOX.west},${PARIS_BOX.south},${PARIS_BOX.east},${PARIS_BOX.north}`);
+			const region = ZONE_BOXES["ile-de-france"];
+			console.log(`${region.west},${region.south},${region.east},${region.north}`);
 
 			return;
 
