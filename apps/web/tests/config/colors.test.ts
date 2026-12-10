@@ -46,18 +46,25 @@ describe("colours", () =>
 		check("bar-sign", "action", 3);
 	});
 
+	it("keep the grounds of the dark theme a neutral grey, without the blue of a night sky", () =>
+	{
+		for (const ground of ["desk", "paper", "tint", "field", "rule"])
+		{
+			const dark = tokens.get(ground)?.[1];
+			assert.ok(dark !== undefined, ground);
+			const channels = [1, 3, 5].map((at) => Number.parseInt(dark.slice(at, at + 2), 16));
+			assert.ok(Math.max(...channels) - Math.min(...channels) <= 10, `--${ground} is ${dark}`);
+		}
+	});
+
 	it("give each document its own colour, readable on its tint and on paper", () =>
 	{
 		const documents = ["dental", "optical", "hearing", "invoice", "care", "receipt"];
 		for (const document of documents)
 		{
+			// The drawing of a document stands on its tint, in the list of the first screen.
 			check(document, `${document}-tint`, 4.5);
 			check(document, "paper", 4.5);
-			// The answer of a document stands on its tint, with its signs and their words.
-			for (const text of ["text", "heading", "muted", "ok", "ask", "skip", "error"])
-			{
-				check(text, `${document}-tint`, 4.5);
-			}
 		}
 		// Six colours that are told apart: no two the same, in either theme.
 		for (const theme of [0, 1])
@@ -66,7 +73,7 @@ describe("colours", () =>
 		}
 	});
 
-	it("dress each document of the list and each page of a document in its colour", () =>
+	it("draw each document of the list in its colour", () =>
 	{
 		for (const document of ["dental", "optical", "hearing", "invoice", "care", "receipt"])
 		{
@@ -75,11 +82,20 @@ describe("colours", () =>
 		}
 	});
 
-	it("keep the edge of a field visible", () =>
+	it("keep the edge of a field visible, and the one of a button lighter than it", () =>
 	{
 		for (const surface of ["paper", "desk", "tint", "field"])
 		{
 			check("line", surface, 3);
+		}
+		// A button says what it does in words: its edge only draws it, more quietly than the line of a field.
+		for (const theme of [0, 1])
+		{
+			const edge = tokens.get("edge")?.[theme];
+			const line = tokens.get("line")![theme]!;
+			const paper = tokens.get("paper")![theme]!;
+			assert.ok(edge !== undefined, "--edge is missing");
+			assert.ok(contrast(edge, paper) >= 1.5 && contrast(edge, paper) < contrast(line, paper), edge);
 		}
 	});
 });

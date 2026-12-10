@@ -82,8 +82,12 @@ de sécurité.
 
 ## Conservation
 
-L’application n’écrit rien dans le navigateur : ni stockage local, ni cookie, ni
-base de données. Le navigateur peut garder en cache les fichiers du site.
+L’application n’écrit dans le navigateur qu’une chose : le thème clair ou sombre
+choisi avec le bouton de la barre, sous la clé `scanjustif-theme` du stockage local.
+Elle ne l’écrit que si l’on appuie sur ce bouton. Aucun document, aucune valeur
+saisie et aucune adresse cherchée n’y vont ; ni cookie, ni base de données. Effacer
+les données du site dans le navigateur retire ce choix, et la page suit de nouveau le
+thème de l’appareil. Le navigateur peut garder en cache les fichiers du site.
 
 `Effacer ce document`, `Annuler`, `Reprendre la photo` et le rechargement de la
 page retirent le document, son image et ses lignes. `Effacer ce devis`, `Effacer cette

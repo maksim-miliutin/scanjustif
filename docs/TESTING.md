@@ -7,7 +7,7 @@
 | Commande | Ce qui est vérifié |
 | --- | --- |
 | `npm run typecheck` | Types de l’application, de la configuration et des tests |
-| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles du devis d’optique et prix limites de la classe A, contrôles du devis d’aides auditives, prix limites de la classe I et délai de renouvellement, tête des résultats et questions copiées, champs marqués par une question, sphère et cylindre réglés par quarts, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image |
+| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles du devis d’optique et prix limites de la classe A, contrôles du devis d’aides auditives, prix limites de la classe I et délai de renouvellement, tête des résultats et questions copiées, champs marqués par une question, sphère et cylindre réglés par quarts, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image, contraste des couleurs des deux thèmes, choix du thème et script qui le relit avant l’affichage |
 | `npm run build` | Build de production |
 | `npm run test:e2e` | Le site construit, dans de vrais navigateurs |
 
@@ -37,8 +37,11 @@ et un téléphone Android simulé avec Chromium. « Toutes » désigne les cinq.
 
 | Vérification | Cibles |
 | --- | --- |
-| À 320 px, les cinq documents de la liste sont visibles sans défiler ; la ligne sous chaque titre est masquée, le lien la garde comme description | Toutes |
+| À 320 px, les six documents de la liste sont visibles sans défiler ; la ligne sous chaque titre est masquée, le lien la garde comme description | Toutes |
+| Les documents de la liste sont l’un sous l’autre, chacun dessiné dans sa couleur ; la page d’un document a les titres du site | Toutes |
 | Un document s’ouvre depuis la liste et depuis son adresse, son titre reçoit le curseur, le bouton Retour revient à la liste | Toutes |
+| Ouvert au clavier, le titre d’une page reçoit le curseur sans cadre ; une ligne de la liste garde le sien | Toutes |
+| La page suit le thème de l’appareil ; le bouton de la barre passe au thème sombre puis au clair, et le choix reste après un rechargement | Toutes |
 | À 320 px, tous les moyens de commencer un ticket sont visibles sans défiler | Toutes |
 | Un PDF avec texte remplit le formulaire, un montant illisible reçoit le curseur, et le contrôle est cohérent | Toutes |
 | Une image est lue par le vrai Tesseract.js servi par le site | Toutes |
@@ -64,7 +67,8 @@ et un téléphone Android simulé avec Chromium. « Toutes » désigne les cinq.
 | À 320 px, le formulaire et le résultat de la facture ne débordent pas | Toutes |
 
 Après chaque essai : aucune erreur dans la page, aucun fichier manquant, aucune
-requête vers un autre site ni envoi de données, rien d’écrit dans le navigateur.
+requête vers un autre site ni envoi de données, rien d’écrit dans le navigateur
+hormis le thème choisi.
 
 `E2E_ENGINES=chromium` limite les cibles. `E2E_URL` vise un site déjà en ligne.
 
@@ -74,9 +78,9 @@ ligne ailleurs y passe sur deux. Un texte ajouté au-dessus des boutons de dépa
 se vérifie donc aussi avec elle.
 
 D’autres essais regardent l’apparence là où elle porte un sens : chaque document de la
-liste a une couleur à lui, que garde le titre de sa page, et la carte des soins se tient
-à côté de la liste sur un ordinateur (en restant en vue quand la page défile) et
-au-dessus sur un téléphone.
+liste a une couleur à lui, dans son dessin, et la carte des soins se tient à côté de la
+liste sur un ordinateur (en restant en vue quand la page défile) et au-dessus sur un
+téléphone.
 
 Le workflow `check` lance tout cela à chaque pull request.
 

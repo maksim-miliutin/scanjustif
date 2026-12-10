@@ -4,7 +4,7 @@ import { GROUPS, type Kind } from "./documents.ts";
 
 /**
  * A drawing of each document, so that it is found at a glance: lines in the colour of the
- * headings, over a shape filled with a soft blue, on a blue tile.
+ * document, over a lighter shape, on a tile of its tint.
  */
 const SHAPES: Record<Kind, { fill: string; line: string }> = {
 	dental: {

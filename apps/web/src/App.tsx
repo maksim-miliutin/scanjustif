@@ -9,6 +9,7 @@ import { HearingPage } from "./features/hearing/HearingPage.tsx";
 import { InvoicePage } from "./features/invoice/InvoicePage.tsx";
 import { OpticalPage } from "./features/optical/OpticalPage.tsx";
 import { ReceiptPage } from "./features/receipt/ReceiptPage.tsx";
+import { ThemeSwitch } from "./features/theme/ThemeSwitch.tsx";
 
 export function App()
 {
@@ -90,6 +91,7 @@ export function App()
 					<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />
 					<h1>{brand.name}</h1>
 					<span className="promise">{brand.promise}</span>
+					<ThemeSwitch />
 				</div>
 			</header>
 			{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}
@@ -111,32 +113,32 @@ export function App()
 			)}
 			{kind === null && <DocumentList heading={listHeading} />}
 			{opened.has("dental") && (
-				<div ref={page("dental")} hidden={kind !== "dental"} data-document="dental">
+				<div ref={page("dental")} hidden={kind !== "dental"}>
 					<DentalPage onBusyChange={setDentalBusy} onFindDentist={() => setCareWish({ kind: "dentist" })} />
 				</div>
 			)}
 			{opened.has("optical") && (
-				<div ref={page("optical")} hidden={kind !== "optical"} data-document="optical">
+				<div ref={page("optical")} hidden={kind !== "optical"}>
 					<OpticalPage onFindOptician={() => setCareWish({ kind: "optician" })} />
 				</div>
 			)}
 			{opened.has("hearing") && (
-				<div ref={page("hearing")} hidden={kind !== "hearing"} data-document="hearing">
+				<div ref={page("hearing")} hidden={kind !== "hearing"}>
 					<HearingPage onFindAudiologist={() => setCareWish({ kind: "audiologist" })} />
 				</div>
 			)}
 			{opened.has("invoice") && (
-				<div ref={page("invoice")} hidden={kind !== "invoice"} data-document="invoice">
+				<div ref={page("invoice")} hidden={kind !== "invoice"}>
 					<InvoicePage />
 				</div>
 			)}
 			{opened.has("care") && (
-				<div ref={page("care")} hidden={kind !== "care"} data-document="care">
+				<div ref={page("care")} hidden={kind !== "care"}>
 					<CarePage wish={careWish} />
 				</div>
 			)}
 			{opened.has("receipt") && (
-				<div ref={page("receipt")} hidden={kind !== "receipt"} data-document="receipt">
+				<div ref={page("receipt")} hidden={kind !== "receipt"}>
 					<ReceiptPage onBusyChange={setReceiptBusy} />
 				</div>
 			)}

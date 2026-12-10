@@ -6,6 +6,7 @@ import { after, before, describe, it } from "node:test";
 import { chromium, devices, webkit, type Browser, type BrowserContextOptions, type Locator, type Page } from "playwright";
 
 import type { CareFile } from "../src/domain/care/file.ts";
+import { THEME_KEY } from "../src/features/theme/theme.ts";
 import { CARE_FILE, crowdedCareFile } from "../tests/support/care.ts";
 import { fictitiousArchive } from "../tests/support/tiles.ts";
 import { greyPng, startSite, type Site } from "./support.ts";
@@ -46,15 +47,16 @@ function isLocal(method: string, url: string): boolean
 	return method === "GET" && (protocol === "blob:" || protocol === "data:" || origin === new URL(site.url).origin);
 }
 
+/** What the page kept in the browser, apart from the theme a person chose: the one thing it keeps (docs/PRIVACY.md). */
 function storedItems(page: Page)
 {
-	return page.evaluate(async () => [
-		localStorage.length,
+	return page.evaluate(async (theme) => [
+		Object.keys(localStorage).filter((key) => key !== theme).length,
 		sessionStorage.length,
 		document.cookie,
 		(await indexedDB.databases()).length,
 		(await caches.keys()).length,
-	]);
+	], THEME_KEY);
 }
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -274,21 +276,80 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the page scrolls sideways");
 		}, { viewport: { width: 320, height: 640 } }));
 
-		it("gives each document of the list its own colour, and the page of the document the same", () => visit(async (page) =>
+		it("follows the theme of the system until the button of the bar turns it, and keeps the choice", () => visit(async (page) =>
 		{
-			const colour = (element: Locator) => element.evaluate((node) => getComputedStyle(node).getPropertyValue("--doc").trim());
+			const looks = () => page.evaluate(() => [getComputedStyle(document.documentElement).colorScheme, getComputedStyle(document.documentElement).backgroundColor]);
+			const [scheme, ground] = await looks();
+			assert.equal(scheme, "light dark");
+
+			await button(page, "Passer au thème sombre").click();
+			const [darkScheme, darkGround] = await looks();
+			assert.equal(darkScheme, "dark");
+			assert.notEqual(darkGround, ground);
+			assert.equal(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY), "dark");
+
+			// The next visit opens in the theme chosen, not the one of the system.
+			await page.reload();
+			assert.deepEqual(await looks(), [darkScheme, darkGround]);
+			await button(page, "Passer au thème clair").click();
+			assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme), "light");
+			assert.equal(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY), "light");
+		}, { colorScheme: "light" }));
+
+		it("opens in the dark theme on a system set to dark", () => visit(async (page) =>
+		{
+			await button(page, "Passer au thème clair").waitFor();
+			assert.equal(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY), null);
+		}, { colorScheme: "dark" }));
+
+		it("lists the documents in one column, each drawn in its own colour, and opens each page in the colours of the site", () => visit(async (page) =>
+		{
+			const titles = ["Devis dentaire", "Devis d’optique", "Devis d’aides auditives", "Facture de soins", "Carte des soins, Île-de-France", "Ticket de caisse"];
 			const row = (title: string) => page.locator("li", { has: documentLink(page, title) });
+			const boxes = [];
 			const colours = [];
-			for (const title of ["Devis dentaire", "Devis d’optique", "Devis d’aides auditives", "Facture de soins", "Carte des soins, Île-de-France", "Ticket de caisse"])
+			for (const title of titles)
 			{
-				colours.push(await colour(row(title)));
+				boxes.push(await documentLink(page, title).boundingBox());
+				colours.push(await row(title).locator("svg").evaluate((drawing) => getComputedStyle(drawing).stroke));
+			}
+			// One under the other, on a computer as on a phone.
+			for (const [at, box] of boxes.entries())
+			{
+				assert.ok(box !== null);
+				assert.equal(Math.round(box.x), Math.round(boxes[0]!.x), titles[at]);
+				assert.ok(at === 0 || box.y > boxes[at - 1]!.y, titles[at]);
 			}
 			assert.equal(new Set(colours).size, 6, colours.join(", "));
 
+			// The colour of a document is in its drawing only: its page has the titles of the site.
+			const ink = (element: Locator) => element.evaluate((node) => [getComputedStyle(node).color, getComputedStyle(node, "::before").content]);
+			const first = await ink(page.getByRole("heading", { name: "Que voulez-vous vérifier ?" }));
 			await documentLink(page, "Devis d’optique").click();
 			const title = page.getByRole("heading", { name: "Devis d’optique", exact: true });
 			await title.waitFor();
-			assert.equal(await colour(title), colours[1]);
+			assert.deepEqual(await ink(title), first);
+		}));
+
+		it("moves the focus to the title of the page it opens, without drawing a frame around it", () => visit(async (page) =>
+		{
+			// From the keyboard, which is when a browser shows where the focus is.
+			const link = documentLink(page, "Devis dentaire");
+			await link.focus();
+			await page.keyboard.press("Enter");
+			const title = page.getByRole("heading", { name: "Devis dentaire", exact: true });
+			await title.waitFor();
+			assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Devis dentaire");
+			assert.equal(await title.evaluate((node) => getComputedStyle(node).outlineStyle), "none");
+
+			await page.goBack();
+			const heading = page.getByRole("heading", { name: "Que voulez-vous vérifier ?" });
+			await heading.waitFor();
+			assert.equal(await heading.evaluate((node) => getComputedStyle(node).outlineStyle), "none");
+			// A document of the list still shows it, around its whole row.
+			await page.keyboard.press("Tab");
+			assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Devis dentaire");
+			assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement!.closest("li")!).outlineStyle), "none");
 		}));
 
 		it("opens a document from the list or its address, and the back button returns to the list", () => visit(async (page) =>

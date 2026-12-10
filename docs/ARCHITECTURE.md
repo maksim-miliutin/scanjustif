@@ -3,8 +3,9 @@
 ## État actuel
 
 L’application est un site statique React et TypeScript dans `apps/web`. Elle
-n’envoie aucun document, n’enregistre rien dans le navigateur et n’écrit rien
-dans la console. Un rechargement de la page efface le document.
+n’envoie aucun document et n’écrit rien dans la console. Dans le navigateur, elle
+ne garde que le thème clair ou sombre choisi avec le bouton de la barre. Un
+rechargement de la page efface le document.
 
 ## Dossiers de `apps/web`
 
@@ -26,10 +27,11 @@ dans la console. Un rechargement de la page efface le document.
 | `src/features/invoice` | Écran de la facture de soins et ses textes |
 | `src/features/care` | Page de la carte des soins : liste des adresses, filtres, carte et ses textes ([détail](CARE-MAP.md)) |
 | `src/features/form` | Champ de formulaire, ligne de résultat, tête du résultat et groupes repliés communs aux devis et à la facture |
+| `src/features/theme` | Bouton du thème clair ou sombre, dans la barre du haut, et le choix gardé |
 | `src/integrations` | PDF.js, Tesseract.js, MapLibre et le protocole pmtiles, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` ; préparation des points de la carte des soins (`care-points.ts`) et étapes de leur publication : fichiers du jour, géocodeur, archive de tuiles, vérification du site (`care-publish.ts`, [détail](CARE-MAP.md)) |
 | `src/examples` | Documents inventés pour la démonstration |
-| `src/fonts` | Polices Atkinson Hyperlegible Next et Bricolage Grotesque, servies par le site |
+| `src/fonts` | Police Atkinson Hyperlegible Next, servie par le site |
 | `tests` | Tests des règles et des textes affichés |
 
 Le dossier `domain` ne dépend ni de React ni du navigateur.
@@ -166,27 +168,42 @@ Chaque nouvelle demande et chaque effacement augmentent un compteur. Une répons
 
 Toute l’apparence est dans `src/styles.css`. Les couleurs y sont des variables
 (`--text`, `--paper`, `--field`…), chacune avec sa valeur claire puis sombre par
-`light-dark()` : le thème suit celui de l’appareil. `tests/config/colors.test.ts`
-vérifie leur contraste : 4,5 pour 1 au moins pour un texte, 3 pour 1 pour le bord
-d’un champ.
+`light-dark()`. Le thème clair est de l’encre sur du papier blanc ; le sombre est fait
+de gris sans teinte, pour que seules les couleurs qui ont un sens ressortent.
+`tests/config/colors.test.ts` vérifie leur contraste : 4,5 pour 1 au moins pour un
+texte, 3 pour 1 pour le bord d’un champ ; le bord d’un bouton (`--edge`) est plus
+léger que celui d’un champ, puisque le bouton dit en mots ce qu’il fait. Le même test
+vérifie que les fonds du thème sombre restent des gris neutres.
+
+Le thème suit celui de l’appareil tant qu’on ne l’a pas choisi. Le bouton rond au
+bout de la barre (une lune dans le thème clair, un soleil dans le sombre) passe de
+l’un à l’autre : il pose `data-theme` sur `<html>`, qui fixe `color-scheme`, et garde
+le choix sous la clé `scanjustif-theme` du stockage local. Un petit script de
+`index.html` relit cette clé avant que la page ne s’affiche, pour qu’elle ne
+s’allume pas dans l’autre thème. Un navigateur qui refuse le stockage garde le thème
+choisi jusqu’à la fermeture de la page. `tests/theme/theme.test.ts` fait tourner ce
+script sur des valeurs gardées, bonnes ou non.
 
 Chaque document a sa couleur (`--dental`, `--optical`, `--hearing`, `--invoice`,
 `--care`, `--receipt`, et leur fond `-tint`), de la famille de celle des cercles de
 sa profession sur la carte des soins : bleu pour les dents, ambre pour les lunettes,
-rose pour l’audition, vert pour la carte. L’attribut `data-document` d’une ligne de la
-liste et de la page d’un document en fait `--doc` et `--doc-tint`. La couleur ne dit
-que de quel document il s’agit : un sens (à demander, cohérent) garde ses propres
-couleurs et ses signes. `colors.test.ts` vérifie que chaque couleur se lit sur le
-papier et sur son fond, que les textes et les signes du résultat se lisent sur chaque
-fond, et que chaque document a sa règle.
+rose pour l’audition, vert pour la carte. Elle n’est que dans le dessin du document
+sur la liste : l’attribut `data-document` d’une ligne en fait `--doc` et `--doc-tint`.
+La page d’un document a les couleurs du site, et un sens (à demander, cohérent)
+garde ses propres couleurs et ses signes. `colors.test.ts` vérifie que chaque
+couleur se lit sur le papier et sur son fond, et que chaque document a sa règle.
 
-La barre du haut, blanche et soulignée d’un trait, porte l’icône, le nom et la
-promesse `Tout reste sur votre appareil`. Sur la liste, chaque document est une
-ligne entière cliquable sur le fond de sa couleur, bordée d’elle à gauche, avec un
-dessin et un chevron ; sur un ordinateur (48rem et plus), les lignes deviennent des
-tuiles trois par trois, bordées en haut, et une phrase sous le titre dit ce que fait
-le site. Le titre de la page d’un document a sa couleur, sous un onglet de la même,
-et le résultat d’un devis ou d’une facture repose sur son fond.
+La barre du haut, soulignée d’un trait, porte l’icône, le nom, la promesse
+`Tout reste sur votre appareil` en gris avec sa coche verte, et le bouton du thème.
+Sur un petit téléphone, la promesse passe sous le nom. Le premier écran est une seule
+liste, comme dans les réglages d’un téléphone : une ligne par document, entière
+cliquable, avec le dessin du document sur une tuile de son fond, son titre, une ligne
+qui le décrit et un chevron ; la ligne s’éclaire sous le pointeur. Sur un ordinateur
+(48rem et plus), la liste se tient dans une colonne au milieu de l’écran, et une
+phrase sous le titre dit ce que fait le site. Le titre d’une page qui s’ouvre reçoit
+le curseur pour le lecteur d’écran, sans cadre autour : on n’a rien à y presser. Sur
+un ordinateur, le résultat d’un devis ou d’une facture repose sur un fond gris clair,
+bordé d’un trait.
 
 Sur la carte des soins, les types sont une rangée de boutons, chacun avec la couleur
 de ses cercles, et les trois zones trois boutons accolés : de vrais boutons radio
@@ -197,23 +214,22 @@ sont des sections titrées, sans cadre. Les champs sont remplis de gris clair et
 soulignés d’un trait (`--line`) ; un montant se lit à droite, `€` dans le champ.
 La question à poser est surlignée en jaune (`--mark`), comme au marqueur sur le
 papier. Le bouton principal d’un écran, qui envoie le formulaire ou ouvre l’étape
-suivante, est plein ; les autres sont bordés.
+suivante, est plein ; les autres sont sur le papier, bordés d’un trait fin.
 
 ## Polices
 
-Le texte, les champs et les chiffres sont en Atkinson Hyperlegible Next, dessinée
-pour les lecteurs qui voient mal : elle distingue 0 de O (son zéro est barré) et 1 de
-l. Les titres sont en Bricolage Grotesque. Deux polices sous licence SIL Open Font
-License 1.1 (`public/fonts/OFL-*.txt`, publiées avec le site). Les fichiers de
-`src/fonts` ne gardent que l’alphabet latin et la ponctuation française, au format
-WOFF2 : 400, 400 italique et 700 pour Atkinson, 700 et 800 pour Bricolage, 83 Ko en
-tout. Avant leur chargement, le texte s’affiche avec une police de l’appareil
-(`font-display: swap`). Ils viennent des paquets `@fontsource/atkinson-hyperlegible-next`
-et `@fontsource/bricolage-grotesque` 5.3.1 (fichiers `latin-…-normal.woff2` et
-`latin-400-italic.woff2`), renommés ; leur licence est le fichier `LICENSE` du paquet.
-`tests/config/fonts.test.ts` vérifie qu’ils viennent du site, qu’aucun ne dépasse
-80 Ko, que le dossier ne garde que ceux de la feuille de style et que chaque famille a
-sa licence.
+Les titres, le texte, les champs et les chiffres sont en Atkinson Hyperlegible
+Next, dessinée pour les lecteurs qui voient mal : elle distingue 0 de O (son zéro est
+barré) et 1 de l. Les titres n’ont que plus de graisse. Une police sous licence SIL
+Open Font License 1.1 (`public/fonts/OFL-atkinson-hyperlegible-next.txt`, publiée avec
+le site). Les fichiers de `src/fonts` ne gardent que l’alphabet latin et la
+ponctuation française, au format WOFF2 : 400, 400 italique et 700. Avant leur
+chargement, le texte s’affiche avec une police de l’appareil (`font-display: swap`).
+Ils viennent du paquet `@fontsource/atkinson-hyperlegible-next` 5.3.1 (fichiers
+`latin-…-normal.woff2` et `latin-400-italic.woff2`), renommés ; leur licence est le
+fichier `LICENSE` du paquet. `tests/config/fonts.test.ts` vérifie qu’ils viennent du
+site, qu’aucun ne dépasse 80 Ko, que le dossier ne garde que ceux de la feuille de
+style et que la famille a sa licence.
 
 ## Caméra
 

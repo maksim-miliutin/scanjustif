@@ -9,7 +9,7 @@ describe("fonts", () =>
 {
 	it("come from the site itself, each small enough for a phone, with text shown while they load", () =>
 	{
-		assert.ok(faces.length >= 4, "no font faces");
+		assert.ok(faces.length >= 3, "no font faces");
 		assert.doesNotMatch(css, /url\(\s*["']?(https?:)?\/\//);
 		for (const face of faces)
 		{
@@ -30,8 +30,9 @@ describe("fonts", () =>
 	it("are published with the licence of their family", () =>
 	{
 		const families = new Set(faces.map((face) => /font-family:\s*"([^"]+)"/.exec(face)?.[1] ?? ""));
-		// Titles in a grotesque with character; text, fields and figures in a face drawn to tell 0 from O and 1 from l.
-		assert.deepEqual([...families].sort(), ["Atkinson Hyperlegible Next", "Bricolage Grotesque"]);
+		// One family for titles, text, fields and figures: drawn to tell 0 from O and 1 from l.
+		assert.deepEqual([...families], ["Atkinson Hyperlegible Next"]);
+		assert.deepEqual(readdirSync(new URL("../../public/fonts/", import.meta.url)), ["OFL-atkinson-hyperlegible-next.txt"]);
 		for (const family of families)
 		{
 			const licence = new URL(`../../public/fonts/OFL-${family.toLowerCase().replaceAll(" ", "-")}.txt`, import.meta.url);
