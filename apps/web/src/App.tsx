@@ -9,6 +9,7 @@ import { HearingPage } from "./features/hearing/HearingPage.tsx";
 import { InvoicePage } from "./features/invoice/InvoicePage.tsx";
 import { OpticalPage } from "./features/optical/OpticalPage.tsx";
 import { ReceiptPage } from "./features/receipt/ReceiptPage.tsx";
+import { ThemeSwitch } from "./features/theme/ThemeSwitch.tsx";
 
 export function App()
 {
@@ -90,6 +91,7 @@ export function App()
 					<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />
 					<h1>{brand.name}</h1>
 					<span className="promise">{brand.promise}</span>
+					<ThemeSwitch />
 				</div>
 			</header>
 			{/* Not offered while a receipt is open or a quote is read, so that no camera or reading is left running out of sight. */}

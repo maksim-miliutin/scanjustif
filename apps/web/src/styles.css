@@ -106,6 +106,17 @@
 	background: var(--desk);
 }
 
+/* The theme chosen with the button of the bar. Without a choice, the one of the system. */
+:root[data-theme="light"]
+{
+	color-scheme: light;
+}
+
+:root[data-theme="dark"]
+{
+	color-scheme: dark;
+}
+
 /*
  * The three signs of a result, drawn once and coloured where they are used: a question,
  * a point not checked, and agreement. Each is a mask, so it takes the colour behind it.
@@ -175,12 +186,51 @@ header::after
 	font-weight: 600;
 }
 
-/* Beside the name when there is room; under it on a small phone. */
+/* The button of the theme, round, at the end of the bar. */
+.theme
+{
+	display: grid;
+	flex: none;
+	order: 1;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	min-height: 0;
+	margin-inline-start: auto;
+	padding: 0;
+	border-radius: 50%;
+}
+
+.theme svg
+{
+	width: 1.25rem;
+	height: 1.25rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* The promise beside the name when there is room; on a small phone under it, the button beside the name. */
+.promise
+{
+	order: 2;
+	flex-basis: 100%;
+}
+
 @media (min-width: 30rem)
 {
 	.promise
 	{
+		order: 0;
+		flex-basis: auto;
 		margin-inline-start: auto;
+	}
+
+	.theme
+	{
+		margin-inline-start: 0.5rem;
 	}
 }
 

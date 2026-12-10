@@ -3,6 +3,21 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<script>
+			// The theme chosen with the button of the bar (src/features/theme/theme.ts), set before
+			// the page is drawn. Without a choice, or when the browser keeps nothing, the system's.
+			try
+			{
+				var theme = localStorage.getItem("scanjustif-theme");
+				if (theme === "light" || theme === "dark")
+				{
+					document.documentElement.dataset.theme = theme;
+				}
+			}
+			catch
+			{
+			}
+		</script>
 		<meta name="description" content="%BRAND_TAGLINE%" />
 		<link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
 		<link rel="icon" href="%BASE_URL%favicon-32.png" type="image/png" sizes="32x32" />
