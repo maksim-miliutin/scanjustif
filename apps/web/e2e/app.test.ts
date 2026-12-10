@@ -302,21 +302,54 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			assert.equal(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY), null);
 		}, { colorScheme: "dark" }));
 
-		it("gives each document of the list its own colour, and the page of the document the same", () => visit(async (page) =>
+		it("lists the documents in one column, each drawn in its own colour, and opens each page in the colours of the site", () => visit(async (page) =>
 		{
-			const colour = (element: Locator) => element.evaluate((node) => getComputedStyle(node).getPropertyValue("--doc").trim());
+			const titles = ["Devis dentaire", "Devis d’optique", "Devis d’aides auditives", "Facture de soins", "Carte des soins, Île-de-France", "Ticket de caisse"];
 			const row = (title: string) => page.locator("li", { has: documentLink(page, title) });
+			const boxes = [];
 			const colours = [];
-			for (const title of ["Devis dentaire", "Devis d’optique", "Devis d’aides auditives", "Facture de soins", "Carte des soins, Île-de-France", "Ticket de caisse"])
+			for (const title of titles)
 			{
-				colours.push(await colour(row(title)));
+				boxes.push(await documentLink(page, title).boundingBox());
+				colours.push(await row(title).locator("svg").evaluate((drawing) => getComputedStyle(drawing).stroke));
+			}
+			// One under the other, on a computer as on a phone.
+			for (const [at, box] of boxes.entries())
+			{
+				assert.ok(box !== null);
+				assert.equal(Math.round(box.x), Math.round(boxes[0]!.x), titles[at]);
+				assert.ok(at === 0 || box.y > boxes[at - 1]!.y, titles[at]);
 			}
 			assert.equal(new Set(colours).size, 6, colours.join(", "));
 
+			// The colour of a document is in its drawing only: its page has the titles of the site.
+			const ink = (element: Locator) => element.evaluate((node) => [getComputedStyle(node).color, getComputedStyle(node, "::before").content]);
+			const first = await ink(page.getByRole("heading", { name: "Que voulez-vous vérifier ?" }));
 			await documentLink(page, "Devis d’optique").click();
 			const title = page.getByRole("heading", { name: "Devis d’optique", exact: true });
 			await title.waitFor();
-			assert.equal(await colour(title), colours[1]);
+			assert.deepEqual(await ink(title), first);
+		}));
+
+		it("moves the focus to the title of the page it opens, without drawing a frame around it", () => visit(async (page) =>
+		{
+			// From the keyboard, which is when a browser shows where the focus is.
+			const link = documentLink(page, "Devis dentaire");
+			await link.focus();
+			await page.keyboard.press("Enter");
+			const title = page.getByRole("heading", { name: "Devis dentaire", exact: true });
+			await title.waitFor();
+			assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Devis dentaire");
+			assert.equal(await title.evaluate((node) => getComputedStyle(node).outlineStyle), "none");
+
+			await page.goBack();
+			const heading = page.getByRole("heading", { name: "Que voulez-vous vérifier ?" });
+			await heading.waitFor();
+			assert.equal(await heading.evaluate((node) => getComputedStyle(node).outlineStyle), "none");
+			// A document of the list still shows it, around its whole row.
+			await page.keyboard.press("Tab");
+			assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Devis dentaire");
+			assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement!.closest("li")!).outlineStyle), "none");
 		}));
 
 		it("opens a document from the list or its address, and the back button returns to the list", () => visit(async (page) =>
