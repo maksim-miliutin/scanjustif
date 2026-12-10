@@ -1,6 +1,6 @@
-import { parisDistrict } from "./address.ts";
 import { FACILITY_CATEGORIES } from "./finess.ts";
 import { addressKey, type Place } from "./geocode.ts";
+import { type RegionPlace, regionPlace } from "./place.ts";
 import type { Facility, FacilityKind, Position, Practice, Profession, Sector } from "./types.ts";
 
 /** A door where practitioners of one profession work: how many, never who. */
@@ -9,7 +9,8 @@ export type SpecialistPoint = {
 	/** Different practitioners at this door. */
 	count: number;
 	address: string;
-	district: number;
+	/** INSEE code of the district of Paris or of the commune. */
+	place: string;
 	lat: number;
 	lon: number;
 };
@@ -21,10 +22,13 @@ export type FacilityPoint = {
 	/** Category label of the TRE_R66 table and who runs the site, as the page shows them. */
 	category: string;
 	address: string;
-	district: number;
+	place: string;
 	lat: number;
 	lon: number;
 };
+
+/** What the page needs to know of a place of the points: its name, its department, whether it is in the Grand Paris. */
+export type CarePlace = Omit<RegionPlace, "code">;
 
 export type CarePoint = SpecialistPoint | FacilityPoint;
 
@@ -37,7 +41,7 @@ export type GatheredPoints = {
 	};
 };
 
-/** The kinds of points, in the order the map lists them in a district. */
+/** The kinds of points, in the order the map lists them in a district or a commune. */
 export const KIND_ORDER: readonly CarePoint["kind"][] = ["hospital", "clinic", "health-centre", "dentist", "optician", "audiologist"];
 
 /** Who runs a site, in the words written after its category. */
@@ -61,15 +65,15 @@ function rounded(value: number): number
 	return Math.round(value * 1e5) / 1e5;
 }
 
-function districtOf(citycode: string): number
+function placeOf(citycode: string): RegionPlace
 {
-	const district = parisDistrict(citycode);
-	if (district === null)
+	const place = regionPlace(citycode);
+	if (place === null)
 	{
-		throw new Error(`Care points are for Paris, not for ${citycode}`);
+		throw new Error(`Care points are for the districts of Paris and the communes of Île-de-France, not for ${citycode}`);
 	}
 
-	return district;
+	return place;
 }
 
 function located(position: Position): { lat: number; lon: number }
@@ -79,7 +83,7 @@ function located(position: Position): { lat: number; lon: number }
 
 function compare(a: CarePoint, b: CarePoint): number
 {
-	return a.district - b.district
+	return a.place.localeCompare(b.place)
 		|| KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)
 		|| a.address.localeCompare(b.address, "fr", { numeric: true })
 		|| ("name" in a ? a.name : "").localeCompare("name" in b ? b.name : "", "fr")
@@ -99,11 +103,11 @@ export function gatherPoints(input: {
 	places: ReadonlyMap<string, Place>;
 }): GatheredPoints
 {
-	const doors = new Map<string, { kind: Profession; place: Place; district: number; people: Set<string> }>();
+	const doors = new Map<string, { kind: Profession; place: Place; code: string; people: Set<string> }>();
 	const lost = new Set<string>();
 	for (const practice of input.practices)
 	{
-		const district = districtOf(practice.citycode);
+		const { code } = placeOf(practice.citycode);
 		const key = addressKey(practice.street, practice.citycode);
 		const place = input.places.get(key);
 		if (!place)
@@ -113,7 +117,7 @@ export function gatherPoints(input: {
 		}
 
 		const door = `${practice.profession} ${place.id}`;
-		const found = doors.get(door) ?? { kind: practice.profession, place, district, people: new Set<string>() };
+		const found = doors.get(door) ?? { kind: practice.profession, place, code, people: new Set<string>() };
 		found.people.add(practice.person);
 		doors.set(door, found);
 	}
@@ -122,14 +126,14 @@ export function gatherPoints(input: {
 		kind: door.kind,
 		count: door.people.size,
 		address: door.place.label,
-		district: door.district,
+		place: door.code,
 		...located(door.place.position),
 	}));
 
 	const facilities: Facility[] = [];
 	for (const facility of input.facilities)
 	{
-		const district = districtOf(facility.citycode);
+		const town = placeOf(facility.citycode);
 		const place = input.places.get(addressKey(facility.street, facility.citycode));
 		const position = facility.position ?? place?.position;
 		if (!position)
@@ -142,11 +146,24 @@ export function gatherPoints(input: {
 			kind: facility.kind,
 			name: facility.name,
 			category: categoryOf(facility),
-			address: place?.label ?? `${facility.street}, ${facility.postcode} Paris`,
-			district,
+			address: place?.label ?? `${facility.street}, ${facility.postcode} ${town.department === "75" ? "Paris" : town.name}`,
+			place: town.code,
 			...located(position),
 		});
 	}
 
 	return { points: points.sort(compare), unplaced: { practices: lost.size, facilities } };
+}
+
+/** The places of the points, each once, by INSEE code, for the page to name and sort them. */
+export function placesOf(points: readonly CarePoint[]): Record<string, CarePlace>
+{
+	const places: Record<string, CarePlace> = {};
+	for (const point of points)
+	{
+		const { name, department, grandParis } = placeOf(point.place);
+		places[point.place] = { name, department, grandParis };
+	}
+
+	return places;
 }

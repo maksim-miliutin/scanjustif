@@ -1,25 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { parisDistrict, streetOf } from "../../src/domain/care/address.ts";
-
-describe("Paris districts", () =>
-{
-	it("number the twenty district codes from 1 to 20", () =>
-	{
-		assert.equal(parisDistrict("75101"), 1);
-		assert.equal(parisDistrict("75116"), 16);
-		assert.equal(parisDistrict("75120"), 20);
-	});
-
-	it("know no district outside them", () =>
-	{
-		for (const code of ["75100", "75121", "75056", "75020", "7510", "751011", "93066", ""])
-		{
-			assert.equal(parisDistrict(code), null, code);
-		}
-	});
-});
+import { streetOf } from "../../src/domain/care/address.ts";
 
 describe("street", () =>
 {

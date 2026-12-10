@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { addressKey, type Place } from "../../src/domain/care/geocode.ts";
-import { gatherPoints, type CarePoint } from "../../src/domain/care/points.ts";
+import { gatherPoints, placesOf, type CarePoint } from "../../src/domain/care/points.ts";
 import type { Facility, Practice } from "../../src/domain/care/types.ts";
 
 // Fictitious people, addresses and sites.
@@ -50,7 +50,7 @@ describe("specialists on the map", () =>
 			kind: "dentist",
 			count: 2,
 			address: "39 Avenue Fictive 75020 Paris",
-			district: 20,
+			place: "75120",
 			lat: 48.865,
 			lon: 2.398,
 		}]);
@@ -138,7 +138,7 @@ describe("sites on the map", () =>
 			name: "CENTRE DE SANTE FICTIF",
 			category: "Centre de santé, privé à but non lucratif",
 			address: "12 bis Rue Fictive 75015 Paris",
-			district: 15,
+			place: "75115",
 			lat: 48.84123,
 			lon: 2.30123,
 		}]);
@@ -192,15 +192,27 @@ describe("sites on the map", () =>
 		assert.deepEqual(unplaced.facilities, [lost]);
 	});
 
-	it("refuses an address outside Paris", () =>
+	it("writes the commune of a site outside Paris when the address base did not find it", () =>
 	{
-		assert.throws(() => gatherPoints({ practices: [], facilities: [{ ...CENTRE, citycode: "92050" }], places: new Map() }), /92050/);
+		const { points } = gatherPoints({ practices: [], facilities: [{ ...CENTRE, postcode: "92000", citycode: "92050" }], places: new Map() });
+
+		assert.equal((points[0] as { address: string; place: string }).address, "12 bis RUE FICTIVE, 92000 Nanterre");
+		assert.equal((points[0] as { place: string }).place, "92050");
+	});
+
+	it("refuses an address outside the region, or in Paris as a whole", () =>
+	{
+		for (const citycode of ["69123", "75056"])
+		{
+			assert.throws(() => gatherPoints({ practices: [], facilities: [{ ...CENTRE, citycode }], places: new Map() }), new RegExp(citycode));
+			assert.throws(() => gatherPoints({ practices: [{ ...practice("1", "dentist"), citycode }], facilities: [], places: new Map() }), new RegExp(citycode));
+		}
 	});
 });
 
 describe("order of the points", () =>
 {
-	it("goes by district, then hospitals, clinics, health centres, dentists, opticians, hearing aids, then address", () =>
+	it("goes by INSEE code, districts of Paris first, then hospitals, clinics, health centres, dentists, opticians, hearing aids, then address", () =>
 	{
 		const door = (id: string, label: string): Place => ({ id, label, position: { lat: 48.86, lon: 2.35 } });
 		const { points } = gatherPoints({
@@ -223,14 +235,14 @@ describe("order of the points", () =>
 			),
 		});
 
-		assert.deepEqual(points.map((point: CarePoint) => `${point.district} ${point.kind} ${point.address}`), [
-			"1 clinic 6 Rue K, 75001 Paris",
-			"1 health-centre 3 Rue C, 75001 Paris",
-			"1 dentist 1 Rue A 75001 Paris",
-			"1 dentist 9 Rue Z 75001 Paris",
-			"1 audiologist 2 Rue B 75001 Paris",
-			"20 hospital 5 Rue H, 75020 Paris",
-			"20 optician 1 Rue É 75020 Paris",
+		assert.deepEqual(points.map((point: CarePoint) => `${point.place} ${point.kind} ${point.address}`), [
+			"75101 clinic 6 Rue K, 75001 Paris",
+			"75101 health-centre 3 Rue C, 75001 Paris",
+			"75101 dentist 1 Rue A 75001 Paris",
+			"75101 dentist 9 Rue Z 75001 Paris",
+			"75101 audiologist 2 Rue B 75001 Paris",
+			"75120 hospital 5 Rue H, 75020 Paris",
+			"75120 optician 1 Rue É 75020 Paris",
 		]);
 	});
 
@@ -246,5 +258,20 @@ describe("order of the points", () =>
 		});
 
 		assert.deepEqual(points.map((point) => point.address), ["9 Rue C, 75015 Paris", "10 Rue C, 75015 Paris"]);
+	});
+});
+
+describe("places of the points", () =>
+{
+	it("name each place that has a point, once, with its department and whether it is in the Grand Paris", () =>
+	{
+		assert.deepEqual(placesOf([
+			{ kind: "dentist", count: 1, address: "1 Rue A 75020 Paris", place: "75120", lat: 48.86, lon: 2.39 },
+			{ kind: "optician", count: 1, address: "2 Rue A 75020 Paris", place: "75120", lat: 48.86, lon: 2.39 },
+			{ kind: "dentist", count: 1, address: "3 Rue B 78000 Versailles", place: "78646", lat: 48.8, lon: 2.13 },
+		]), {
+			"75120": { name: "20e arrondissement", department: "75", grandParis: true },
+			"78646": { name: "Versailles", department: "78", grandParis: false },
+		});
 	});
 });

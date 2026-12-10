@@ -7,9 +7,9 @@ import { type Fetch, request, retrying, type Wait } from "./care-net.ts";
 /**
  * The batch geocoder of the Géoplateforme. The form is the one of Addok, the engine under
  * the service: the file in `data`, the column that holds the street in `columns`, and the
- * columns of the postcode and of the INSEE code, which keep an answer inside its district.
+ * columns of the postcode and of the INSEE code, which keep an answer inside its district or commune.
  * The limits (UTF-8, under 50 MB or 200,000 lines, 50 requests a second from one address)
- * are far above one district: about a thousand lines, sent one after the other.
+ * are far above one department: a few thousand lines, sent one after the other.
  * https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/geocodage/
  */
 export const GEOCODER_URL = "https://data.geopf.fr/geocodage/search/csv";
@@ -62,7 +62,7 @@ export async function geocodeRequests(options: GeocodeOptions): Promise<string[]
 			throw new Error(`Geocoder, ${name}: the answer is not a geocoded CSV (${answer.replace(/\s+/g, " ").trim().slice(0, 200)})`);
 		}
 
-		const target = answerName(Number(REQUEST.exec(name)![1]));
+		const target = answerName(REQUEST.exec(name)![1]!);
 		await writeFile(join(work, target), answer);
 		written.push(target);
 	}

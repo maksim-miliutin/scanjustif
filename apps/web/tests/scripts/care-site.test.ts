@@ -95,7 +95,7 @@ describe("checkSite", () =>
 		assert.deepEqual(await problemsOf(site({ points: JSON.stringify({ ...CARE_FILE, points: [] }) })), ["care/care-points.json has no point"]);
 		assert.match((await problemsOf(site({ points: "<html>" })))[0]!, /^care\/care-points\.json: /);
 		assert.deepEqual(await problemsOf(site({ points: JSON.stringify({ ...CARE_FILE, sources: { finess: "last month", rpps: "2026-12-05" } }) })), ["care/care-points.json: Care points file: its sources are not dates"]);
-		const broken = { ...CARE_FILE, points: [{ ...CARE_FILE.points[1], district: 21 }] };
+		const broken = { ...CARE_FILE, points: [{ ...CARE_FILE.points[1], place: "75121" }] };
 		assert.deepEqual(await problemsOf(site({ points: JSON.stringify(broken) })), ["care/care-points.json: Care points file: point 0 cannot be read"]);
 	});
 

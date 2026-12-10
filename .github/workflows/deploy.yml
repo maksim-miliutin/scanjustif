@@ -78,7 +78,7 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/care"
           curl --fail --silent --show-error --location --retry 5 --retry-all-errors --output "$RUNNER_TEMP/care/finess.json.gz" "$FINESS_URL"
-          gunzip --stdout "$RUNNER_TEMP/care/finess.json.gz" | jq --compact-output --from-file scripts/finess-paris.jq > "$RUNNER_TEMP/care/finess.ndjson"
+          gunzip --stdout "$RUNNER_TEMP/care/finess.json.gz" | jq --compact-output --from-file scripts/finess-region.jq > "$RUNNER_TEMP/care/finess.ndjson"
           test -s "$RUNNER_TEMP/care/finess.ndjson"
           wc --lines "$RUNNER_TEMP/care/finess.ndjson"
 

@@ -1,4 +1,5 @@
-import { parisDistrict, streetOf } from "./address.ts";
+import { streetOf } from "./address.ts";
+import { regionPlace } from "./place.ts";
 import type { Practice, Profession } from "./types.ts";
 
 /**
@@ -60,7 +61,7 @@ export function readRppsHeader(line: string): RppsColumns
 }
 
 /**
- * The activity of a dentist, optician or hearing aid audiologist giving care in Paris,
+ * The activity of a dentist, optician or hearing aid audiologist giving care in Île-de-France,
  * or null for any other line. A line too short for the header throws: read on, every
  * address after it would be taken from the wrong column.
  */
@@ -81,7 +82,7 @@ export function readRppsLine(line: string, columns: RppsColumns): Practice | nul
 	}
 
 	const citycode = field("citycode");
-	if (parisDistrict(citycode) === null)
+	if (regionPlace(citycode) === null)
 	{
 		return null;
 	}

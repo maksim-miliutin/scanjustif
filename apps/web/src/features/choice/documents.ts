@@ -40,8 +40,8 @@ export const GROUPS: readonly { name: string; documents: readonly DocumentChoice
 			{
 				kind: "care",
 				hash: "#carte-des-soins",
-				title: "Carte des soins, Paris",
-				about: "Dentistes, opticiens, audioprothésistes et hôpitaux.",
+				title: "Carte des soins, Île-de-France",
+				about: "Dentistes, opticiens, audioprothésistes, hôpitaux et cliniques.",
 			},
 		],
 	},

@@ -112,7 +112,7 @@ describe("checkLive", () =>
 		{
 			const found = await checkLive(url, options);
 			assert.equal(found.length, 2);
-			assert.match(found[0]!, /^care\/care-points\.json: 8 points, FINESS\+ 2026-12, RPPS 2026-12-05$/);
+			assert.match(found[0]!, /^care\/care-points\.json: 10 points, FINESS\+ 2026-12, RPPS 2026-12-05$/);
 			assert.match(found[1]!, /^care\/paris\.pmtiles: 206 for 100 bytes, 0\.0 MB in all$/);
 		});
 	});
@@ -205,7 +205,7 @@ describe("checkLive", () =>
 
 	it("fails on points the page could not read, and on an error page for the points", async () =>
 	{
-		await against({ points: JSON.stringify({ sources: CARE_FILE.sources, points: [] }) }, async (url) =>
+		await against({ points: JSON.stringify({ sources: CARE_FILE.sources, places: {}, points: [] }) }, async (url) =>
 		{
 			await assert.rejects(checkLive(url, options), /care\/care-points\.json has no point/);
 		});

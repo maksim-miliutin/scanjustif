@@ -12,7 +12,9 @@ export type RegionPlace = {
 	grandParis: boolean;
 };
 
-const BY_CODE = new Map(COMMUNES.map(([code, name, inside]) => [code, { code, name, department: code.slice(0, 2), grandParis: inside === 1 }]));
+// Built at the first look-up, not when the module loads: the page imports the types of the
+// points, and the table of communes then stays out of what it downloads.
+let byCode: Map<string, RegionPlace> | null = null;
 
 /**
  * The place of an INSEE code, or null when it is not a district of Paris or a commune of
@@ -21,5 +23,7 @@ const BY_CODE = new Map(COMMUNES.map(([code, name, inside]) => [code, { code, na
  */
 export function regionPlace(citycode: string): RegionPlace | null
 {
-	return BY_CODE.get(citycode) ?? null;
+	byCode ??= new Map(COMMUNES.map(([code, name, inside]) => [code, { code, name, department: code.slice(0, 2), grandParis: inside === 1 }]));
+
+	return byCode.get(citycode) ?? null;
 }

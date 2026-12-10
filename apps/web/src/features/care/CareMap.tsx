@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 
-import { boxOf, PARIS_BOX } from "../../domain/care/area.ts";
+import { boxOf } from "../../domain/care/area.ts";
 import type { CarePoint } from "../../domain/care/points.ts";
+import { ZONE_BOXES } from "../../domain/care/region.ts";
 import { type GeoJSONSource, MapLibreMap, NavigationControl, Popup } from "../../integrations/map/maplibre.ts";
 import { type CareFeature, careFeatures, KIND_COLORS } from "./mapData.ts";
 import { careStyle, type MapFiles } from "./mapStyle.ts";
 import { KIND_CHOICES, resultsLine } from "./text.ts";
 
-const BOUNDS: [[number, number], [number, number]] = [[PARIS_BOX.west, PARIS_BOX.south], [PARIS_BOX.east, PARIS_BOX.north]];
+const REGION = ZONE_BOXES["ile-de-france"];
+const BOUNDS: [[number, number], [number, number]] = [[REGION.west, REGION.south], [REGION.east, REGION.north]];
 
 /** The archive of tiles and the folder of glyphs, next to the file of the points; the publication puts them there. */
 const TILES_PATH = "care/paris.pmtiles";
@@ -81,9 +83,9 @@ export default function CareMap({ points }: { points: readonly CarePoint[] })
 			map = new MapLibreMap({
 				container,
 				style: careStyle(mapFiles()),
-				bounds: BOUNDS,
+				bounds: [[ZONE_BOXES.paris.west, ZONE_BOXES.paris.south], [ZONE_BOXES.paris.east, ZONE_BOXES.paris.north]],
 				maxBounds: BOUNDS,
-				minZoom: 9,
+				minZoom: 8,
 				maxZoom: 18,
 				// A finger or the wheel over the map still scrolls the page: two fingers or Ctrl move the map.
 				cooperativeGestures: true,

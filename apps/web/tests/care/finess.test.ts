@@ -181,9 +181,11 @@ describe("FINESS+ site", () =>
 		assert.equal(readFinessLine(site({}, [])), null);
 	});
 
-	it("leaves out a site outside the twenty districts of Paris", () =>
+	it("keeps a site in a commune of the region, and leaves out one outside it or placed in Paris as a whole", () =>
 	{
-		assert.equal(readFinessLine(site({}, at({ cogCommune: "92050", codePostal: "92000" }))), null);
+		assert.equal(readFinessLine(site({}, at({ cogCommune: "92050", codePostal: "92000" })))?.citycode, "92050");
+		assert.equal(readFinessLine(site({}, at({ cogCommune: "69123", codePostal: "69001" }))), null);
+		assert.equal(readFinessLine(site({}, at({ cogCommune: "75056", codePostal: "75001" }))), null);
 	});
 
 	it("takes the position only when the address was matched with a score of 0.8 or more", () =>

@@ -1,4 +1,5 @@
-import { MIN_ADDRESS_SCORE, parisDistrict, repeatWord, streetOf } from "./address.ts";
+import { MIN_ADDRESS_SCORE, repeatWord, streetOf } from "./address.ts";
+import { regionPlace } from "./place.ts";
 import type { Facility, Position, Sector, UnsortedSite } from "./types.ts";
 
 /**
@@ -143,7 +144,7 @@ function positionOf(address: Address): Position | null
 
 /**
  * One line of the NDJSON cut from the FINESS+ file (one EGE per line): the site if it is
- * open, in Paris and of a category on the map, else null. A hospital or a clinic whose
+ * open, in Île-de-France and of a category on the map, else null. A hospital or a clinic whose
  * legal status says neither comes back unsorted. A line that is not JSON throws.
  */
 export function readFinessLine(line: string): Facility | UnsortedSite | null
@@ -159,7 +160,7 @@ export function readFinessLine(line: string): Facility | UnsortedSite | null
 
 	const address = geographicAddress(site);
 	const citycode = text(address?.cogCommune);
-	if (!address || parisDistrict(citycode) === null)
+	if (!address || regionPlace(citycode) === null)
 	{
 		return null;
 	}

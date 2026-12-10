@@ -249,7 +249,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 		it("lists every document on the first screen of a small phone", () => visit(async (page) =>
 		{
-			for (const title of ["Devis dentaire", "Devis d’optique", "Devis d’aides auditives", "Facture de soins", "Carte des soins, Paris", "Ticket de caisse"])
+			for (const title of ["Devis dentaire", "Devis d’optique", "Devis d’aides auditives", "Facture de soins", "Carte des soins, Île-de-France", "Ticket de caisse"])
 			{
 				const box = await documentLink(page, title).boundingBox();
 				assert.ok(box !== null && box.y + box.height <= 640, `${title} is below the first screen`);
@@ -411,7 +411,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			{
 				await careCount(page, "3 adresses.").waitFor();
 				assert.equal(await page.getByLabel("Que cherchez-vous ?").inputValue(), "dentist");
-				assert.equal(await page.getByLabel("Où ?").inputValue(), "");
+				assert.equal(await page.getByLabel("Arrondissement ou commune").inputValue(), "");
 				assert.equal(await careRows(page).count(), 3);
 			};
 
@@ -426,14 +426,14 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await answer.getByRole("heading", { name: "Un second avis ?" }).waitFor();
 			await answer.getByRole("link", { name: "Trouver un autre dentiste à Paris", exact: true }).click();
 
-			await page.getByRole("heading", { name: "Carte des soins, Paris", exact: true }).waitFor();
+			await page.getByRole("heading", { name: "Carte des soins, Île-de-France", exact: true }).waitFor();
 			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
 			await dentists();
-			await focusOn(page, "Carte des soins, Paris");
+			await focusOn(page, "Carte des soins, Île-de-France");
 
 			// The person goes on with another choice; the quote is as it was left, and the link asks again for all the dentists.
 			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Opticiens-lunetiers" });
-			await page.getByLabel("Où ?").selectOption({ label: "11e arrondissement" });
+			await page.getByLabel("Arrondissement ou commune").selectOption({ label: "11e arrondissement" });
 			await careCount(page, "1 adresse.").waitFor();
 			await page.goBack();
 			await page.getByRole("heading", { name: "Devis dentaire", exact: true }).waitFor();
@@ -577,7 +577,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			{
 				await careCount(page, "1 adresse.").waitFor();
 				assert.equal(await page.getByLabel("Que cherchez-vous ?").inputValue(), "optician");
-				assert.equal(await page.getByLabel("Où ?").inputValue(), "");
+				assert.equal(await page.getByLabel("Arrondissement ou commune").inputValue(), "");
 				assert.equal(await careRows(page).count(), 1);
 				assert.match(await careRows(page).first().innerText(), /1 opticien-lunetier/);
 			};
@@ -607,14 +607,14 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await offered(answer).waitFor();
 			await answer.getByRole("link", { name, exact: true }).click();
 
-			await page.getByRole("heading", { name: "Carte des soins, Paris", exact: true }).waitFor();
+			await page.getByRole("heading", { name: "Carte des soins, Île-de-France", exact: true }).waitFor();
 			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
 			await opticians();
-			await focusOn(page, "Carte des soins, Paris");
+			await focusOn(page, "Carte des soins, Île-de-France");
 
 			// The person goes on with another choice; the quote is as it was left, and the link asks again for the opticians only.
 			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Chirurgiens-dentistes" });
-			await page.getByLabel("Où ?").selectOption({ label: "20e arrondissement" });
+			await page.getByLabel("Arrondissement ou commune").selectOption({ label: "20e arrondissement" });
 			await page.goBack();
 			await page.getByRole("heading", { name: "Devis d’optique", exact: true }).waitFor();
 			answer = await openAnswer(page);
@@ -694,7 +694,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			{
 				await careCount(page, "1 adresse.").waitFor();
 				assert.equal(await page.getByLabel("Que cherchez-vous ?").inputValue(), "audiologist");
-				assert.equal(await page.getByLabel("Où ?").inputValue(), "");
+				assert.equal(await page.getByLabel("Arrondissement ou commune").inputValue(), "");
 				assert.equal(await careRows(page).count(), 1);
 				assert.match(await careRows(page).first().innerText(), /2 audioprothésistes/);
 			};
@@ -725,14 +725,14 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await offered(answer).waitFor();
 			await answer.getByRole("link", { name, exact: true }).click();
 
-			await page.getByRole("heading", { name: "Carte des soins, Paris", exact: true }).waitFor();
+			await page.getByRole("heading", { name: "Carte des soins, Île-de-France", exact: true }).waitFor();
 			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
 			await audiologists();
-			await focusOn(page, "Carte des soins, Paris");
+			await focusOn(page, "Carte des soins, Île-de-France");
 
 			// The person goes on with another choice; the quote is as it was left, and the link asks again for the audiologists only.
 			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Opticiens-lunetiers" });
-			await page.getByLabel("Où ?").selectOption({ label: "11e arrondissement" });
+			await page.getByLabel("Arrondissement ou commune").selectOption({ label: "11e arrondissement" });
 			await page.goBack();
 			await page.getByRole("heading", { name: "Devis d’aides auditives", exact: true }).waitFor();
 			answer = await openAnswer(page);
@@ -757,10 +757,10 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		it("lists the care addresses of Paris and filters them by kind and district", () => visit(async (page) =>
 		{
 			await serveCare(page);
-			await documentLink(page, "Carte des soins, Paris").click();
-			await page.getByRole("heading", { name: "Carte des soins, Paris", exact: true }).waitFor();
+			await documentLink(page, "Carte des soins, Île-de-France").click();
+			await page.getByRole("heading", { name: "Carte des soins, Île-de-France", exact: true }).waitFor();
 			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
-			assert.equal(await page.title(), "Carte des soins, Paris · ScanJustif");
+			assert.equal(await page.title(), "Carte des soins, Île-de-France · ScanJustif");
 			await careCount(page, "8 adresses.").waitFor();
 
 			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Chirurgiens-dentistes" });
@@ -771,7 +771,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 				"2 chirurgiens-dentistes\n4 Rue Inventée 75020 Paris",
 			]);
 
-			await page.getByLabel("Où ?").selectOption({ label: "11e arrondissement" });
+			await page.getByLabel("Arrondissement ou commune").selectOption({ label: "11e arrondissement" });
 			await careCount(page, "1 adresse.").waitFor();
 			assert.deepEqual(await careRows(page).allInnerTexts(), ["1 chirurgien-dentiste\n2 Rue Imaginaire 75011 Paris"]);
 
@@ -783,32 +783,68 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 				"2 audioprothésistes\n9 Rue Imaginaire 75011 Paris",
 			]);
 
-			await page.getByLabel("Où ?").selectOption({ label: "1er arrondissement" });
+			await page.getByLabel("Arrondissement ou commune").selectOption({ label: "1er arrondissement" });
 			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Hôpitaux" });
 			await careCount(page, "1 adresse.").waitFor();
 			assert.deepEqual(await careRows(page).allInnerTexts(), ["HOPITAL FICTIF\nCentre hospitalier\n1 Rue Fictive 75001 Paris"]);
 
 			// Clinics are a kind of their own, and say who runs them.
-			await page.getByLabel("Où ?").selectOption({ label: "Tous les arrondissements" });
+			await page.getByLabel("Arrondissement ou commune").selectOption({ label: "Tous les arrondissements" });
 			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Cliniques" });
 			await careCount(page, "1 adresse.").waitFor();
 			assert.deepEqual(await careRows(page).allInnerTexts(), ["CLINIQUE FICTIVE\nÉtablissement de soins chirurgicaux, privé\n6 Rue Inventée 75020 Paris"]);
 
 			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Opticiens-lunetiers" });
-			await page.getByLabel("Où ?").selectOption({ label: "20e arrondissement" });
+			await page.getByLabel("Arrondissement ou commune").selectOption({ label: "20e arrondissement" });
 			await careCount(page, "Aucune adresse.").waitFor();
 			assert.equal(await careRows(page).count(), 0);
 
 			await page.getByText("Données : professionnels au 05/12/2026 (RPPS), établissements au 12/2026 (FINESS).").waitFor();
 			await allDocuments(page).click();
-			await documentLink(page, "Carte des soins, Paris").waitFor();
+			await documentLink(page, "Carte des soins, Île-de-France").waitFor();
+		}));
+
+		it("widens the list from Paris to the Grand Paris and to the whole region, and lists the communes by department", () => visit(async (page) =>
+		{
+			await serveCare(page);
+			await documentLink(page, "Carte des soins, Île-de-France").click();
+			const place = page.getByLabel("Arrondissement ou commune");
+			const zone = (name: string) => page.getByRole("group", { name: "Où ?" }).getByRole("radio", { name, exact: true });
+
+			// Paris first: its districts, and only them.
+			assert.equal(await zone("Paris").isChecked(), true);
+			await careCount(page, "8 adresses.").waitFor();
+			assert.deepEqual(await place.locator("option").allInnerTexts(), ["Tous les arrondissements", "1er arrondissement", "11e arrondissement", "20e arrondissement"]);
+			assert.equal(await place.locator("optgroup").count(), 0);
+
+			await zone("Grand Paris").check();
+			await careCount(page, "9 adresses.").waitFor();
+			assert.deepEqual(await place.locator("optgroup").evaluateAll((groups) => groups.map((group) => group.getAttribute("label"))), ["Paris (75)", "Hauts-de-Seine (92)"]);
+			await place.selectOption({ label: "Boulogne-Billancourt" });
+			await careCount(page, "1 adresse.").waitFor();
+			assert.deepEqual(await careRows(page).allInnerTexts(), ["1 chirurgien-dentiste\n7 Rue Fictive 92100 Boulogne-Billancourt"]);
+
+			// A wider zone starts again from all its communes.
+			await zone("Île-de-France").check();
+			await careCount(page, "10 adresses.").waitFor();
+			assert.equal(await place.inputValue(), "");
+			await page.getByLabel("Que cherchez-vous ?").selectOption({ label: "Opticiens-lunetiers" });
+			await place.selectOption({ label: "Versailles" });
+			await careCount(page, "1 adresse.").waitFor();
+			assert.deepEqual(await careRows(page).allInnerTexts(), ["1 opticien-lunetier\n3 Rue Imaginaire 78000 Versailles"]);
+
+			// Back to Paris: the commune of the Yvelines is no longer offered.
+			await zone("Paris").check();
+			await careCount(page, "1 adresse.").waitFor();
+			assert.equal(await place.inputValue(), "");
+			assert.equal(await place.getByRole("option", { name: "Versailles" }).count(), 0);
 		}));
 
 		it("lists a long answer fifty addresses at a time", () => visit(async (page) =>
 		{
 			await serveCare(page, crowdedCareFile(120));
-			await documentLink(page, "Carte des soins, Paris").click();
-			await page.getByLabel("Où ?").selectOption({ label: "14e arrondissement" });
+			await documentLink(page, "Carte des soins, Île-de-France").click();
+			await page.getByLabel("Arrondissement ou commune").selectOption({ label: "14e arrondissement" });
 			await careCount(page, "120 adresses.").waitFor();
 			assert.equal(await careRows(page).count(), 50);
 
@@ -832,7 +868,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 			// The site answers with an error, even with a page that reads like the file.
 			await page.route("**/care/care-points.json", (route) => route.fulfill({ status: 404, json: CARE_FILE }));
-			await documentLink(page, "Carte des soins, Paris").click();
+			await documentLink(page, "Carte des soins, Île-de-France").click();
 			await alert.waitFor();
 			assert.equal(await page.getByLabel("Que cherchez-vous ?").count(), 0);
 			await page.unroute("**/care/care-points.json");
@@ -860,7 +896,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		it("draws the care addresses on a map of Paris, with its key and its buttons in French", () => visit(async (page) =>
 		{
 			await serveCare(page);
-			await documentLink(page, "Carte des soins, Paris").click();
+			await documentLink(page, "Carte des soins, Île-de-France").click();
 			if (!(await canDraw(page)))
 			{
 				// Without WebGL 2 the list stands alone, and says so.
@@ -907,7 +943,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			const glyphs = ["0-255", "256-511", "8192-8447"].map((range) => page.waitForRequest((request) => request.url().endsWith(`/care/fonts/noto-sans-regular/${range}.pbf`)));
 
 			await serveCare(page);
-			await documentLink(page, "Carte des soins, Paris").click();
+			await documentLink(page, "Carte des soins, Île-de-France").click();
 			if (!(await canDraw(page)))
 			{
 				await page.getByText(NO_WEBGL).waitFor();
@@ -935,7 +971,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 				{
 					await serveCare(page);
 					await page.route("**/care/paris.pmtiles", (route) => route.fulfill(answer));
-					await documentLink(page, "Carte des soins, Paris").click();
+					await documentLink(page, "Carte des soins, Île-de-France").click();
 					if (!(await canDraw(page)))
 					{
 						await page.getByText(NO_WEBGL).waitFor();
@@ -958,12 +994,12 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			const choose = async (kind: string, district: string, shown: string) =>
 			{
 				await page.getByLabel("Que cherchez-vous ?").selectOption({ label: kind });
-				await page.getByLabel("Où ?").selectOption({ label: district });
+				await page.getByLabel("Arrondissement ou commune").selectOption({ label: district });
 				await mapShows(page, shown).waitFor();
 			};
 
 			await serveCare(page);
-			await documentLink(page, "Carte des soins, Paris").click();
+			await documentLink(page, "Carte des soins, Île-de-France").click();
 			if (!(await canDraw(page)))
 			{
 				await page.getByText(NO_WEBGL).waitFor();
@@ -1009,7 +1045,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 
 			await serveCare(page);
 			assert.deepEqual(await fetched(), [], "the first screen fetches the map");
-			await documentLink(page, "Carte des soins, Paris").click();
+			await documentLink(page, "Carte des soins, Île-de-France").click();
 			if (await canDraw(page))
 			{
 				await mapShows(page, "8 adresses.").waitFor();
@@ -1036,7 +1072,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		it("keeps the care list inside a small phone", () => visit(async (page) =>
 		{
 			await serveCare(page, crowdedCareFile(3));
-			await documentLink(page, "Carte des soins, Paris").click();
+			await documentLink(page, "Carte des soins, Île-de-France").click();
 			await careCount(page, "11 adresses.").waitFor();
 			const drawn = await canDraw(page);
 			if (drawn)
@@ -1047,7 +1083,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			}
 			assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= 320), "the list scrolls sideways");
 
-			await page.getByLabel("Où ?").selectOption({ label: "20e arrondissement" });
+			await page.getByLabel("Arrondissement ou commune").selectOption({ label: "20e arrondissement" });
 			await careCount(page, "3 adresses.").waitFor();
 			if (drawn)
 			{

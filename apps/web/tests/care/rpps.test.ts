@@ -154,9 +154,16 @@ describe("RPPS line", () =>
 		assert.equal(read({ "Code genre activité": "" }), null);
 	});
 
-	it("leaves out places outside the twenty districts of Paris", () =>
+	it("keeps a place in a commune of the region, outside Paris", () =>
+	{
+		assert.equal(read({ "Code commune (coord. structure)": "92012", "Code postal (coord. structure)": "92100" })?.citycode, "92012");
+		assert.equal(read({ "Code commune (coord. structure)": "77284", "Code postal (coord. structure)": "77100" })?.citycode, "77284");
+	});
+
+	it("leaves out places outside Île-de-France", () =>
 	{
 		assert.equal(read({ "Code commune (coord. structure)": "69381" }), null);
+		assert.equal(read({ "Code commune (coord. structure)": "60057" }), null);
 		// The code of Paris as a whole says nothing of the district.
 		assert.equal(read({ "Code commune (coord. structure)": "75056" }), null);
 		assert.equal(read({ "Code commune (coord. structure)": "" }), null);

@@ -17,7 +17,7 @@ import { finessLine, geocoderAnswer, rppsLine, RPPS_HEADER_LINE } from "./care-f
 const run = promisify(execFile);
 const publish = fileURLToPath(new URL("../../scripts/care-publish.ts", import.meta.url));
 const points = fileURLToPath(new URL("../../scripts/care-points.ts", import.meta.url));
-const filter = fileURLToPath(new URL("../../scripts/finess-paris.jq", import.meta.url));
+const filter = fileURLToPath(new URL("../../scripts/finess-region.jq", import.meta.url));
 
 const root = mkdtempSync(join(tmpdir(), "care-publish-"));
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -92,7 +92,7 @@ describe("the filter of FINESS+", { skip: hasJq ? false : "jq is not installed" 
 	const number = site({ informationsGeneralesEGE: { numFinessEge: "750000006" } }, { cogCommune: 75112 });
 	const postal = site({ informationsGeneralesEGE: { numFinessEge: "690000002" }, adresse: [{ usageAdresse: "01", cogCommune: "75101" }, { usageAdresse: "03", ligneQuatre: "1 RUE LOIN", cogCommune: "69123" }] });
 
-	it("keeps the sites that have an address in Paris, one on each line, with the legal status of their entity", () =>
+	it("keeps the sites that have an address in the region, one on each line, with the legal status of their entity", () =>
 	{
 		const sites = [site(), lyon, alone, none, number];
 		const lines = cut(document(sites));
@@ -109,11 +109,14 @@ describe("the filter of FINESS+", { skip: hasJq ? false : "jq is not installed" 
 		assert.equal(readFinessLine(cut(document([site({ categorieentiteGeographiqueExercice: "365" })], ["95"]))[0]!)?.kind, "clinic");
 	});
 
-	it("leaves out the towns round Paris, whose codes start like those of the city", () =>
+	it("keeps the communes of the eight departments of the region, and leaves out those around it", () =>
 	{
-		const near = [["78646", "Versailles"], ["92012", "Boulogne-Billancourt"], ["93008", "Bobigny"], ["94028", "Créteil"], ["75000", "none"]].map(([code, name]) =>
-			site({ informationsGeneralesEGE: { numFinessEge: `78${code}`, nomEgeLong: name } }, { cogCommune: code }));
-		assert.deepEqual(cut(document([...near, site()])).map((line) => (JSON.parse(line) as { informationsGeneralesEGE: { numFinessEge: string } }).informationsGeneralesEGE.numFinessEge), ["750000001"]);
+		const ofTown = (code: string) => site({ informationsGeneralesEGE: { numFinessEge: `9${code}`, nomEgeLong: code } }, { cogCommune: code });
+		const inside = ["78646", "92012", "93008", "94028", "77284", "91027", "95018"];
+		// The Oise, the Loiret, the Seine-Maritime, Paris without its district, the Deux-Sèvres, and Lyon.
+		const outside = ["60057", "45234", "76540", "75000", "75056", "79191", "69381"];
+		const kept = cut(document([...outside.map(ofTown), ...inside.map(ofTown)])).map((line) => (JSON.parse(line) as { informationsGeneralesEGE: { numFinessEge: string } }).informationsGeneralesEGE.numFinessEge);
+		assert.deepEqual(kept, inside.map((code) => `9${code}`));
 	});
 
 	it("leaves the choice of the address of use to the script: a site with Paris as a postal address only still comes out", () =>
@@ -176,7 +179,7 @@ describe("care-publish", () =>
 	});
 });
 
-// The whole publication as the workflow runs it, on invented files: the sites of Paris cut
+// The whole publication as the workflow runs it, on invented files: the sites of the region cut
 // from a FINESS+ document, the requests, a geocoder of our own, the points, the archive, the
 // site with both files, and the check of the site as a host serves it.
 describe("the publication, rehearsed", () =>

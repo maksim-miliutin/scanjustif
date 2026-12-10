@@ -24,7 +24,7 @@ export type Practice = {
 	/** Number, index, way, as written in the directory. */
 	street: string;
 	postcode: string;
-	/** INSEE code of the Paris district, 75101 to 75120. */
+	/** INSEE code of the district of Paris (75101 to 75120) or of the commune of Île-de-France. */
 	citycode: string;
 };
 
