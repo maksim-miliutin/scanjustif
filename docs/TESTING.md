@@ -73,6 +73,11 @@ Sans, plus large que celles de Windows ou de macOS : un texte qui tient sur une
 ligne ailleurs y passe sur deux. Un texte ajouté au-dessus des boutons de départ
 se vérifie donc aussi avec elle.
 
+D’autres essais regardent l’apparence là où elle porte un sens : chaque document de la
+liste a une couleur à lui, que garde le titre de sa page, et la carte des soins se tient
+à côté de la liste sur un ordinateur (en restant en vue quand la page défile) et
+au-dessus sur un téléphone.
+
 Le workflow `check` lance tout cela à chaque pull request.
 
 WebKit de Playwright n’est pas Safari sur un iPhone : la caméra, la photothèque et

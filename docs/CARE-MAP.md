@@ -260,7 +260,7 @@ liste les adresses :
   (`placeGroups`) : en zone Paris, les arrondissements dans leur ordre ; en Grand Paris
   et en Île-de-France, un groupe par département (« Hauts-de-Seine (92) »), les
   arrondissements d’abord, les communes par ordre alphabétique français (É avec E).
-- `features/care/CarePage.tsx` montre la liste des types, les trois zones « Où ? »
+- `features/care/CarePage.tsx` montre les types « Que cherchez-vous ? » en boutons (« Tous les types » d’abord), les trois zones « Où ? »
   (Paris, coché d’abord, Grand Paris, Île-de-France), la liste « Arrondissement ou
   commune » des seuls lieux de la zone qui ont une adresse, le nombre d’adresses trouvées, puis les adresses par groupes de 50 ; un bouton affiche
   les suivantes, et un nouveau choix repart du début. Changer de zone efface le lieu
@@ -288,7 +288,7 @@ pas être publié avant.
 
 ## Carte
 
-Sous les listes de choix, la page dessine les adresses trouvées sur une carte MapLibre,
+Sous les choix (à droite de la liste sur un ordinateur), la page dessine les adresses trouvées sur une carte MapLibre,
 les mêmes que celles de la liste. Elle est la lecture rapide ; la liste reste complète.
 
 - Le fichier de la carte (`features/care/CareMap.tsx`, la bibliothèque et sa feuille de

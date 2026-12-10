@@ -29,7 +29,7 @@ dans la console. Un rechargement de la page efface le document.
 | `src/integrations` | PDF.js, Tesseract.js, MapLibre et le protocole pmtiles, images et caméra du navigateur |
 | `scripts` | Copie des fichiers de bibliothèques dans `public` ; préparation des points de la carte des soins (`care-points.ts`) et étapes de leur publication : fichiers du jour, géocodeur, archive de tuiles, vérification du site (`care-publish.ts`, [détail](CARE-MAP.md)) |
 | `src/examples` | Documents inventés pour la démonstration |
-| `src/fonts` | Polices Fira Sans et Bitter, servies par le site |
+| `src/fonts` | Polices Atkinson Hyperlegible Next et Bricolage Grotesque, servies par le site |
 | `tests` | Tests des règles et des textes affichés |
 
 Le dossier `domain` ne dépend ni de React ni du navigateur.
@@ -170,9 +170,29 @@ Toute l’apparence est dans `src/styles.css`. Les couleurs y sont des variables
 vérifie leur contraste : 4,5 pour 1 au moins pour un texte, 3 pour 1 pour le bord
 d’un champ.
 
+Chaque document a sa couleur (`--dental`, `--optical`, `--hearing`, `--invoice`,
+`--care`, `--receipt`, et leur fond `-tint`), de la famille de celle des cercles de
+sa profession sur la carte des soins : bleu pour les dents, ambre pour les lunettes,
+rose pour l’audition, vert pour la carte. L’attribut `data-document` d’une ligne de la
+liste et de la page d’un document en fait `--doc` et `--doc-tint`. La couleur ne dit
+que de quel document il s’agit : un sens (à demander, cohérent) garde ses propres
+couleurs et ses signes. `colors.test.ts` vérifie que chaque couleur se lit sur le
+papier et sur son fond, que les textes et les signes du résultat se lisent sur chaque
+fond, et que chaque document a sa règle.
+
 La barre du haut, blanche et soulignée d’un trait, porte l’icône, le nom et la
 promesse `Tout reste sur votre appareil`. Sur la liste, chaque document est une
-ligne entière cliquable, avec un dessin et un chevron. Les parties d’un formulaire
+ligne entière cliquable sur le fond de sa couleur, bordée d’elle à gauche, avec un
+dessin et un chevron ; sur un ordinateur (48rem et plus), les lignes deviennent des
+tuiles trois par trois, bordées en haut, et une phrase sous le titre dit ce que fait
+le site. Le titre de la page d’un document a sa couleur, sous un onglet de la même,
+et le résultat d’un devis ou d’une facture repose sur son fond.
+
+Sur la carte des soins, les types sont une rangée de boutons, chacun avec la couleur
+de ses cercles, et les trois zones trois boutons accolés : de vrais boutons radio
+dessous, pour le clavier et le lecteur d’écran. Sur un ordinateur (64rem et plus), la
+carte occupe la droite, de la hauteur de l’écran, et reste en vue quand la liste
+défile. Les parties d’un formulaire
 sont des sections titrées, sans cadre. Les champs sont remplis de gris clair et
 soulignés d’un trait (`--line`) ; un montant se lit à droite, `€` dans le champ.
 La question à poser est surlignée en jaune (`--mark`), comme au marqueur sur le
@@ -181,21 +201,19 @@ suivante, est plein ; les autres sont bordés.
 
 ## Polices
 
-Le texte est en Fira Sans, les titres en Bitter, deux polices sous licence SIL
-Open Font License 1.1 (`public/fonts/OFL-*.txt`, publiées avec le site). Les
-fichiers de `src/fonts` ne gardent que l’alphabet latin et la ponctuation
-française, au format WOFF, pour rester légers. Avant leur chargement, le texte
-s’affiche avec une police de l’appareil (`font-display: swap`). Pour les refaire à
-partir des fichiers d’origine, avec fontTools :
-
-```sh
-pyftsubset FiraSans-Regular.ttf --flavor=woff --output-file=fira-sans-400.woff \
-  --layout-features+=tnum,lnum,case --name-IDs+=13,14 \
-  --unicodes="U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD"
-```
-
-De même pour `FiraSans-Italic.ttf`, `FiraSans-SemiBold.ttf` et `Bitter[wght].ttf`,
-qui garde son axe de graisse. `tnum` aligne les chiffres des montants.
+Le texte, les champs et les chiffres sont en Atkinson Hyperlegible Next, dessinée
+pour les lecteurs qui voient mal : elle distingue 0 de O (son zéro est barré) et 1 de
+l. Les titres sont en Bricolage Grotesque. Deux polices sous licence SIL Open Font
+License 1.1 (`public/fonts/OFL-*.txt`, publiées avec le site). Les fichiers de
+`src/fonts` ne gardent que l’alphabet latin et la ponctuation française, au format
+WOFF2 : 400, 400 italique et 700 pour Atkinson, 700 et 800 pour Bricolage, 83 Ko en
+tout. Avant leur chargement, le texte s’affiche avec une police de l’appareil
+(`font-display: swap`). Ils viennent des paquets `@fontsource/atkinson-hyperlegible-next`
+et `@fontsource/bricolage-grotesque` 5.3.1 (fichiers `latin-…-normal.woff2` et
+`latin-400-italic.woff2`), renommés ; leur licence est le fichier `LICENSE` du paquet.
+`tests/config/fonts.test.ts` vérifie qu’ils viennent du site, qu’aucun ne dépasse
+80 Ko, que le dossier ne garde que ceux de la feuille de style et que chaque famille a
+sa licence.
 
 ## Caméra
 
