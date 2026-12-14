@@ -60,7 +60,7 @@ export function HearingPage({ onFindAudiologist }: Props)
 				}
 			>
 				<form noValidate onSubmit={(event) => event.preventDefault()}>
-					<h2 className="title">Devis d’aides auditives</h2>
+					<h1 className="title">Devis d’aides auditives</h1>
 					<p>
 						Recopiez la partie « Offre 100 % santé » du devis de votre audioprothésiste : le résultat se met à jour pendant
 						la saisie. Rien n’est envoyé ni enregistré.

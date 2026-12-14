@@ -32,15 +32,18 @@ export function CarePage({ wish }: { wish: CareWish | null })
 	const [shown, setShown] = useState(PAGE_SIZE);
 
 	// A link of another page asks for one kind in the whole zone: the district or commune chosen before gives way to it.
-	useEffect(() =>
+	// Taken while drawing, not after: the page opens on the kind asked, never one frame on the one before.
+	const [asked, setAsked] = useState(wish);
+	if (wish !== asked)
 	{
+		setAsked(wish);
 		if (wish !== null)
 		{
 			setKind(wish.kind);
 			setPlace(null);
 			setShown(PAGE_SIZE);
 		}
-	}, [wish]);
+	}
 
 	useEffect(() =>
 	{
@@ -73,7 +76,7 @@ export function CarePage({ wish }: { wish: CareWish | null })
 
 	return (
 		<div className="care">
-			<h2 className="title">Carte des soins, Île-de-France</h2>
+			<h1 className="title">Carte des soins, Île-de-France</h1>
 			<p>
 				Chirurgiens-dentistes, opticiens-lunetiers, audioprothésistes, hôpitaux, cliniques et centres de santé de Paris et
 				d’Île-de-France.

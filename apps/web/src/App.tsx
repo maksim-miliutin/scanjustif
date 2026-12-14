@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { brand } from "./config/brand.ts";
 import { DocumentList } from "./features/choice/DocumentList.tsx";
-import { choiceOf, kindOfHash, type Kind } from "./features/choice/documents.ts";
+import { addressOf, kindOfPath, type Kind } from "./features/choice/documents.ts";
+import { isPlainClick } from "./features/choice/click.ts";
+import { applyHead } from "./features/choice/head.ts";
 import { CarePage, type CareWish } from "./features/care/CarePage.tsx";
 import { DentalPage } from "./features/dental/DentalPage.tsx";
 import { HearingPage } from "./features/hearing/HearingPage.tsx";
@@ -11,10 +13,18 @@ import { OpticalPage } from "./features/optical/OpticalPage.tsx";
 import { ReceiptPage } from "./features/receipt/ReceiptPage.tsx";
 import { ThemeSwitch } from "./features/theme/ThemeSwitch.tsx";
 
-export function App()
+type Props = {
+	/** The page the address opened: main.tsx reads it, so that the app can also be drawn at build, without a browser. */
+	initialKind: Kind | null;
+};
+
+/** Where the site is served from, ending with a slash: / on scanjustif.org. */
+const BASE = import.meta.env.BASE_URL;
+
+export function App({ initialKind }: Props)
 {
 	// The address says which document is open, so that a link can open one and Back returns to the list.
-	const [kind, setKind] = useState<Kind | null>(() => kindOfHash(window.location.hash));
+	const [kind, setKind] = useState<Kind | null>(initialKind);
 	const [receiptBusy, setReceiptBusy] = useState(false);
 	const [dentalBusy, setDentalBusy] = useState(false);
 	// What a link of another page asked the care list for: it opens on that kind, in all of Paris.
@@ -36,48 +46,66 @@ export function App()
 	// Focus follows a move of the person, not the first load.
 	const moved = useRef(false);
 
+	function show(next: Kind | null)
+	{
+		fromList.current = now.current.kind === null && next !== null;
+		moved.current = true;
+		setKind(next);
+		if (next !== null)
+		{
+			setOpened((before) => (before.has(next) ? before : new Set([...before, next])));
+		}
+	}
+
+	/** Opens a page from a link of the site, as a new step of the history, without loading it. */
+	function go(next: Kind | null)
+	{
+		window.history.pushState(null, "", addressOf(next, BASE));
+		show(next);
+	}
+
 	useEffect(() =>
 	{
 		function follow()
 		{
-			const next = kindOfHash(window.location.hash);
 			const { kind: current, busy: running } = now.current;
 			// A camera or a reading runs on the open page: the back button must not leave it running out of sight.
 			if (running && current !== null)
 			{
-				window.history.pushState(null, "", choiceOf(current).hash);
+				window.history.pushState(null, "", addressOf(current, BASE));
 				return;
 			}
 
-			fromList.current = current === null && next !== null;
-			moved.current = true;
-			setKind(next);
-			if (next !== null)
-			{
-				setOpened((before) => (before.has(next) ? before : new Set([...before, next])));
-			}
+			show(kindOfPath(window.location.pathname, BASE));
 		}
 
-		window.addEventListener("hashchange", follow);
+		window.addEventListener("popstate", follow);
 
-		return () => window.removeEventListener("hashchange", follow);
+		return () => window.removeEventListener("popstate", follow);
 	}, []);
 
 	useEffect(() =>
 	{
-		document.title = kind === null ? brand.name : `${choiceOf(kind).title} · ${brand.name}`;
+		applyHead(document, kind, BASE);
 		if (!moved.current)
 		{
 			return;
 		}
 
-		const heading = kind === null ? listHeading.current : pages.current[kind]?.querySelector("h2");
+		const heading = kind === null ? listHeading.current : pages.current[kind]?.querySelector("h1");
 		if (heading instanceof HTMLElement)
 		{
 			heading.tabIndex = -1;
 			heading.focus();
 		}
 	}, [kind]);
+
+	/** A quote that asks something links to the care list, opened on the profession of the quote. */
+	function findCare(wanted: CareWish["kind"])
+	{
+		setCareWish({ kind: wanted });
+		go("care");
+	}
 
 	const page = (shown: Kind) => (element: HTMLDivElement | null) =>
 	{
@@ -89,7 +117,7 @@ export function App()
 			<header>
 				<div className="brand">
 					<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={28} height={28} />
-					<h1>{brand.name}</h1>
+					<p className="name">{brand.name}</p>
 					<span className="promise">{brand.promise}</span>
 					<ThemeSwitch />
 				</div>
@@ -98,33 +126,42 @@ export function App()
 			{kind !== null && !busy && (
 				<a
 					className="back"
-					href="#"
+					href={addressOf(null, BASE)}
 					onClick={(event) =>
 					{
+						if (!isPlainClick(event))
+						{
+							return;
+						}
+
+						event.preventDefault();
 						if (fromList.current)
 						{
-							event.preventDefault();
 							window.history.back();
+						}
+						else
+						{
+							go(null);
 						}
 					}}
 				>
 					Tous les documents
 				</a>
 			)}
-			{kind === null && <DocumentList heading={listHeading} />}
+			{kind === null && <DocumentList heading={listHeading} onOpen={go} />}
 			{opened.has("dental") && (
 				<div ref={page("dental")} hidden={kind !== "dental"}>
-					<DentalPage onBusyChange={setDentalBusy} onFindDentist={() => setCareWish({ kind: "dentist" })} />
+					<DentalPage onBusyChange={setDentalBusy} onFindDentist={() => findCare("dentist")} />
 				</div>
 			)}
 			{opened.has("optical") && (
 				<div ref={page("optical")} hidden={kind !== "optical"}>
-					<OpticalPage onFindOptician={() => setCareWish({ kind: "optician" })} />
+					<OpticalPage onFindOptician={() => findCare("optician")} />
 				</div>
 			)}
 			{opened.has("hearing") && (
 				<div ref={page("hearing")} hidden={kind !== "hearing"}>
-					<HearingPage onFindAudiologist={() => setCareWish({ kind: "audiologist" })} />
+					<HearingPage onFindAudiologist={() => findCare("audiologist")} />
 				</div>
 			)}
 			{opened.has("invoice") && (

@@ -232,11 +232,22 @@ header::after
 	mask: var(--sign-ok) center / contain no-repeat;
 }
 
-h1
+/* The name of the site, at the start of the bar. The title of each page is its own h1. */
+.name
 {
 	margin: 0;
 	color: var(--heading);
 	font-size: 1.3rem;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+}
+
+h1
+{
+	margin-block: 0.5rem 0.75rem;
+	color: var(--heading);
+	font-size: 1.5rem;
 	line-height: 1.2;
 }
 
@@ -694,7 +705,7 @@ legend
  * document, the whole row a link; the colour of the document only in its drawing. On a
  * computer the list stands in a column in the middle of the screen.
  */
-.choice > h2
+.choice > h1
 {
 	font-size: clamp(1.6rem, 4vw, 2.3rem);
 	letter-spacing: -0.015em;

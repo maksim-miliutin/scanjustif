@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
 import { brand } from "./src/config/brand.ts";
+import { headOf } from "./src/features/choice/documents.ts";
 import { siteAddresses } from "./src/config/site.ts";
 
 // A host may serve the site from a folder, as GitHub Pages does. Ends with a slash.
@@ -16,7 +17,8 @@ function brandHtml(): Plugin
 		{
 			return html
 				.replaceAll("%BRAND_NAME%", brand.name)
-				.replaceAll("%BRAND_TAGLINE%", brand.tagline)
+				.replaceAll("%PAGE_TITLE%", headOf(null).title)
+				.replaceAll("%PAGE_DESCRIPTION%", headOf(null).description)
 				.replaceAll("%BRAND_SUMMARY%", brand.summary)
 				.replaceAll("%PREVIEW_ALT%", brand.previewAlt)
 				.replaceAll("%PAGE_URL%", site.page)

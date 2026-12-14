@@ -1,6 +1,5 @@
 export const brand = {
 	name: "ScanJustif",
-	tagline: "Scannez vos documents. Vérifiez les montants et les dates.",
 	/** The top line of the page, in two parts: the second follows a check mark. */
 	lead: "Vérifiez vos devis, factures et tickets.",
 	promise: "Tout reste sur votre appareil.",
