@@ -71,10 +71,14 @@ La liste est dans `features/choice/documents.ts`, un document y est une ligne, a
 dessin sur une tuile pour le reconnaître d’un coup d’œil. Les signes des résultats
 (question, point non vérifié, accord) sont trois dessins SVG définis une fois dans
 `styles.css` ; en mode de contraste élevé, ils prennent la couleur du texte. Chaque
-document a son adresse dans la page (`#devis-dentaire`, `#devis-optique`,
-`#devis-auditif`, `#facture-de-soins`, `#carte-des-soins`, `#ticket-de-caisse`) : un lien l’ouvre
-directement, et le bouton Retour du navigateur revient à la liste. L’adresse ne contient
-rien d’autre que le type de document. Sous 360 pixels de large, la ligne qui décrit
+document a sa propre adresse (`/devis-dentaire/`, `/devis-optique/`, `/devis-auditif/`,
+`/facture-de-soins/`, `/carte-des-soins/`, `/ticket-de-caisse/`), la liste étant la racine
+du site : un lien l’ouvre directement, et le bouton Retour du navigateur revient à la liste.
+L’adresse ne contient rien d’autre que le type de document. Un lien de la liste ouvre la
+page sans la recharger (`history.pushState`), ce qui garde ce qui a été saisi ailleurs ;
+avec une touche tenue, il s’ouvre dans un nouvel onglet comme tout lien
+(`features/choice/click.ts`). Une adresse plus ancienne, en `#devis-dentaire`, ouvre encore
+son document et prend sa nouvelle adresse. Sous 360 pixels de large, la ligne qui décrit
 chaque document est masquée pour que tous tiennent sur le premier écran ; le lien la
 garde comme description pour un lecteur d’écran.
 
@@ -163,6 +167,42 @@ n’a pas de champ (le changement de remboursement en 2027) n’en marque aucun.
 
 Chaque nouvelle demande et chaque effacement augmentent un compteur. Une réponse
 à une demande plus ancienne est ignorée et son fichier est refermé.
+
+## Pages construites d’avance
+
+Chaque adresse a sa page, écrite à la construction : la tête (titre de l’onglet,
+description, adresse canonique, aperçu d’un lien partagé, données JSON-LD) et le texte
+de la page sont dans le HTML, avant tout script. Un moteur de recherche, une messagerie
+qui lit un lien ou un navigateur sans JavaScript lisent donc la même page que la personne.
+
+`npm run build` fait trois choses :
+
+1. `vite build` construit le site dans `dist`, avec la tête de la liste dans `index.html`.
+2. `vite build --ssr src/entry-server.tsx --outDir build-server` construit pour Node le
+   même `App`, que `render(kind)` dessine en texte (`react-dom/server`).
+3. `node scripts/prerender.ts` écrit avec lui `dist/index.html` (la liste) et
+   `dist/<document>/index.html` pour chaque document, puis `dist/sitemap.xml` et
+   `dist/robots.txt`. Une page dont le modèle n’a pas exactement une balise attendue
+   arrête la construction.
+
+Le titre et la description de chaque page sont dans `features/choice/documents.ts`
+(`headOf`). Le JSON-LD ne dit que ce que le site dit de lui-même : `WebSite` et
+`WebApplication` sur la liste, `WebApplication` sur la page d’un document, sans note, prix,
+auteur ni nombre. `robots.txt` laisse tout lire et donne le plan du site ; Cloudflare
+ajoute devant ses propres lignes (les robots d’entraînement des IA qu’il bloque).
+
+Dans le navigateur, `main.tsx` reprend la page telle quelle (`hydrateRoot`) quand
+`<div id="root" data-page="…">` nomme la page de l’adresse. Sinon il la dessine à neuf :
+la liste servie pour une adresse en `#`, une adresse inconnue du serveur, ou la page vide
+du serveur de développement. Pour que la reprise trouve exactement le même HTML, rien ne
+lit le navigateur pendant le premier dessin : le bouton du thème et la largeur de l’écran
+(`Workspace`) passent par `useSyncExternalStore`. Le bouton est dessiné pour le thème
+clair, puis corrigé dès que la page tourne. Avant de connaître la largeur, la page garde la
+réponse et la barre du bas, et la feuille de style ne montre que celle qui convient
+(`.unsure`), sans décalage. Une ouverture depuis un lien de la page met à jour la tête
+(`features/choice/head.ts`).
+
+Le titre de chaque page est son seul `h1` ; le nom du site, dans la barre, est un texte.
 
 ## Apparence
 

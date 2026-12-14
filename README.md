@@ -12,7 +12,8 @@ Adresse : `https://scanjustif.org`, publiée par le workflow `deploy`.
 Version en cours de développement. Le premier écran liste cinq documents : le
 devis dentaire, le devis d’optique, le devis d’aides auditives et la facture de
 soins, côté santé, puis le ticket de caisse. Chacun a son adresse, par exemple
-`https://scanjustif.org/#devis-dentaire`.
+`https://scanjustif.org/devis-dentaire/`, et sa page est écrite d’avance avec son titre et
+son texte, lisible par un moteur de recherche avant tout script.
 
 Ticket de caisse :
 

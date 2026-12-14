@@ -74,7 +74,8 @@ calcul et le modèle français. Ces requêtes ne contiennent ni le document ni c
 y est lu.
 
 L’adresse de la page ne change que pour dire quel document est ouvert, par exemple
-`#devis-dentaire`. Elle ne contient aucune valeur saisie ou lue.
+`/devis-dentaire/`. Elle ne contient aucune valeur saisie ou lue. Ouvrir un document
+depuis la liste ne recharge pas la page : rien n’est demandé au serveur pour cela.
 
 Comme pour tout site, l’hébergeur voit les requêtes de chargement de la page.
 Avec GitHub Pages, GitHub enregistre l’adresse IP des visiteurs pour des raisons
