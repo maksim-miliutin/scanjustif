@@ -6,8 +6,10 @@ import { after, before, describe, it } from "node:test";
 import { chromium, devices, webkit, type Browser, type BrowserContextOptions, type Locator, type Page } from "playwright";
 
 import type { CareFile } from "../src/domain/care/file.ts";
-import { headOf } from "../src/features/choice/documents.ts";
+import { addressOf, choiceOf, headOf, type Kind } from "../src/features/choice/documents.ts";
 import { THEME_KEY } from "../src/features/theme/theme.ts";
+
+const KINDS: readonly Kind[] = ["dental", "optical", "hearing", "invoice", "care", "receipt"];
 import { CARE_FILE, crowdedCareFile } from "../tests/support/care.ts";
 import { fictitiousArchive } from "../tests/support/tiles.ts";
 import { greyPng, startSite, type Site } from "./support.ts";
@@ -247,6 +249,78 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			}
 		}
 
+		it("answers each address with its own page before any script runs", async () =>
+		{
+			// As a search engine or a messenger reads it: the page as served, no script.
+			const context = await browser.newContext({ ...target.options, javaScriptEnabled: false });
+			try
+			{
+				const page = await context.newPage();
+				for (const kind of [null, ...KINDS])
+				{
+					const address = new URL(addressOf(kind, new URL(site.url).pathname), site.url).href;
+					const response = await page.goto(address);
+					assert.equal(response?.status(), 200, address);
+					const head = headOf(kind);
+					assert.equal(await page.title(), head.title);
+					assert.equal(await page.locator('meta[name="description"]').getAttribute("content"), head.description);
+					assert.match(await page.locator('link[rel="canonical"]').getAttribute("href") ?? "", new RegExp(`^https://[^/]+/(.+/)?${kind === null ? "" : `${choiceOf(kind).slug}/`}$`));
+					const firsts = await page.locator("h1").allTextContents();
+					assert.deepEqual(firsts, [kind === null ? "Que voulez-vous vérifier\u00a0?" : choiceOf(kind).title]);
+					const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? "null") as Record<string, unknown>;
+					assert.equal(data["@context"], "https://schema.org");
+				}
+				// Before the width is known, the style keeps the answer beside the form on a computer, the bar on a phone.
+				await page.goto(new URL(addressOf("dental", new URL(site.url).pathname), site.url).href);
+				const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+				assert.equal(await page.locator(".answer").isVisible(), wide);
+				assert.equal(await page.locator(".live-bar").isVisible(), !wide);
+				// The list links to each page by its address, which a reader without scripts can follow.
+				await page.goto(site.url);
+				await page.getByRole("link", { name: "Devis d’aides auditives" }).click();
+				await page.getByRole("heading", { name: "Devis d’aides auditives", level: 1 }).waitFor();
+				assert.equal(new URL(page.url()).pathname, addressOf("hearing", new URL(site.url).pathname));
+			}
+			finally
+			{
+				await context.close();
+			}
+		});
+
+		it("takes over the page drawn at build as it is, without drawing it anew", () => visit(async (page) =>
+		{
+			// Counts what leaves each page from its first byte, before its script runs.
+			await page.addInitScript(() =>
+			{
+				const removed: string[] = [];
+				(window as unknown as { removed: string[] }).removed = removed;
+				new MutationObserver((changes) =>
+				{
+					for (const change of changes)
+					{
+						change.removedNodes.forEach((node) => removed.push(node.nodeName));
+					}
+				}).observe(document, { childList: true, subtree: true });
+			});
+			for (const kind of [null, "dental", "care"] as const)
+			{
+				await page.goto(new URL(addressOf(kind, new URL(site.url).pathname), site.url).href);
+				await page.locator("main .theme").waitFor();
+				// A first heading drawn anew would be another element: the one of the page stays.
+				assert.ok(!(await page.evaluate(() => (window as unknown as { removed: string[] }).removed)).includes("MAIN"), String(kind));
+			}
+		}));
+
+		it("lists every page for search engines", () => visit(async (page) =>
+		{
+			const sitemap = await page.request.get(new URL("sitemap.xml", site.url).href);
+			assert.equal(sitemap.status(), 200);
+			const addresses = [...(await sitemap.text()).matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => new URL(match[1]!).pathname);
+			assert.deepEqual(addresses, [null, ...KINDS].map((kind) => addressOf(kind, new URL(site.url).pathname)));
+			const robots = await page.request.get(new URL("robots.txt", site.url).href);
+			assert.match(await robots.text(), /^Sitemap: https:\/\/.+\/sitemap\.xml$/m);
+		}));
+
 		it("serves its icons and the preview named for shared links", () => visit(async (page) =>
 		{
 			const links = page.locator('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]');
@@ -371,20 +445,23 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await documentLink(page, "Devis dentaire").click();
 			await page.getByRole("heading", { name: "Devis dentaire", exact: true, level: 1 }).waitFor();
 			assert.equal(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed), true, "the page was loaded again");
-			assert.equal(new URL(page.url()).pathname, "/devis-dentaire/");
+			assert.equal(new URL(page.url()).pathname, addressOf("dental", new URL(site.url).pathname));
 			assert.equal(await focused(), "Devis dentaire");
 			const [title, description, canonical, shared] = await head();
 			assert.equal(title, headOf("dental").title);
 			assert.equal(description, headOf("dental").description);
 			// The address of the published site, whatever server the page was opened from.
-			assert.equal(canonical, "https://scanjustif.org/devis-dentaire/");
+			const home = await page.evaluate(() => new URL(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href).origin);
+			assert.match(home, /^https:\/\//);
+			assert.equal(canonical, new URL(addressOf("dental", new URL(site.url).pathname), home).href);
 			assert.equal(shared, canonical);
 
 			await page.goBack();
 			await page.getByRole("heading", { name: "Que voulez-vous vérifier ?", level: 1 }).waitFor();
 			assert.equal(new URL(page.url()).pathname, "/");
 			assert.equal(await focused(), "Que voulez-vous vérifier\u00a0?");
-			assert.deepEqual(await head(), [headOf(null).title, headOf(null).description, "https://scanjustif.org/", "https://scanjustif.org/"]);
+			const list = new URL(addressOf(null, new URL(site.url).pathname), home).href;
+			assert.deepEqual(await head(), [headOf(null).title, headOf(null).description, list, list]);
 
 			// A shared address opens its document at once, with or without its last slash.
 			for (const address of ["facture-de-soins/", "facture-de-soins"])

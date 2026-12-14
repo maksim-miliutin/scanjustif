@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 
 import { App } from "./App.tsx";
 import { addressOf, kindOfOldHash, kindOfPath } from "./features/choice/documents.ts";
@@ -20,8 +20,21 @@ if (older !== null)
 	window.history.replaceState(null, "", addressOf(older, base));
 }
 
-createRoot(container).render(
+const kind = older ?? kindOfPath(window.location.pathname, base);
+const app = (
 	<StrictMode>
-		<App initialKind={older ?? kindOfPath(window.location.pathname, base)} />
-	</StrictMode>,
+		<App initialKind={kind} />
+	</StrictMode>
 );
+// Each address holds its page drawn at build (scripts/prerender.ts), which names it: the browser
+// takes it over as it is. Any other page is drawn anew: the list under an older link, the page
+// a server sends for an address it does not know, the empty one of the development server.
+if (container.dataset["page"] === (kind ?? "list"))
+{
+	hydrateRoot(container, app);
+}
+else
+{
+	container.replaceChildren();
+	createRoot(container).render(app);
+}

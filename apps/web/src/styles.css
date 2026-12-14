@@ -1253,6 +1253,26 @@ legend
 	}
 }
 
+/*
+ * In the page drawn at build the width of the screen is not known: it holds the answer and
+ * the bar both, and keeps the one that fits, until the page runs and draws only that one.
+ */
+@media (max-width: 63.99rem)
+{
+	.answer.unsure
+	{
+		display: none;
+	}
+}
+
+@media (min-width: 64rem)
+{
+	.live-bar.unsure
+	{
+		display: none;
+	}
+}
+
 .answer > h2
 {
 	margin-block-start: 0.75rem;

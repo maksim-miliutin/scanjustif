@@ -27,7 +27,9 @@ function brandHtml(): Plugin
 	};
 }
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
 	base,
 	plugins: [react(), brandHtml()],
-});
+	// The bundle that draws the pages at build (scripts/prerender.ts) needs no copy of the public files.
+	build: { copyPublicDir: !isSsrBuild },
+}));

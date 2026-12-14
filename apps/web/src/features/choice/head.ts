@@ -3,7 +3,7 @@ import { addressOf, headOf, type Kind } from "./documents.ts";
 
 /**
  * Puts the title, the description and the address of a page in the head. Each page is
- * built with its own head; this keeps it right when a link of the
+ * built with its own head (scripts/prerender.ts); this keeps it right when a link of the
  * site opens another page without loading it.
  */
 export function applyHead(page: Document, kind: Kind | null, base: string): void
