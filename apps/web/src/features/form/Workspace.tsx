@@ -1,21 +1,23 @@
-import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /** From this width, the form and the answer stand side by side. */
 const WIDE = "(min-width: 64rem)";
 
-function useWide(): boolean
+function watchWidth(change: () => void): () => void
 {
-	const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
-	useEffect(() =>
-	{
-		const query = window.matchMedia(WIDE);
-		const follow = () => setWide(query.matches);
-		query.addEventListener("change", follow);
+	const query = window.matchMedia(WIDE);
+	query.addEventListener("change", change);
 
-		return () => query.removeEventListener("change", follow);
-	}, []);
+	return () => query.removeEventListener("change", change);
+}
 
-	return wide;
+/**
+ * Whether the screen is wide. Null in the page drawn at build, which knows no screen: it
+ * holds both the answer and the bar, and the style shows the one that fits until the page runs.
+ */
+function useWide(): boolean | null
+{
+	return useSyncExternalStore(watchWidth, () => window.matchMedia(WIDE).matches, () => null);
 }
 
 type Props = {
@@ -43,7 +45,9 @@ export function Workspace({ children, answer, summary, detail, asking }: Props)
 	const sheet = useRef<HTMLElement>(null);
 	const opener = useRef<HTMLButtonElement>(null);
 	const wasOpen = useRef(false);
-	const asSheet = !wide && open;
+	const asSheet = wide === false && open;
+	// Which of the answer and the bar the style keeps, while the width is not known yet.
+	const unsure = wide === null ? " unsure" : "";
 
 	// Opening moves the focus to the answer, closing brings it back to the bar. Before the
 	// screen is drawn, so that no one meets the page without its focus.
@@ -69,9 +73,9 @@ export function Workspace({ children, answer, summary, detail, asking }: Props)
 			</div>
 			<aside
 				ref={sheet}
-				className={asSheet ? "answer sheet" : "answer"}
+				className={asSheet ? "answer sheet" : `answer${unsure}`}
 				aria-labelledby={titleId}
-				hidden={!wide && !open}
+				hidden={wide === false && !open}
 				{...(asSheet ? { role: "dialog", "aria-modal": true } : {})}
 				onKeyDown={(event) =>
 				{
@@ -92,8 +96,8 @@ export function Workspace({ children, answer, summary, detail, asking }: Props)
 				{answer}
 			</aside>
 			{asSheet && <div className="scrim" aria-hidden="true" onClick={() => setOpen(false)} />}
-			{!wide && !open && (
-				<div className="live-bar">
+			{wide !== true && !open && (
+				<div className={`live-bar${unsure}`}>
 					<p>
 						<span className={asking ? "sign asking" : "sign"} aria-hidden="true" />
 						<span>

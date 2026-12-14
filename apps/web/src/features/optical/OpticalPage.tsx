@@ -60,7 +60,7 @@ export function OpticalPage({ onFindOptician }: Props)
 				}
 			>
 				<form noValidate onSubmit={(event) => event.preventDefault()}>
-					<h2 className="title">Devis d’optique</h2>
+					<h1 className="title">Devis d’optique</h1>
 					<p>
 						Recopiez la partie « Offre 100 % santé » du devis de votre opticien : le résultat se met à jour pendant la
 						saisie. Rien n’est envoyé ni enregistré.

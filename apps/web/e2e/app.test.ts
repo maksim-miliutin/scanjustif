@@ -6,7 +6,10 @@ import { after, before, describe, it } from "node:test";
 import { chromium, devices, webkit, type Browser, type BrowserContextOptions, type Locator, type Page } from "playwright";
 
 import type { CareFile } from "../src/domain/care/file.ts";
+import { addressOf, choiceOf, headOf, type Kind } from "../src/features/choice/documents.ts";
 import { THEME_KEY } from "../src/features/theme/theme.ts";
+
+const KINDS: readonly Kind[] = ["dental", "optical", "hearing", "invoice", "care", "receipt"];
 import { CARE_FILE, crowdedCareFile } from "../tests/support/care.ts";
 import { fictitiousArchive } from "../tests/support/tiles.ts";
 import { greyPng, startSite, type Site } from "./support.ts";
@@ -246,6 +249,78 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			}
 		}
 
+		it("answers each address with its own page before any script runs", async () =>
+		{
+			// As a search engine or a messenger reads it: the page as served, no script.
+			const context = await browser.newContext({ ...target.options, javaScriptEnabled: false });
+			try
+			{
+				const page = await context.newPage();
+				for (const kind of [null, ...KINDS])
+				{
+					const address = new URL(addressOf(kind, new URL(site.url).pathname), site.url).href;
+					const response = await page.goto(address);
+					assert.equal(response?.status(), 200, address);
+					const head = headOf(kind);
+					assert.equal(await page.title(), head.title);
+					assert.equal(await page.locator('meta[name="description"]').getAttribute("content"), head.description);
+					assert.match(await page.locator('link[rel="canonical"]').getAttribute("href") ?? "", new RegExp(`^https://[^/]+/(.+/)?${kind === null ? "" : `${choiceOf(kind).slug}/`}$`));
+					const firsts = await page.locator("h1").allTextContents();
+					assert.deepEqual(firsts, [kind === null ? "Que voulez-vous vérifier\u00a0?" : choiceOf(kind).title]);
+					const data = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? "null") as Record<string, unknown>;
+					assert.equal(data["@context"], "https://schema.org");
+				}
+				// Before the width is known, the style keeps the answer beside the form on a computer, the bar on a phone.
+				await page.goto(new URL(addressOf("dental", new URL(site.url).pathname), site.url).href);
+				const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+				assert.equal(await page.locator(".answer").isVisible(), wide);
+				assert.equal(await page.locator(".live-bar").isVisible(), !wide);
+				// The list links to each page by its address, which a reader without scripts can follow.
+				await page.goto(site.url);
+				await page.getByRole("link", { name: "Devis d’aides auditives" }).click();
+				await page.getByRole("heading", { name: "Devis d’aides auditives", level: 1 }).waitFor();
+				assert.equal(new URL(page.url()).pathname, addressOf("hearing", new URL(site.url).pathname));
+			}
+			finally
+			{
+				await context.close();
+			}
+		});
+
+		it("takes over the page drawn at build as it is, without drawing it anew", () => visit(async (page) =>
+		{
+			// Counts what leaves each page from its first byte, before its script runs.
+			await page.addInitScript(() =>
+			{
+				const removed: string[] = [];
+				(window as unknown as { removed: string[] }).removed = removed;
+				new MutationObserver((changes) =>
+				{
+					for (const change of changes)
+					{
+						change.removedNodes.forEach((node) => removed.push(node.nodeName));
+					}
+				}).observe(document, { childList: true, subtree: true });
+			});
+			for (const kind of [null, "dental", "care"] as const)
+			{
+				await page.goto(new URL(addressOf(kind, new URL(site.url).pathname), site.url).href);
+				await page.locator("main .theme").waitFor();
+				// A first heading drawn anew would be another element: the one of the page stays.
+				assert.ok(!(await page.evaluate(() => (window as unknown as { removed: string[] }).removed)).includes("MAIN"), String(kind));
+			}
+		}));
+
+		it("lists every page for search engines", () => visit(async (page) =>
+		{
+			const sitemap = await page.request.get(new URL("sitemap.xml", site.url).href);
+			assert.equal(sitemap.status(), 200);
+			const addresses = [...(await sitemap.text()).matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => new URL(match[1]!).pathname);
+			assert.deepEqual(addresses, [null, ...KINDS].map((kind) => addressOf(kind, new URL(site.url).pathname)));
+			const robots = await page.request.get(new URL("robots.txt", site.url).href);
+			assert.match(await robots.text(), /^Sitemap: https:\/\/.+\/sitemap\.xml$/m);
+		}));
+
 		it("serves its icons and the preview named for shared links", () => visit(async (page) =>
 		{
 			const links = page.locator('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]');
@@ -355,24 +430,77 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		it("opens a document from the list or its address, and the back button returns to the list", () => visit(async (page) =>
 		{
 			const focused = () => page.evaluate(() => document.activeElement?.textContent ?? "");
+			const head = () => page.evaluate(() => [
+				document.title,
+				document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content,
+				document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.getAttribute("href"),
+				document.querySelector<HTMLMetaElement>('meta[property="og:url"]')?.content,
+			]);
 
+			// A link of the site opens its page in place: nothing is loaded again, so nothing typed elsewhere is lost.
+			await page.evaluate(() =>
+			{
+				(window as unknown as { stayed: boolean }).stayed = true;
+			});
 			await documentLink(page, "Devis dentaire").click();
-			await page.getByRole("heading", { name: "Devis dentaire", exact: true }).waitFor();
-			assert.equal(new URL(page.url()).hash, "#devis-dentaire");
-			assert.equal(await page.title(), "Devis dentaire · ScanJustif");
+			await page.getByRole("heading", { name: "Devis dentaire", exact: true, level: 1 }).waitFor();
+			assert.equal(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed), true, "the page was loaded again");
+			assert.equal(new URL(page.url()).pathname, addressOf("dental", new URL(site.url).pathname));
 			assert.equal(await focused(), "Devis dentaire");
+			const [title, description, canonical, shared] = await head();
+			assert.equal(title, headOf("dental").title);
+			assert.equal(description, headOf("dental").description);
+			// The address of the published site, whatever server the page was opened from.
+			const home = await page.evaluate(() => new URL(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href).origin);
+			assert.match(home, /^https:\/\//);
+			assert.equal(canonical, new URL(addressOf("dental", new URL(site.url).pathname), home).href);
+			assert.equal(shared, canonical);
 
 			await page.goBack();
-			await page.getByRole("heading", { name: "Que voulez-vous vérifier ?" }).waitFor();
+			await page.getByRole("heading", { name: "Que voulez-vous vérifier ?", level: 1 }).waitFor();
+			assert.equal(new URL(page.url()).pathname, "/");
 			assert.equal(await focused(), "Que voulez-vous vérifier\u00a0?");
-			assert.equal(await page.title(), "ScanJustif");
+			const list = new URL(addressOf(null, new URL(site.url).pathname), home).href;
+			assert.deepEqual(await head(), [headOf(null).title, headOf(null).description, list, list]);
 
-			// A shared address opens its document at once.
-			await page.goto(new URL("#facture-de-soins", site.url).href);
-			await page.reload();
-			await page.getByRole("heading", { name: "Facture de soins", exact: true }).waitFor();
+			// A shared address opens its document at once, with or without its last slash.
+			for (const address of ["facture-de-soins/", "facture-de-soins"])
+			{
+				await page.goto(new URL(address, site.url).href);
+				await page.getByRole("heading", { name: "Facture de soins", exact: true, level: 1 }).waitFor();
+			}
+			await page.evaluate(() =>
+			{
+				(window as unknown as { stayed: boolean }).stayed = true;
+			});
 			await allDocuments(page).click();
 			await documentLink(page, "Ticket de caisse").waitFor();
+			assert.equal(new URL(page.url()).pathname, "/");
+			assert.equal(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed), true, "the page was loaded again");
+		}));
+
+		it("opens the document of an older link that ends in #, under its own address", () => visit(async (page) =>
+		{
+			// Opened from elsewhere, as a bookmark or a message would: the page loads anew.
+			await page.goto("about:blank");
+			await page.goto(new URL("#devis-optique", site.url).href);
+			await page.getByRole("heading", { name: "Devis d’optique", exact: true, level: 1 }).waitFor();
+			const address = new URL(page.url());
+			assert.deepEqual([address.pathname, address.hash], ["/devis-optique/", ""]);
+			assert.equal(await page.title(), headOf("optical").title);
+			// The list is one step back, as for a page opened from it.
+			await allDocuments(page).click();
+			await documentLink(page, "Devis d’optique").waitFor();
+		}));
+
+		it("names the site in the bar, and gives the title of the page alone the first heading", () => visit(async (page) =>
+		{
+			const firsts = () => page.locator("h1").allTextContents();
+			assert.deepEqual(await firsts(), ["Que voulez-vous vérifier\u00a0?"]);
+			await page.getByText("ScanJustif", { exact: true }).first().waitFor();
+			await documentLink(page, "Carte des soins, Île-de-France").click();
+			await page.getByRole("heading", { name: "Carte des soins, Île-de-France", level: 1 }).waitFor();
+			assert.deepEqual(await firsts(), ["Carte des soins, Île-de-France"]);
 		}));
 
 		it("shows every way to start a receipt on a small phone", () => visit(async (page) =>
@@ -517,7 +645,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await answer.getByRole("link", { name: "Trouver un autre dentiste à Paris", exact: true }).click();
 
 			await page.getByRole("heading", { name: "Carte des soins, Île-de-France", exact: true }).waitFor();
-			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
+			assert.equal(new URL(page.url()).pathname, "/carte-des-soins/");
 			await dentists();
 			await focusOn(page, "Carte des soins, Île-de-France");
 
@@ -597,7 +725,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		it("answers an optical quote while it is typed", () => visit(async (page) =>
 		{
 			await documentLink(page, "Devis d’optique").click();
-			assert.equal(new URL(page.url()).hash, "#devis-optique");
+			assert.equal(new URL(page.url()).pathname, "/devis-optique/");
 			await (await openAnswer(page)).getByText("Commencez la saisie", { exact: false }).waitFor();
 			await closeAnswer(page);
 
@@ -698,7 +826,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await answer.getByRole("link", { name, exact: true }).click();
 
 			await page.getByRole("heading", { name: "Carte des soins, Île-de-France", exact: true }).waitFor();
-			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
+			assert.equal(new URL(page.url()).pathname, "/carte-des-soins/");
 			await opticians();
 			await focusOn(page, "Carte des soins, Île-de-France");
 
@@ -716,7 +844,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 		it("answers a hearing aid quote while it is typed", () => visit(async (page) =>
 		{
 			await documentLink(page, "Devis d’aides auditives").click();
-			assert.equal(new URL(page.url()).hash, "#devis-auditif");
+			assert.equal(new URL(page.url()).pathname, "/devis-auditif/");
 			await page.getByRole("heading", { name: "Devis d’aides auditives", exact: true }).waitFor();
 
 			await button(page, "Remplir avec un exemple").click();
@@ -816,7 +944,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await answer.getByRole("link", { name, exact: true }).click();
 
 			await page.getByRole("heading", { name: "Carte des soins, Île-de-France", exact: true }).waitFor();
-			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
+			assert.equal(new URL(page.url()).pathname, "/carte-des-soins/");
 			await audiologists();
 			await focusOn(page, "Carte des soins, Île-de-France");
 
@@ -849,8 +977,8 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 			await serveCare(page);
 			await documentLink(page, "Carte des soins, Île-de-France").click();
 			await page.getByRole("heading", { name: "Carte des soins, Île-de-France", exact: true }).waitFor();
-			assert.equal(new URL(page.url()).hash, "#carte-des-soins");
-			assert.equal(await page.title(), "Carte des soins, Île-de-France · ScanJustif");
+			assert.equal(new URL(page.url()).pathname, "/carte-des-soins/");
+			assert.equal(await page.title(), headOf("care").title);
 			await careCount(page, "8 adresses.").waitFor();
 
 			await chooseKind(page, "Chirurgiens-dentistes");
@@ -1358,7 +1486,7 @@ for (const target of TARGETS.filter((candidate) => wanted.includes(candidate.eng
 				assert.equal(await allDocuments(page).count(), 0);
 				// Nor does the back button of the browser leave it running out of sight.
 				await page.goBack();
-				await page.waitForFunction(() => window.location.hash === "#devis-dentaire");
+				await page.waitForFunction(() => window.location.pathname === "/devis-dentaire/");
 				await button(page, "Fermer la caméra").waitFor();
 				await live();
 				const closed = await track();

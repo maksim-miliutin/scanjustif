@@ -163,6 +163,13 @@ avec `https://` et le domaine que donne Pages (`host`), plutôt que de prendre
 l’adresse complète (`origin`), pour que l’aperçu mène toujours en HTTPS. Une
 adresse sans `https://` arrête la construction. Le texte sous le lien et celui de l’image sont dans `src/config/brand.ts`.
 
+La même adresse complète sert aux pages construites d’avance (voir
+[ARCHITECTURE.md](ARCHITECTURE.md), « Pages construites d’avance ») : chaque page porte
+son adresse canonique, et `sitemap.xml` et `robots.txt` sont écrits à la racine du site.
+Après la publication, `https://scanjustif.org/robots.txt` doit montrer les lignes de
+Cloudflare puis `Sitemap: https://scanjustif.org/sitemap.xml`. Le plan du site se
+déclare une fois dans Google Search Console et Bing Webmaster Tools.
+
 Les images ont été dessinées par un outil d’IA à partir d’un cahier des charges,
 puis la coche a été recolorée. Elles ne montrent aucune donnée réelle.
 Quand la ligne du haut a changé, le texte de `og-image.jpg` a été repeint en Fira

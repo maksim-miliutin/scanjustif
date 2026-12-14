@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 import { keepTheme, otherTheme, shownTheme, themeOf, type Theme } from "./theme.ts";
 
@@ -10,27 +10,37 @@ const DRAWINGS: Record<Theme, string> = {
 	light: "M19.5 14.6A7.9 7.9 0 0 1 9.4 4.5a7.9 7.9 0 1 0 10.1 10.1z",
 };
 
+/** Who to tell when the theme changes: the button itself, after a press. */
+const watchers = new Set<() => void>();
+
+/** The theme the page shows: the one set on <html> by index.html or by a press of the button, else the system's. */
+function readTheme(): Theme
+{
+	return shownTheme(themeOf(document.documentElement.dataset["theme"]), window.matchMedia(SYSTEM_DARK).matches);
+}
+
+function watch(change: () => void): () => void
+{
+	const query = window.matchMedia(SYSTEM_DARK);
+	query.addEventListener("change", change);
+	watchers.add(change);
+
+	return () =>
+	{
+		query.removeEventListener("change", change);
+		watchers.delete(change);
+	};
+}
+
 /**
  * The button at the end of the bar that turns the page light or dark. index.html set the
  * theme kept from an earlier visit; without one the page follows the system, also when it
- * changes while the page is open.
+ * changes while the page is open. The page drawn at build knows no theme: it shows the
+ * light one's button, which the browser corrects as soon as the page runs.
  */
 export function ThemeSwitch()
 {
-	const root = document.documentElement;
-	const [chosen, setChosen] = useState<Theme | null>(() => themeOf(root.dataset["theme"]));
-	const [systemDark, setSystemDark] = useState(() => window.matchMedia(SYSTEM_DARK).matches);
-
-	useEffect(() =>
-	{
-		const query = window.matchMedia(SYSTEM_DARK);
-		const follow = () => setSystemDark(query.matches);
-		query.addEventListener("change", follow);
-
-		return () => query.removeEventListener("change", follow);
-	}, []);
-
-	const theme = shownTheme(chosen, systemDark);
+	const theme = useSyncExternalStore(watch, readTheme, () => "light" as const);
 	const label = theme === "dark" ? "Passer au thème clair" : "Passer au thème sombre";
 
 	return (
@@ -41,9 +51,9 @@ export function ThemeSwitch()
 			onClick={() =>
 			{
 				const next = otherTheme(theme);
-				root.dataset["theme"] = next;
+				document.documentElement.dataset["theme"] = next;
 				keepTheme(next, () => window.localStorage);
-				setChosen(next);
+				watchers.forEach((tell) => tell());
 			}}
 		>
 			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">

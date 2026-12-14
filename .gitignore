@@ -1,5 +1,6 @@
 node_modules/
 dist/
+build-server/
 apps/web/public/pdfjs/
 apps/web/public/tesseract/
 *.tsbuildinfo

@@ -1,12 +1,13 @@
 import type { CheckStatus } from "../../domain/documents/types.ts";
-import { choiceOf } from "../choice/documents.ts";
+import { addressOf } from "../choice/documents.ts";
+import { isPlainClick } from "../choice/click.ts";
 import { offersSecondOpinion, SECOND_OPINION } from "./text.ts";
 
 type Props = {
 	/** Which professional the quote is about. */
 	kind: keyof typeof SECOND_OPINION.links;
 	checks: readonly { status: CheckStatus }[];
-	/** Told when the person follows the link, so that the care list opens on this profession. */
+	/** Opens the care list on this profession, without loading the page. */
 	onFind: () => void;
 };
 
@@ -22,7 +23,17 @@ export function SecondOpinion({ kind, checks, onFind }: Props)
 		<section className="elsewhere">
 			<h3>{SECOND_OPINION.title}</h3>
 			<p>
-				<a href={choiceOf("care").hash} onClick={onFind}>
+				<a
+					href={addressOf("care", import.meta.env.BASE_URL)}
+					onClick={(event) =>
+					{
+						if (isPlainClick(event))
+						{
+							event.preventDefault();
+							onFind();
+						}
+					}}
+				>
 					{SECOND_OPINION.links[kind]}
 				</a>
 			</p>

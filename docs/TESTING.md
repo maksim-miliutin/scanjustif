@@ -7,8 +7,8 @@
 | Commande | Ce qui est vérifié |
 | --- | --- |
 | `npm run typecheck` | Types de l’application, de la configuration et des tests |
-| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles du devis d’optique et prix limites de la classe A, contrôles du devis d’aides auditives, prix limites de la classe I et délai de renouvellement, tête des résultats et questions copiées, champs marqués par une question, sphère et cylindre réglés par quarts, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image, contraste des couleurs des deux thèmes, choix du thème et script qui le relit avant l’affichage |
-| `npm run build` | Build de production |
+| `npm test` | Règles de lecture et de contrôle, textes affichés, formats et tailles de fichiers, lecture réelle de PDF inventés, choix et arrêt de la caméra, rotation et rognage, annulation d’une lecture, copie des fichiers du moteur, contrôles du devis dentaire et listes des limites et des bases, contrôles du devis d’optique et prix limites de la classe A, contrôles du devis d’aides auditives, prix limites de la classe I et délai de renouvellement, tête des résultats et questions copiées, champs marqués par une question, sphère et cylindre réglés par quarts, contrôles de la facture de soins, libellés et montants officiels, lecture du tableau d’un devis en PDF ou sur des réponses enregistrées du moteur de lecture d’image, contraste des couleurs des deux thèmes, choix du thème et script qui le relit avant l’affichage, adresses des documents et anciennes adresses en `#`, titre et description de chaque page, pages dessinées à la construction (tête, échappement, JSON-LD, plan du site, robots) |
+| `npm run build` | Build de production : le site, puis chaque page dessinée d’avance avec sa tête, `sitemap.xml` et `robots.txt` |
 | `npm run test:e2e` | Le site construit, dans de vrais navigateurs |
 
 Les tests utilisent `node --test`, qui exécute directement le TypeScript avec
@@ -39,7 +39,12 @@ et un téléphone Android simulé avec Chromium. « Toutes » désigne les cinq.
 | --- | --- |
 | À 320 px, les six documents de la liste sont visibles sans défiler ; la ligne sous chaque titre est masquée, le lien la garde comme description | Toutes |
 | Les documents de la liste sont l’un sous l’autre, chacun dessiné dans sa couleur ; la page d’un document a les titres du site | Toutes |
-| Un document s’ouvre depuis la liste et depuis son adresse, son titre reçoit le curseur, le bouton Retour revient à la liste | Toutes |
+| Un document s’ouvre depuis la liste et depuis son adresse, avec ou sans la dernière barre ; son titre reçoit le curseur, la tête de la page change avec lui, le bouton Retour revient à la liste | Toutes |
+| Une ancienne adresse en `#devis-optique` ouvre le document sous sa nouvelle adresse | Toutes |
+| Sans JavaScript, chaque adresse répond 200 avec son titre, sa description, son adresse canonique, son seul `h1` et son JSON-LD ; les liens de la liste se suivent | Toutes |
+| Le navigateur reprend la page dessinée à la construction sans la redessiner | Toutes |
+| `sitemap.xml` liste les sept pages, `robots.txt` le donne | Toutes |
+| Le nom du site est dans la barre, le seul `h1` est le titre de la page | Toutes |
 | Ouvert au clavier, le titre d’une page reçoit le curseur sans cadre ; une ligne de la liste garde le sien | Toutes |
 | La page suit le thème de l’appareil ; le bouton de la barre passe au thème sombre puis au clair, et le choix reste après un rechargement | Toutes |
 | À 320 px, tous les moyens de commencer un ticket sont visibles sans défiler | Toutes |

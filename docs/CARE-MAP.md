@@ -240,7 +240,7 @@ inventés. Le job `care` n’a pas non plus de reprise : un échec relance tout.
 ## Page
 
 `Carte des soins, Île-de-France` est un document de la liste, dans le groupe santé, à l’adresse
-`#carte-des-soins`. Sa page lit `care/care-points.json` à côté du site (le fichier que
+`/carte-des-soins/`. Sa page lit `care/care-points.json` à côté du site (le fichier que
 produit la préparation, copié dans le dossier publié) à la première ouverture, puis
 liste les adresses :
 
@@ -270,7 +270,7 @@ liste les adresses :
 
 Le résultat d’un devis dentaire, d’optique ou d’aides auditives peut ouvrir la page sur un
 type : « Trouver un autre dentiste, opticien ou audioprothésiste à Paris » est un lien vers
-`#carte-des-soins` qui, en plus, dit à l’application (`App`, `careWish`) ce que la
+`/carte-des-soins/` qui, en plus, dit à l’application (`App`, `careWish`) ce que la
 personne cherche. Le bloc est écrit une fois, dans `features/care/SecondOpinion.tsx`, avec
 ses phrases dans `features/care/text.ts` (`SECOND_OPINION`, `offersSecondOpinion`). `CarePage` reçoit ce souhait (`CareWish`,
 un objet neuf à chaque clic) et choisit alors le type, sans arrondissement ni commune,

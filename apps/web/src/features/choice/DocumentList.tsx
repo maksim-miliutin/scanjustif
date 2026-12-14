@@ -1,6 +1,7 @@
 import type { Ref } from "react";
 
-import { GROUPS, type Kind } from "./documents.ts";
+import { addressOf, GROUPS, type Kind } from "./documents.ts";
+import { isPlainClick } from "./click.ts";
 
 /**
  * A drawing of each document, so that it is found at a glance: lines in the colour of the
@@ -33,14 +34,20 @@ const SHAPES: Record<Kind, { fill: string; line: string }> = {
 	},
 };
 
+type Props = {
+	heading: Ref<HTMLHeadingElement>;
+	/** Opens a document without loading the page, so that the back button returns to the list. */
+	onOpen: (kind: Kind) => void;
+};
+
 /** The first screen: what the site can check, by kind of document. */
-export function DocumentList({ heading }: { heading: Ref<HTMLHeadingElement> })
+export function DocumentList({ heading, onOpen }: Props)
 {
 	return (
 		<section className="choice" aria-labelledby="choice-title">
-			<h2 id="choice-title" ref={heading} tabIndex={-1}>
+			<h1 id="choice-title" ref={heading} tabIndex={-1}>
 				Que voulez-vous vérifier ?
-			</h2>
+			</h1>
 			<p className="lede">Saisissez ou photographiez votre document : ScanJustif dit ce qui se vérifie et quelles questions poser.</p>
 			{GROUPS.map((group) => (
 				<section key={group.name} aria-label={group.name}>
@@ -52,7 +59,18 @@ export function DocumentList({ heading }: { heading: Ref<HTMLHeadingElement> })
 									<path className="fill" d={SHAPES[document.kind].fill} />
 									<path d={SHAPES[document.kind].line} />
 								</svg>
-								<a href={document.hash} aria-describedby={`about-${document.kind}`}>
+								<a
+									href={addressOf(document.kind, import.meta.env.BASE_URL)}
+									aria-describedby={`about-${document.kind}`}
+									onClick={(event) =>
+									{
+										if (isPlainClick(event))
+										{
+											event.preventDefault();
+											onOpen(document.kind);
+										}
+									}}
+								>
 									{document.title}
 								</a>
 								<p id={`about-${document.kind}`}>{document.about}</p>
